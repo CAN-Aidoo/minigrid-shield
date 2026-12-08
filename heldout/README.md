@@ -10,9 +10,10 @@ Defined in PROTOCOL.md section 3. Do not open, list or generate before gate G2 i
   after G1 (hashes of `experiments/sim/*.py` recorded in every result manifest). Params: `MinigridParams()` defaults with only
   kappa, d_steps and eps_frac set per cell (PROTOCOL.md 4.1: eps in {0, 13, 53, 92} kW, d in {2, 6}, kappa in {1.2, 1.0, 0.5}).
 - Seeds:
-  - 1,000,000 to 1,000,099 (100 days): Q1, Q3 and Q4 confirmation, error mode `ar1`; Q1 random-policy runs also use modes
-    `uniform`, `bang` and `worst`.
-  - 1,000,100 to 1,000,119 (20 days): Q2 adversarial confirmation (worst case truth = nhat + eps).
+  - 1,000,000 to 1,000,299 (300 days): Q1, Q3 and Q4 confirmation for the non-MPC controllers, error mode `ar1`; robust MPC uses
+    the first 100 (1,000,000 to 1,000,099). Extra Q1 error modes (PROTOCOL.md section 3): random policies `uniform`, `bang`,
+    `worst` on every day; RL + (R*, C) post hoc `worst` and `bang` on the first 100 days; robust MPC on the first 20 days.
+  - 1,000,300 to 1,000,319 (20 days): Q2 adversarial confirmation (error mode `worst`, truth = nhat + eps).
 - These seeds are disjoint from every development, calibration and evaluation seed (all < 1,000; PROTOCOL.md section 3 table).
   `make_scenario` refuses seeds >= 1,000,000 (`HELDOUT_SEED_MIN` in `params.py`), so nothing can be produced by accident.
 
