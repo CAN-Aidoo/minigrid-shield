@@ -4,7 +4,8 @@ Status: DRAFT until gate G1 is approved. Pilot runs (development data only) go t
 Author (accountable): Clement Aidoo · Project class: note (6-page IEEE L-CSS letter) · Frozen at commit: <filled by gate.py>
 Drafted 2026-12-08 by protocol-architect; sections 4-5 reviewed in `analysis/POWER.md`, section "## Independent statistician
 review (2026-12-08)": verdict **signed with conditions** (F1-F13); F1-F13 applied in this text on 2026-12-08 (F3, F5 decided as
-recommended, see section 9). Lead feasibility sign-off (sections 3, 6, 8): **pending**
+recommended, see section 9). Lead feasibility sign-off (sections 3, 6, 8): `experiments/FEASIBILITY.md`, verdict "FEASIBLE,
+conditional on V1-V15 passing in P2" (experiment-lead role held by the Research Director; no separate theory sign-off)
 (experiment-lead and theory-lead). Evidence labels: MEASURED (script in this repo, file named), SOURCED (file named, quote),
 ASSUMED (a modelling choice), UNVERIFIED.
 
@@ -13,7 +14,7 @@ ASSUMED (a modelling choice), UNVERIFIED.
 
 > In a simulated off-grid PV-battery-diesel minigrid whose generator needs d steps to come online and whose net-load forecast error is bounded by ε per step, is a closed-form cumulative-deficit battery reserve R*(d, ε, κ) (a sequent-peak sum over the forecast window, no solver and no rollout, where κ is generator capacity over peak net load) both sufficient and necessary for a learned dispatch policy never to cause a supply shortfall that a generator-on-at-full-power fallback would have prevented, and how much of the policy's fuel saving over a HOMER-style load-following dispatcher does the certificate give back as ε grows, compared with a forecast-free worst-case rollout shield and a robust MPC that use the same bounds; it is refuted if any held-out episode whose errors stay inside ε shows an avoidable shortfall under the shield, if an adversarial error sequence inside ε fails to cause an avoidable shortfall when the reserve is lowered below R* by more than one step's energy, or if the closed-form shield gives back more fuel than the rollout shield beyond a margin pre-registered at G1.
 
-- G0 note (verbatim, `.lab/GATE_LOG.md`): "Original wording confirmed; "offline" means off-grid, not offline RL. Revised question approved. Class: note (6-page IEEE L-CSS letter), upgrade to standard only per G0_novelty.md. Data: synthetic 5-minute PV and load as primary, labelled synthetic. Charter conditions 1-9 in G0_charter.md apply; condition 1 (open Hussain, Bui, Kim 2018 and compare with R*) is done first, before any code."
+- G0 note (verbatim, `.lab/GATE_LOG.md`): "Original wording confirmed; "offline" means off-grid, not offline RL. Revised question approved. Class: note (6-page IEEE L-CSS letter), upgrade to standard only per G0_novelty.md. Data: synthetic 5-minute PV and load as primary, labelled synthetic. Charter conditions 1-9 in G0_charter.md apply; condition 1 (open Hussain, Bui, Kim 2018 and compare with R*) is done first, before any code. (Typed by the author in chat 2026-12-08; run by the Research Director because the slash command is not installed in this session.)"
 - Scope fixed by charter condition 1 (`.lab/gates/G0_addendum_hussain.md`): R* is presented as a straightforward generalisation of the
   Hussain, Bui and Kim 2018 n-interval cut (Eq. 13) and of the textbook sequent-peak rule, not as a new formula. The contributions
   tested here are (i) R* as an O(H) certificate on a learned dispatch policy, (ii) the adversarial necessity test, (iii) the fuel
@@ -27,14 +28,14 @@ ASSUMED (a modelling choice), UNVERIFIED.
   available from the next state, ub_k <= P_inv, unless that shortfall is also unavoidable for the fallback commanded now. C is
   closed form and O(d). The paper states the certificate as this pair. If the author rejects this, the alternative is in
   section 9, decision D1.
-- **Positive result** (Q1 supported, Q2 supported, Q3 supported): a learned dispatcher can be certified with a closed-form check
-  that is sound and tight inside ε, and forecast information buys a measurable share of the RL fuel saving compared with a
-  forecast-free certificate at the same soundness.
+- **Positive result** (Q1 supported, Q2 supported, Q3 supported): in this synthetic simulation, a learned dispatcher can be
+  certified with a closed-form check that is sound and tight inside ε, and forecast information buys a measurable share of the RL
+  fuel saving compared with a forecast-free certificate at the same soundness.
 - **Negative result**, two kinds: (a) Q1 or Q2 refuted: the closed-form claim is wrong as stated, and the paper becomes a
   correction (which constraint breaks it, with the counterexample). (b) the 5.3 classifier returns "certificate costly" (robust MPC
-  under the same bound gives back most of the saving): the guarantee itself costs the fuel, so RL fuel claims made without a forecast-error-aware
-  certificate overstate deployable savings.
-- **Null result**: R* and the forecast-free shield do not differ in fuel beyond the margin at any eligible level. The value then
+  under the same bound gives back most of the saving): in this simulated setting the guarantee itself costs the fuel, so RL fuel
+  savings reported without a forecast-error-aware certificate overstate what a certified dispatcher keeps.
+- **Null result**: R* and the forecast-free shield do not differ in fuel beyond the margin at any cell of the clause-3 family. The value then
   reduces to compute and auditability; the paper says that plainly.
 - Validation level for every claim: **simulation only, synthetic data**.
 
@@ -56,26 +57,36 @@ Definitions used in the table (binding; charter condition 2):
 - **Give-back** of shield S at a cell: G_S = (F_S - F_RL) / (F_LF - F_RL), where RL is the unshielded policy and LF the
   load-following rule. G = 0: no saving lost; G = 1: all of it lost; G > 1: worse than LF.
 - **One step's energy** E_step = P_inv dt / η_d = 120 x (1/12) / 0.95 = 10.53 kWh (`MinigridParams.step_energy_kwh`).
-- **Eligible level** for refutation clause 3: (κ, ε) where, on calibration days and for both d, R* is feasible on >= 50% of days
+- **Eligibility diagnostic** (calibration only; it defined the clause-3 family in the earlier draft and now defines alternative
+  D3b in section 9): (κ, ε) where, on calibration days and for both d, R* is feasible on >= 50% of days
   and the median R* <= the median forecast-free reserve. MEASURED (`power.py calibrate`): κ 1.2 and 1.0 at ε in {0, 13, 53} kW;
   κ 0.5 at ε in {0, 13} kW. ε = 92 kW is not eligible at any κ.
-- **Clause 3 is not tested at κ = 0.5** (F5; recommended option, author may flip at G1, D3): κ_u is the exploratory Q4 regime,
-  chosen so that R* sits near capacity (median daily max R*/soc_max 0.85-0.89 at ε 13 kW) and is infeasible on 17-27% of
-  calibration days at ε 13 kW and on 100% at ε >= 53 kW (MEASURED, `power.py calibrate`); a refutation there would mix
-  certificate cost with infeasibility. Its two eligible cells are reported descriptively under Q4. The clause-3 family stays at
-  6 tests (99.17%).
+- **Clause-3 family** (D3, adopted on the G1 charter finding G-1): the confirmatory clause-3 tests are the four cells **κ = 1.2 at
+  ε in {0, 13, 53, 92} kW**, pooled over d, with Bonferroni **98.75%** intervals (1 - 0.05/4). Rationale, stated plainly:
+  (i) clause 3 of the approved question is not restricted in ε, and ε = 92 kW is the realistic forecast error adopted in D4; it
+  is also where the clause is most likely to fire (at κ 1.2 and ε 92 kW, R* is infeasible on 95-99% of calibration days and its
+  median, 251-284 kWh, exceeds the forecast-free reserve, 119-161 kWh; MEASURED, `power.py calibrate`), so leaving it out would
+  narrow the question exactly where it can fail. (ii) κ = 1.2 is the only level where the forecast-free shield can certify at all
+  (feasible at every sampled calibration step), so it is the only level where the comparison is informative. (iii) At κ = 1.0 the
+  forecast-free reserve is infeasible at every sampled step, so the forecast-free shield is the always-on fallback and R* wins by
+  construction: the κ 1.0 cells are reported **descriptively** (same estimator, 95% intervals) and described as "forecast-free
+  certification is impossible at κ = 1.0 in this simulation", never as support for clause 3. (iv) κ = 0.5 stays exploratory (Q4):
+  R* sits near capacity there (median daily max R*/soc_max 0.85-0.89 at ε 13 kW) and is infeasible on 17-27% of calibration days
+  at ε 13 kW and on 100% at ε >= 53 kW, so a refutation would mix certificate cost with infeasibility. Not adopted (alternatives,
+  section 9): the earlier 6-cell family and an 8-cell family.
 
 | ID | Question | Hypothesis or "descriptive" | Competing hypothesis | Primary outcome (unit) | Decision rule | Refuted if |
 |---|---|---|---|---|---|---|
 | Q1 | Soundness: does any certified episode under an (R*, C)-shielded controller show an avoidable shortfall? | Sound: zero certified episodes with A > τ_A in every cell, for every R*-shielded controller (post-hoc RL, in-loop RL, random policies, robust MPC with the R* safety net), on evaluation and held-out days | Soundness is window-wise only and breaks end to end: rolling-tail effects at κ < 1, ceiling clipping, power-limited steps, discretisation | Count of certified episodes with A > 1e-6 kWh (episodes). Headline precision: exact 95% upper bound per distinct day (n = days with >= 1 certified episode in that stage, and pooled over both stages); per-episode and per-cell-day bounds are descriptive only (pseudo-replicated, F7) | Supported if the count is 0 on evaluation days (P3) and 0 on held-out days (P4b) | Any held-out certified episode, any cell, any shielded controller, has A > 1e-6 kWh (clause 1 of the question). A counterexample on evaluation days is reported at G2 as a refutation too |
 | Q2 | Tightness: does lowering the reserve below R* by more than one step's energy let the worst error sequence inside ε cause a shortfall? | Necessary: every testable state breaks | R* is conservative: some states survive below R* - E_step (battery ceiling, inverter cap or efficiency make the sum loose) | Share of testable states where soc = R* - 1.05 E_step does NOT produce extra shortfall (fraction, with exact 95% upper bound) | Supported if the share is 0 at both stages | Any testable state, evaluation or held-out, where the replay from R* - 1.05 E_step under truth = nhat + ε at every step (error mode `worst`) has unserved energy no more than τ_A = 1e-6 kWh above the replay from R* (clause 2) |
-| Q3 | Give-back: how much of the policy's fuel saving over LF does the certificate give back as ε grows, versus the forecast-free rollout shield and robust MPC? | Forecast conditioning pays: ΔG = G_R* - G_ff < 0 at every eligible (κ, ε) with κ in {1.2, 1.0} | The closed form is no better or worse than the forecast-free shield (ΔG >= 0); or certification erases the learning benefit (5.3 classifier: "certificate costly") | ΔG in percentage points of the unshielded saving, post-hoc shields on the same 16 policies (8 seeds x 2 d), 300 days per stage | Per cell, Bonferroni 99.17% intervals only (6 tests): supported if the upper bound of ΔG < 0; "within margin" if the upper bound < +10 pp; otherwise inconclusive. Ratio rule only where the 99.17% lower bound of S = F_LF - F_RL is > 0; otherwise the litre rule (5.3). **Q3 overall** (F6): supported if every cell in the family is supported at both stages; refuted if the clause-3 rule fires at any cell (held-out confirmatory, evaluation reported at G2); otherwise mixed, reported cell by cell | At any eligible (κ, ε) with κ in {1.2, 1.0}: the 99.17% lower bound of ΔG > 0 and the point estimate > +10 pp (clause 3, margin m = 0.10). Where S is not significantly positive (99.17% lower bound of S <= 0, including S < 0), the same rule on the litre contrast ΔF = F_R* - F_ff with margin m_L = 0.01 x mean LF fuel of that (κ, ε) cell |
+| Q3 | Give-back: how much of the policy's fuel saving over LF does the certificate give back as ε grows, versus the forecast-free rollout shield and robust MPC? | Forecast conditioning pays: ΔG = G_R* - G_ff < 0 at every family cell (κ 1.2, ε in {0, 13, 53, 92} kW). Calibration predicts ΔG > 0 at ε = 92 kW (R* infeasible on 95-99% of days), so clause 3 may fire there; this is tested, not avoided | The closed form is no better or worse than the forecast-free shield (ΔG >= 0); or certification erases the learning benefit (5.3 classifier: "certificate costly") | ΔG in percentage points of the unshielded saving, post-hoc shields on the same 16 policies (8 seeds x 2 d), 300 days per stage | Per family cell, Bonferroni 98.75% intervals only (4 tests): supported if the upper bound of ΔG < 0; "within margin" if the upper bound < +10 pp; otherwise inconclusive. Ratio rule only where the 98.75% lower bound of S = F_LF - F_RL is > 0; otherwise the litre rule (5.3). **Q3 overall** (F6): supported if all four family cells are supported at both stages; refuted if the clause-3 rule fires at any of the four cells (held-out confirmatory, evaluation reported at G2); otherwise mixed, reported cell by cell. κ 1.0 cells: descriptive only, never counted toward Q3 overall | At any family cell (κ 1.2, ε in {0, 13, 53, 92} kW): the 98.75% lower bound of ΔG > 0 and the point estimate > +10 pp (clause 3, margin m = 0.10). Where S is not significantly positive (98.75% lower bound of S <= 0, including S < 0), the same rule on the litre contrast ΔF = F_R* - F_ff with margin m_L = 0.01 x mean LF fuel of that (κ, ε) cell |
 | Q4 | (Exploratory) Undersized generator κ_u = 0.5: where does the certificate become infeasible and what does it then cost? | Descriptive. G0 expectation: give-back is largest at κ < 1 | Give-back at κ = 0.5 is not larger than at κ = 1.2 | Fraction of steps with R* infeasible (per ε); G_R*, G_MPC; U and A versus F and LF (kWh/day) | Exploratory, no confirmatory decision. Descriptive statement: "largest at κ < 1" holds if G_R*(0.5) > G_R*(1.2) at every ε where both are defined | Not a refutation target; a contradiction is reported as exploratory |
 
 Secondary outcomes (pre-specified, descriptive, 95% intervals unadjusted): G curves for every shield and every cell; crossover
 bracket ε* (the adjacent ε pair where ΔG changes sign at κ = 1.2); robust-MPC classification (5.3); shield-in-the-loop variants;
 unserved energy U and combined cost F + 5 U (L/day, 5 L/kWh is the reward's value of lost load); generator starts; shield
-intervention rate (share of steps with level > 0); certify-failure count; per-decision compute time (median and p99, µs).
+intervention rate (share of steps with level > 0); C-intervention count (steps where C, not R*, blocked an action) per cell,
+controller and error mode (DF4); certify-failure count; per-decision compute time (median and p99, µs).
 
 ## 3. System, data and materials
 **Software** (MEASURED in this workspace unless noted): Python 3.13.18; numpy 2.5.3; pandas 3.0.5; scipy 1.18.1 (HiGHS via
@@ -140,8 +151,9 @@ empty in the installed metadata (UNVERIFIED; release-manager records them from t
 | Held-out Q2 (P4b) | 1,000,300-1,000,319 | 20 | Q2 confirmation |
 
 Other seeds: PPO seeds 11-18 (unshielded; 11-15 also for in-loop), reserve 19, 20 (crash replacement only, 5.6); random-policy
-seeds 21-25; bootstrap seed 20261208; run-order seed 1208. The held-out set is defined in `heldout/README.md`; it is generated
-only after G1 and opened only after G2, by `make_scenario` at the frozen commit (seeds >= 1,000,000 are refused until then).
+seeds 21-25; bootstrap seed 20261208; run-order seed 1208. The held-out set is defined in `heldout/README.md`: the held-out days are
+computed only after G2, once, by `make_scenario` at the frozen commit; after G1 only the generator unlock may be written (seeds
+>= 1,000,000 are refused until then).
 
 ## 4. Design and sample size
 **4.1 Factors and levels** (fixed in numbers here; charter condition 2 and the pilot cut, charter condition 4):
@@ -183,9 +195,9 @@ are MEASURED medians on calibration days, `power.py calibrate`):
 
 | Contrast | Hypothesis predicts | Competing hypothesis predicts | Cells that test it |
 |---|---|---|---|
-| Forecast-conditioned vs forecast-free certificate, generator near the historical peak | ΔG < 0: R* holds a smaller reserve (median 86-128 kWh vs 119-161 kWh) and burns less fuel | ΔG >= 0: the smaller reserve does not translate into fuel, or R* clips more often | κ 1.2, ε {0, 13, 53}, d {2, 6} |
-| Same, generator below the historical peak (κ near 1) | ΔG << 0: forecast-free certification is impossible (fallback, generator always on) while R* is feasible on most days | Forecast-free is not costlier than R* | κ 1.0, ε {0, 13, 53} |
-| Crossover as ε grows | ΔG rises with ε and turns positive between 53 and 92 kW at κ 1.2 (R* median 251-284 kWh at 92 kW, above the forecast-free reserve) | Flat ΔG: forecasts never matter | κ 1.2, all ε (secondary, bracket ε*) |
+| Forecast-conditioned vs forecast-free certificate, generator near the historical peak | ΔG < 0: R* holds a smaller reserve (median 86-128 kWh vs 119-161 kWh) and burns less fuel | ΔG >= 0: the smaller reserve does not translate into fuel, or R* clips more often | κ 1.2, ε {0, 13, 53}, d {2, 6} (clause-3 family) |
+| Same, generator below the historical peak (κ near 1) | ΔG << 0: forecast-free certification is impossible (fallback, generator always on) while R* is feasible on most days | Forecast-free is not costlier than R* | κ 1.0, ε {0, 13, 53} (descriptive only: R* wins by construction, not a clause-3 test) |
+| Crossover as ε grows | ΔG rises with ε and turns positive between 53 and 92 kW at κ 1.2 (R* median 251-284 kWh at 92 kW, above the forecast-free reserve) | Flat ΔG: forecasts never matter | κ 1.2, all ε; the ε 92 kW cell is in the clause-3 family, where clause 3 can fire (confirmatory); the bracket ε* is secondary |
 | "Certificate costly" vs "policy poor under the certificate" | If the certificate is costly, robust MPC under the same bound also gives back >= 0.5 | If the policy is poor, robust MPC keeps most of the saving (G_MPC < 0.5) while RL+R* does not | every cell; classifier 5.3 |
 | Soundness independent of policy quality | A = 0 for any policy, including random and generator-never-on inner policies | A > 0 for some inner policy or error mode | all cells; random+R* x 4 error modes; V15 |
 | Tightness independent of policy quality | Every state at R* - 1.05 E_step breaks under the worst sequence | Some states survive (slack) | all cells; 5,760 states per cell per stage |
@@ -193,15 +205,19 @@ are MEASURED medians on calibration days, `power.py calibrate`):
 | Undersized regime (exploratory) | G_R* largest at κ 0.5; R* infeasible from ε 53 up | G at κ 0.5 not larger | κ 0.5, all ε |
 
 **4.3 Calibration versus evaluation.** Fitted or calibrated quantities, all on calibration days 300-399 only: ε_low, ε_mid,
-ε_real, N_max, r_max, κ_u, eligibility (7 numbers and one eligibility map). R* itself has zero fitted parameters. RL policies are
+ε_real, N_max, r_max, κ_u, eligibility diagnostic (7 numbers and one diagnostic map). R* itself has zero fitted parameters. RL policies are
 trained on DEV-train only. LF thresholds are fixed constants. Nothing is tuned on evaluation or held-out days.
 **4.4 Sample size** (`analysis/POWER.md`): 8 unshielded seeds per cell; 300 evaluation and 300 held-out days for the non-MPC
-controllers (robust MPC 100 + 100); 20 + 20 Q2 days. Q3 power to detect ΔG = -10 pp at the 6-test Bonferroni level, with the
+controllers (robust MPC 100 + 100); 20 + 20 Q2 days. Q3 power to detect ΔG = -10 pp, with the
 shared-day two-way bootstrap in the worst case (whole paired day variance shared), central planning assumptions: **about 0.76 at
 300 days** (0.47 at 100 days; about 0.9 only if day noise were independent per policy); false refutation <= 0.007 when ΔG = 0
-(MEASURED, `power.py sensitivity`). Q1 headline (F7): exact 95% upper bound per distinct day with zero failures, 0.0099 per stage
+(MEASURED, `power.py sensitivity`). **FLAG-S1 (needs re-computation, statistician to countersign):** these figures were computed
+at the 6-test level (99.17%); the adopted 4-test family uses 98.75%, which raises power slightly and may raise false refutation
+slightly; re-run `power.py sensitivity` with `alpha_level = 1 - 0.05/4` before G1 freeze and replace both numbers here and in
+section 7. Power to support at ε = 92 kW is not a target: calibration predicts ΔG > 0 there. Q1 headline (F7): exact 95% upper bound per distinct day with zero failures, 0.0099 per stage
 (300 days) and 0.0050 pooled over both stages; per-episode and per-cell-day bounds are descriptive only. This supports "no
-counterexample in a search of this size", not a reliability estimate; soundness rests on the proof.
+counterexample in a search of this size", not a reliability estimate; soundness rests on the derivation and the V-checks, and is
+called a proof only if a checked proof exists in `theory/` (G1 charter condition 6).
 **4.5 Randomisation and blocking.** Outcomes are deterministic given seeds, so run order affects only wall time. Still, all 312
 training jobs (192 unshielded, 80 in-loop R*, 40 in-loop forecast-free) are listed in a fixed table. The 192 unshielded (primary)
 jobs run first, permuted among themselves with `numpy.random.default_rng(1208).permutation`; the 120 secondary jobs follow,
@@ -221,24 +237,25 @@ rem = 0} x cell x day. Testable: R* feasible (not clipped) and R* - 1.05 E_step 
 steps under truth = nhat + ε (error mode `worst`) from soc = R* and from soc = R* - δ, δ in {1.05 E_step (decision), 1e-3 kWh (descriptive)}; a state
 "breaks" if unserved(R* - δ) > unserved(R*) + τ_A, with τ_A = 1e-6 kWh as for Q1 (F4). Report counts, excluded counts by reason, the exact 95% bound, and the
 largest δ that does not break (slack) as a descriptive distribution.
-5.3 **Q3.** Primary: ΔG per eligible (κ, ε), κ in {1.2, 1.0}, pooled over d (16 policies), as in `analysis/POWER.md` 3: ratio of
+5.3 **Q3.** Primary: ΔG per family cell (κ 1.2, ε in {0, 13, 53, 92} kW), pooled over d (16 policies), as in `analysis/POWER.md` 3: ratio of
 means; two-way percentile bootstrap: in each of 10,000 replicates (seed 20261208) the 16 policy indices and the day indices are
 drawn independently with replacement, and the same day indices are used for every policy and every controller (numerator and
-denominator) (F11); replicates whose denominator is <= 0 are kept with ΔG = +inf (F2). Decisions use Bonferroni 99.17% intervals
-only; no Holm step and no p-values decide anything (F1). Sensitivity (reported, not decisive): paired one-sample t-interval
+denominator) (F11); replicates whose denominator is <= 0 are kept with ΔG = +inf (F2). Decisions use Bonferroni 98.75% intervals
+(4 tests) only; no Holm step and no p-values decide anything (F1). Sensitivity (reported, not decisive): paired one-sample t-interval
 (df = 15) on the per-policy litre contrasts F_R*,i - F_ff,i (F11); a disagreement is reported, the bootstrap decision stands.
-Saving switch (F2): S = F_LF - F_RL with its 99.17% interval per cell; the ratio rule applies only if the lower bound of S is > 0.
+Saving switch (F2): S = F_LF - F_RL with its 98.75% interval per cell; the ratio rule applies only if the lower bound of S is > 0.
 Otherwise (including S < 0, where ΔG would flip sign) all three decisions use the litre contrast ΔF = F_R* - F_ff with
-m_L = 0.01 x mean LF fuel of that (κ, ε) cell (pooled over d, same stage's days): supported if the 99.17% upper bound of ΔF < 0;
+m_L = 0.01 x mean LF fuel of that (κ, ε) cell (pooled over d, same stage's days): supported if the 98.75% upper bound of ΔF < 0;
 within margin if it is < m_L; refuted if the lower bound is > 0 and the point estimate > m_L; otherwise inconclusive. 0.01 x LF
-equals 10 pp only when S/LF = 0.10; when S is smaller the litre margin is the more lenient one, and the report says so. Secondary: G_S per shield per cell (95% intervals); crossover bracket
+equals 10 pp only when S/LF = 0.10; when S is smaller the litre margin is the more lenient one, and the report says so.
+κ 1.0 cells (ε in {0, 13, 53}): the same estimator with 95% intervals, reported descriptively, outside the family. Secondary: G_S per shield per cell (95% intervals); crossover bracket
 ε* at κ 1.2 (adjacent ε levels where the ΔG point estimate changes sign; linear interpolation reported as indicative only);
 **MPC classifier** at every cell: "certificate cheap" if the 95% upper bound of G_R* < 0.5; "certificate costly" if the 95% lower
 bound of G_MPC >= 0.5; "policy poor under the certificate" if the 95% lower bound of G_R* >= 0.5 and the upper bound of G_MPC < 0.5
 and the 95% interval of G_R* - G_MPC lies above 0; otherwise "unclassified". (0.5 = "most of the saving", the G0 packet's negative-
 result wording: "the guarantee itself costs most of the RL fuel saving".) In-loop variants: same estimators, descriptive, and the
 in-loop minus post-hoc difference. U, F + 5U, starts, intervention rate, compute time: means or medians with 95% intervals.
-5.4 **Q4** (exploratory): the Q3 estimators at κ 0.5 and at every non-eligible cell; infeasible-step fraction per ε; U and A of
+5.4 **Q4** (exploratory): the Q3 estimators at κ 0.5 and at κ 1.0, ε 92 kW; infeasible-step fraction per ε; U and A of
 every controller versus F and LF. Labelled exploratory in every table and figure; never in the abstract as a confirmed finding.
 5.5 **Stress cell** (labelled "outside the guarantee"): κ 1.0, d 6, shield ε = 13 kW; true errors from `ar1` with bound 26 kW and
 from the worst case truth = (shield's ub) + 13 kW; controllers RL+R* post hoc (8 policies of that cell), random+R* (5),
@@ -273,7 +290,7 @@ All checks pass before any scored run; results go to `results/validation.json` (
 ledger 1e-7 kWh per day; V2 start delay exact; V3 determinism bit-identical; V4 held-out seeds refused; V5-V7 analytic reserve
 cases 1e-9 kWh; V8 Hussain Eq. (13) special case 1e-6 relative; V9 R* <= Hussain sum when net load changes sign, 1e-9; V10 max-prefix
 = recursion when the ceiling is slack, 1e-6 kWh; V11 random sufficiency sweep 1e-7 kWh; V12 adversarial necessity (shortfall
-> 1e-9 kWh counts as broken); V13 shield end to end, zero unserved, 1e-7 kWh; V14 negative control (> 1 kWh unshielded vs exactly 0).
+> τ_A = 1e-6 kWh counts as broken; VALIDATION.md used 1e-9 kWh, aligned with the Q2 rule, DF9); V13 shield end to end, zero unserved, 1e-7 kWh; V14 negative control (> 1 kWh unshielded vs exactly 0).
 V11-V14 are re-run at every κ in {1.2, 1.0, 0.5} and d in {2, 6} (VALIDATION.md ran them at κ 1.6 and 1.2 only).
 6.2 New checks:
 - **V15 power-limited commitment** (pilot FAIL, must pass): P_inv = 90 kW, κ 1.2, d 6, ε 13, inner policy never starts the
@@ -317,7 +334,7 @@ measured site or with HOMER itself.
   small at night): a naive forecaster covers 95% of steps at ε = 92 kW but only 2% of whole days (MEASURED), so the "inside ε"
   premise is strong. The forecast-free comparator uses Nekoei et al.'s bound but our window, not their 9-minute rollout.
 - **Conclusion.** Few training replicates (8 per cell); planning variances ASSUMED; Q3 may be inconclusive if the policy-by-shield
-  variance is large (POWER.md 3; about 0.76 power in the worst shared-day case at 300 days); 6-test Bonferroni family (99.17%);
+  variance is large (POWER.md 3; about 0.76 power in the worst shared-day case at 300 days); 4-test Bonferroni family (98.75%; FLAG-S1);
 evaluation and held-out stages share the same trained policies, so the held-out run confirms over new days only, not over new
 training seeds (F12); Q1 and Q2 zero-failure bounds are about the search effort, not a proof (the
   proof is theory-lead's). Q4 and all secondary outcomes are not confirmatory.
@@ -331,7 +348,13 @@ training seeds (F12); Q1 and Q2 zero-failure bounds are about the search effort,
   10% of training jobs (31 jobs) the experiment-lead re-projects. If the projection exceeds the cap, cuts apply in this order, each
   as a dated deviation: (1) drop in-loop forecast-free training; (2) drop in-loop R* training at ε = 92; (3) 1.5M -> 1.2M steps for
   secondary (in-loop) jobs not yet started (pilot 95% plateau). The primary design (8 unshielded seeds at 1.5M steps, which run
-  first, post-hoc shields, MPC, LF, F) is never cut, so primary cells never mix training lengths (F10).
+  first, post-hoc shields, MPC, LF, F) is never cut, so primary cells never mix training lengths (F10), except by the MPC
+  contingency below.
+- MPC contingency (DF6, ordered and fixed now): re-project the budget as soon as C, the forecast-free shield and the MILP MPC are
+  built and V19d timing is measured, before any scored run (not only after 10% of training jobs). If the projection exceeds the
+  cap after cuts (1)-(3): cut (4) = robust MPC on the first 50 + 50 days (evaluation 500-549, held-out 1,000,000-1,000,049; the
+  classifier and G_MPC stay, intervals widen); cut (5) = drop the extra MPC `worst`/`bang` Q1 modes. Each as a dated deviation;
+  the statistician confirms before it applies.
 - Money: none (no APC on the planned route; no paid compute). Agent budget: `.lab/BUDGET.md`.
 - Crash: section 5.6. Never stop early for good results; never add seeds or days after seeing results.
 - Stop and raise RED if: any held-out file is read before G2; a scored result predates the G1 commit; a headline number does not
@@ -341,7 +364,9 @@ training seeds (F12); Q1 and Q2 zero-failure bounds are about the search effort,
 
 ## 9. Reporting
 - Abstract states: "simulation only" and "synthetic PV and load data" (charter conditions 2 and 9). Every figure and table with
-  synthetic series says "synthetic" in its caption.
+  synthetic series says "synthetic" in its caption. The abstract reports the **Q3 overall decision** (section 2, Q3 row), not a
+  chosen cell; any per-cell Q3 sentence lists all four family cells with their decisions; κ 1.0 results are described only as
+  "forecast-free certification is impossible at κ = 1.0 in this simulation".
 - Every number in the paper comes from `analysis/analyse.py` -> `paper/numbers.tex` (via `analysis/labnum.py`), including the
   design constants (ε levels, N_max, r_max, κ_u), which `analyse.py` reads from `analysis/design_calibration.json`. Planned macros:
   Q1 counts and bounds per stage; Q2 counts, excluded counts and bounds; ΔG, G_R*, G_ff, G_MPC with intervals per cell; S per cell;
@@ -349,19 +374,28 @@ training seeds (F12); Q1 and Q2 zero-failure bounds are about the search effort,
 - Figures (IEEE two-column, Q-format): teaser (one synthetic day: SoC, R*, forecast-free reserve, generator); Q2 (shortfall versus
   δ / E_step); Q3 (G versus ε, panels κ 1.2 / 1.0 / 0.5, lines R*, forecast-free, MPC, with intervals); compute-time table.
 - Claim templates (fill only the bracketed numbers from numbers.tex; choose the line by the pre-registered decision):
-  - Q1 supported: "Inside ε, no certified episode showed an avoidable shortfall ([n] episodes over [m] days; 95% upper bound
-    [b] per day), on evaluation and held-out days, in simulation." Refuted: "The certificate is not sufficient: [counterexample]."
-  - Q2 supported: "Lowering the reserve by more than one step's energy below R* always allowed a shortfall under an error sequence
-    inside ε ([n] states)." Refuted: "R* is conservative by up to [slack] kWh in [k] of [n] states."
-  - Q3 supported: "At [ε] and κ = [κ], the closed-form certificate gave back [G_R*] of the learned policy's fuel saving versus
-    [G_ff] for the forecast-free shield (difference [ΔG], 99.17% CI [lo, hi])." Refuted (clause 3): "The closed-form certificate
-    gave back more fuel than the forecast-free shield, by [ΔG] (> 10 pp)." Inconclusive: "We could not distinguish the two
-    certificates' give-back at [cells] (CI [lo, hi])."
-  - MPC class: "certificate costly" -> "Even a robust MPC under the same bound gives back [G_MPC]: the guarantee, not the policy,
-    costs the fuel." "policy poor" -> "Robust MPC keeps most of the saving under the same certificate; the learned policy does not."
+  - Q1 supported: "In synthetic simulation, inside ε, no certified episode showed an avoidable shortfall ([n] episodes over [m]
+    simulated days; 95% upper bound [b] per day), on evaluation and held-out days." Refuted: "In synthetic simulation, the
+    certificate is not sufficient: [counterexample]."
+  - Q2 supported: "In synthetic simulation, lowering the reserve by more than one step's energy below R* always allowed a
+    shortfall under an error sequence inside ε ([n] simulated states)." Refuted: "In synthetic simulation, R* is conservative by
+    up to [slack] kWh in [k] of [n] states."
+  - Q3 overall (abstract): "In synthetic simulation, Q3 was [supported / refuted / mixed] across the four κ = 1.2 cells
+    (ε = 0, 13, 53, 92 kW): [cell decisions]." Per cell, supported: "In synthetic simulation at ε = [ε] and κ = 1.2, the
+    closed-form certificate gave back [G_R*] of the learned policy's simulated fuel saving versus [G_ff] for the forecast-free
+    shield (difference [ΔG], 98.75% CI [lo, hi])." Refuted (clause 3): "In synthetic simulation at ε = [ε], the closed-form
+    certificate gave back more simulated fuel than the forecast-free shield, by [ΔG] (> 10 pp)." Inconclusive: "In synthetic
+    simulation we could not distinguish the two certificates' give-back at [cells] (98.75% CI [lo, hi])."
+  - MPC class: "certificate costly" -> "In this synthetic simulation, even a robust MPC under the same bound gives back [G_MPC]:
+    the guarantee, not the policy, costs the simulated fuel." "policy poor" -> "In this synthetic simulation, robust MPC keeps most
+    of the saving under the same certificate; the learned policy does not."
   - Q4: always prefixed "In an exploratory analysis, ...".
 - Forbidden phrasings: "guarantees zero unserved energy" (only avoidable shortfall inside ε is certified); "real-world"; "first
-  shield for minigrid RL"; any fuel saving without the words "simulated" and "synthetic".
+  shield for minigrid RL"; any fuel saving without the words "simulated" and "synthetic"; "deployable savings"; "no power limit"
+  for Nekoei et al. (say "no separate inverter limit"); any statement that Looney et al.'s computed boundary is necessary or
+  tight; "undersized generators are common" unless SOURCED; "new reserve formula" or any equivalent; "proved", "provably" or
+  "guaranteed" for (R*, C) unless a written proof is in `theory/` and checked before G3 (G1 charter condition 6); presenting
+  κ 1.0 results as support for clause 3.
 - **Decisions for the author** (F9). Each is written into the text above with the recommended option; the author confirms or
   flips it at G1, and the frozen text must contain no open alternative:
   - **D1 certificate**: adopted (R*, C), the two-part certificate (sections 1 and 6, V15). Alternative: R* alone, claim restricted
@@ -369,10 +403,11 @@ training seeds (F12); Q1 and Q2 zero-failure bounds are about the search effort,
   - **D2 clause-3 margin**: adopted m = 0.10 (10 pp of the unshielded saving; litre form 0.01 x mean LF fuel). Justified by
     precision and by "a tenth of the saving is the smallest difference that would change an operator's choice between two
     certificates"; no published anchor found.
-  - **D3 where clause 3 is tested**: adopted only at eligible (κ, ε) with κ in {1.2, 1.0} (6 tests, 99.17%); not at ε = 92 kW (the
-    forecast band is wider than the forecast-free band by construction) and not at κ = 0.5 (F5: Q4 exploratory, R* near capacity
-    and infeasible on many days). Alternatives: add κ 0.5 at ε {0, 13} (8 tests, 99.375%; support power falls by 0.02-0.03), or
-    test every level.
+  - **D3 where clause 3 is tested**: adopted the 4-cell family κ = 1.2 at ε in {0, 13, 53, 92} kW (Bonferroni 98.75%), which
+    includes the realistic ε = 92 kW where the clause is most likely to fire; κ 1.0 reported descriptively (passes by
+    construction: forecast-free certification is impossible there); κ 0.5 exploratory (Q4). Alternatives, not adopted:
+    (b) the earlier 6-cell family κ in {1.2, 1.0} x ε in {0, 13, 53} (99.17%), which omits ε = 92 kW and counts κ 1.0 cells
+    that pass by construction; (c) an 8-cell family adding κ 0.5 at ε {0, 13} to (b) (99.375%).
   - **D4 realistic-ε reference**: adopted day-ahead persistence of net load (q95, all steps: 92 kW). Alternative: a better
     reference forecaster (none exists in the simulator today).
   - **D5 day count (F3)**: adopted 300 evaluation and 300 held-out days for the non-MPC controllers (robust MPC 100 + 100; Q2
