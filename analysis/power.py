@@ -1,13 +1,13 @@
 """Design calibration, compute budget and power/precision for PROTOCOL.md sections 3-5.
 
-Statistician role (same instance as protocol-architect; independent statistician review pending at charter).
+Statistician role (same instance as protocol-architect); independent statistician review 2026-12-08 added sensitivity().
 PILOT / DESIGN ONLY: reads calibration scenario seeds 300-399 (DEV namespace) and experiments/pilot_logs/*.json.
 Never reads or generates heldout/ seeds (>= 1_000_000), never writes results/. No controller outcome on evaluation or
 held-out days is computed here.
 
-Usage (from the repo root):  python3 -I analysis/power.py [calibrate|budget|power|shieldcheck|all]    (default: all)
+Usage (from the repo root):  python3 -I analysis/power.py [calibrate|budget|power|shieldcheck|sensitivity|all]  (default: all)
 Writes analysis/design_calibration.json (calibrate) and prints every number quoted in POWER.md / PROTOCOL.md.
-Runtime on the 2-vCPU workspace: calibrate about 2-4 min, budget < 1 s, power about 1-2 min.
+Runtime on the 2-vCPU workspace (MEASURED 2026-12-08): all about 1 min plus about 1 min for sensitivity.
 """
 import json, math, os, sys
 import numpy as np
@@ -200,7 +200,7 @@ def calibrate():
 
 
 # ---------------------------------------------------------------- compute budget
-def budget(cal=None):
+def budget(cal=None, eval_days_non_mpc=None, quiet=False):
     L = lambda f: json.load(open(os.path.join(ROOT, "experiments", "pilot_logs", f + ".json")))
     r_un = L("ppo_unshielded_1p5M")["steps_per_s"]; r_rs = L("ppo_shielded_100k")["steps_per_s"]; mb = L("microbench")
     r_ff_lit = 1.0 / (1.0 / r_un + mb["rollout_shield_H288_per_call_ms"] / 1e3)
@@ -213,7 +213,9 @@ def budget(cal=None):
     inloop_cells = n_eps * n_d * len([k for k in kappas if k in INLOOP_KAPPAS])
     ff_cells = n_eps * n_d * len([k for k in kappas if k in INLOOP_KAPPAS and not ff_triv[str(k)]])
     ff_post_cells = n_eps * n_d * len([k for k in kappas if not ff_triv[str(k)]])
-    days = N_EVAL_DAYS + N_HELDOUT_DAYS; spd = 288; ep = days * spd
+    days = N_EVAL_DAYS + N_HELDOUT_DAYS; spd = 288
+    days_ev = 2 * eval_days_non_mpc if eval_days_non_mpc else days   # review sensitivity: more days for non-MPC controllers
+    ep = days_ev * spd
     train = {"unshielded": cells * N_SEEDS_UNSHIELDED * STEPS / r_un,
              "Rstar_in_loop": inloop_cells * N_SEEDS_INLOOP * STEPS / r_rs,
              "ff_in_loop_literal": ff_cells * N_SEEDS_INLOOP * STEPS / r_ff_lit}
@@ -221,18 +223,21 @@ def budget(cal=None):
         + ff_post_cells * N_SEEDS_UNSHIELDED * ep / r_ff_lit \
         + inloop_cells * N_SEEDS_INLOOP * ep / r_rs + ff_cells * N_SEEDS_INLOOP * ep / r_ff_lit
     mpc = cells * days * spd * milp_s
-    q1_random = 5 * cells * days * 4 * spd / 11803.0
+    q1_random = 5 * cells * days_ev * 4 * spd / 11803.0
     q2 = cells * 2 * N_Q2_DAYS * (spd // Q2_TIME_STRIDE) * 3 * 2 * 1.05e-3
     misc = 3600.0                                      # validation suite, timing benchmark, stress cell, analysis
     rerun = 0.10 * sum(train.values())
     tot = sum(train.values()) + ev + mpc + q1_random + q2 + misc + rerun
-    ff_lit_all = (ff_cells * N_SEEDS_INLOOP * STEPS + (ff_post_cells * N_SEEDS_UNSHIELDED + ff_cells * N_SEEDS_INLOOP) * ep)
-    tot_fast = tot - 1.1 * ff_lit_all / r_ff_lit + 1.1 * ff_lit_all / r_ff_fast
+    ff_train = ff_cells * N_SEEDS_INLOOP * STEPS                       # rerun allowance (x1.1) applies to training only
+    ff_eval = (ff_post_cells * N_SEEDS_UNSHIELDED + ff_cells * N_SEEDS_INLOOP) * ep
+    tot_fast = tot + (1.1 * ff_train + ff_eval) * (1 / r_ff_fast - 1 / r_ff_lit)   # review fix 2026-12-08 (was 1.1 x eval too)
     cap = 3 * 86400 * 2.0
     out = dict(cells=cells, inloop_Rstar_cells=inloop_cells, ff_inloop_cells=ff_cells, ff_posthoc_cells=ff_post_cells, rates_steps_per_s=dict(unshielded=r_un, Rstar=r_rs, ff_literal=r_ff_lit),
                train_cpu_s=train, eval_cpu_s=ev, mpc_cpu_s=mpc, q1_random_cpu_s=q1_random, q2_cpu_s=q2, misc_cpu_s=misc,
                rerun_allowance_cpu_s=rerun, total_cpu_s=tot, total_wall_days=tot / 2.0 / 86400,
                total_wall_days_if_ff_fast=tot_fast / 2.0 / 86400, cap_cpu_s=cap, slack_frac=1 - tot / cap)
+    if quiet:
+        return out
     print("== budget == (cpu-seconds from pilot rates; wall = cpu / 2, measured 2.0x scaling)")
     for k, v in out.items():
         print(" ", k, "=", (round(v, 3) if isinstance(v, float) else {a: round(b, 1) for a, b in v.items()} if isinstance(v, dict) else v))
@@ -317,6 +322,54 @@ def power(cal):
     return dict(bounds=b, q3_table=table)
 
 
+# ---------------------------------------------------------------- independent statistician review (2026-12-08): sensitivity
+def q3_mc_crossed(lf_mean, s_frac, cv_seed, cv_c, n_seeds, true_dG, day_sd, n_days=N_EVAL_DAYS, n_d=2, reps=400, boot=1000,
+                  alpha_level=1 - 0.05 / 6, margin=0.10, seed=20261208):
+    """Like q3_mc, but the day component of the shield contrast is SHARED by all policies (the same evaluation days are used
+    for every policy; worst case: the whole measured paired day SD is a day main effect), and the bootstrap is the
+    pre-registered two-way one (resample policies and days independently, same day indices for every policy).
+    In q3_mc the day noise is drawn independently per unit, which shrinks it by 1/sqrt(16) and overstates power."""
+    rng = np.random.default_rng(seed)
+    n = n_seeds * n_d; S = s_frac * lf_mean; a = (1 - alpha_level) / 2
+    sup = ref = wm = 0; hw = []
+    for _ in range(reps):
+        F_rl = lf_mean - S + rng.normal(0, cv_seed * lf_mean, n)
+        b = rng.normal(0, day_sd, n_days)                                   # shared day effects of the contrast
+        c = true_dG * S + rng.normal(0, cv_c * lf_mean, n) + b.mean()
+        iu = rng.integers(0, n, (boot, n)); idd = rng.integers(0, n_days, (boot, n_days))
+        cb = c[iu].mean(1) - b.mean() + b[idd].mean(1); den = lf_mean - F_rl[iu].mean(1)
+        g = np.where(den > 0, cb / np.where(den > 0, den, 1), np.inf)       # non-positive denominator -> +inf (conservative)
+        lo, hi = np.quantile(g, a), np.quantile(g, 1 - a); est = c.mean() / (lf_mean - F_rl.mean())
+        sup += hi < 0; ref += (lo > 0) & (est > margin); wm += hi < margin; hw.append((hi - lo) / 2)
+    return dict(halfwidth_pp=float(np.median(hw)) * 100, p_support=sup / reps, p_refute=ref / reps, p_within_margin=wm / reps)
+
+
+def sensitivity(cal):
+    """Review checks: (1) shared-day (crossed) Monte Carlo vs the independent-day one at the central assumptions;
+    (2) number of evaluation days per stage; (3) family of 8 tests (if the two kappa 0.5 eligible cells join clause 3);
+    (4) per-day zero-failure bounds for Q1/Q2 at the planned day counts; (5) budget with more evaluation days."""
+    print("== sensitivity (independent statistician review) ==")
+    lf = cal["planning"]["LF_kappa1.2"]["mean_l_per_day"]; dsd = cal["planning"]["paired_day_sd_l_shield_contrast_proxy"]
+    print("Q3 crossed-day MC: S/LF 0.10, cv_c 0.01, 8 seeds; whole paired day SD %.2f L treated as shared (worst case)" % dsd)
+    print("tests | eval days | cv_seed | halfwidth pp | P(support | dG=-0.10) | P(refute | dG=0) | P(within margin | dG=0)")
+    for tests in (6, 8):
+        for nd in ((100, 200, 300, 400) if tests == 6 else (100, 300)):
+            for cv_seed in (0.02, 0.05):
+                r1 = q3_mc_crossed(lf, 0.10, cv_seed, 0.01, 8, -0.10, dsd, n_days=nd, alpha_level=1 - 0.05 / tests)
+                r0 = q3_mc_crossed(lf, 0.10, cv_seed, 0.01, 8, 0.0, dsd, n_days=nd, alpha_level=1 - 0.05 / tests, seed=20261209)
+                print("%d | %d | %.2f | %5.1f | %.2f | %.3f | %.2f" % (tests, nd, cv_seed, r1["halfwidth_pp"], r1["p_support"],
+                                                                     r0["p_refute"], r0["p_within_margin"]))
+    r = q3_mc_crossed(lf, 0.10, 0.05, 0.01, 8, -0.10, dsd / math.sqrt(2), n_days=100)
+    print("half of the day variance shared, 100 days, cv_seed 0.05: halfwidth %.1f pp, P(support) %.2f" % (r["halfwidth_pp"], r["p_support"]))
+    ub = lambda n: 1 - 0.05 ** (1.0 / n)
+    print("zero-failure exact 95%% upper bound per distinct day: 20 -> %.3f, 40 -> %.3f, 100 -> %.4f, 200 -> %.4f, 300 -> %.4f, 600 -> %.4f"
+          % (ub(20), ub(40), ub(100), ub(200), ub(300), ub(600)))
+    for nd in (300,):
+        b = budget(cal, eval_days_non_mpc=nd, quiet=True)
+        print("budget if every non-MPC evaluation uses %d days per stage (MPC stays at 100): total %.0f cpu-s = %.2f days wall, "
+              "slack %.3f (cap 3 days)" % (nd, b["total_cpu_s"], b["total_wall_days"], b["slack_frac"]))
+
+
 # ---------------------------------------------------------------- pilot instrument check behind validation V15
 def shieldcheck():
     """PILOT, DEV days 0-19: episode-level avoidable shortfall A = U(shielded) - U(fallback from the same start) for an inner
@@ -353,6 +406,10 @@ def main():
         if cal is None:
             raise SystemExit("run calibrate first")
         power(cal)
+    if what in ("sensitivity", "all"):
+        if cal is None:
+            raise SystemExit("run calibrate first")
+        sensitivity(cal)
     return 0
 
 
