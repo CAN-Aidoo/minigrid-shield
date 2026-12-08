@@ -1,0 +1,33 @@
+== RUN_SCORED 2026-12-08T16:29:51Z commit 7bca2f7 wall box 2400s
+torch 2.15.0+cu132 sb3 2.9.2
+V1    PASS     (   2.9s) energy balance and battery ledger
+V2    PASS     (   0.3s) start delay
+V3    PASS     (   0.3s) determinism (bit-identical)
+V4    PASS     (   0.2s) held-out seeds refused (make_scenario and env.reset)
+V5    PASS     (   0.3s) analytic: constant net load, no generator
+V6    PASS     (   0.3s) analytic: generator after delay
+V7    PASS     (   0.3s) analytic: inverter limit
+V8    PASS     (   1.2s) Hussain Eq. (13) special case (20 instances)
+V9    PASS     (   1.2s) R* <= Hussain sum when net load changes sign
+V10   PASS     (   1.2s) max-prefix equals recursion when ceiling slack (200 cases)
+V11   PASS     (   1.9s) random sufficiency sweep, all kappa and d
+V12   PASS     (   1.7s) adversarial necessity, all kappa and d
+V13   PASS     (  10.8s) shield end to end (random policy, 3 error modes, eps 13 and 53, 6 DEV days, all kappa and d): A on certified episodes
+V14   PASS     (  10.8s) negative control: unshielded random policy sheds load; shielded A is zero
+V15   PASS     (   4.6s) power-limited commitment: (R*, C) with never-on inner policy, kappa 1.2, d 6, eps 13, DEV days 0-19, ar1 and worst, P_inv 90 and 120
+V16   PASS     (   2.5s) avoidable-shortfall meter: U^F <= U^C and three hand-built cases
+V18   PASS     (   0.2s) bound constants equal analysis/design_calibration.json
+V19a  PASS     ( 135.6s) MPC plans: worst-case soc >= soc_min and terminal soc >= R*
+V19b  PASS     ( 135.6s) MPC hand case (constant net load 50 kW, unusable battery; optimum = generator at 50 kW every step)
+V19c  PASS     ( 135.6s) MILP objective >= LP relaxation objective on 100 DEV solves
+V21   PASS     (   0.3s) LF conformance (3 constructed situations)
+V22   PASS     (   0.3s) seed sets disjoint (section 3 table)
+V23   PASS     (   0.4s) fuel adjustment F = fuel + (a/eta_c)(soc0 - soc_end), 10 DEV episodes
+V26   PASS     (   0.5s) premise: |e| <= eps + 1e-12 inside; stress cell errors really outside
+V17   PASS     (  58.0s) forecast-free shield: literal rollout vs backward recursion (kappa 1.2, d in {2,6})
+V20   PASS     ( 109.3s) RL determinism: two 100k-step trainings, same seed, DEV-eval fuel on 5 days (200-204)
+P4b (held-out) jobs locked: 724 (G2 status: open); never run by this driver
+16:50:46 train_primary 1 0002_train_primary_PPOunshielded_k1.0_e0.0_d6_s15 trained
+16:51:05 train_primary 2 0001_train_primary_PPOunshielded_k0.5_e13.0_d2_s13 trained
+17:03:27 train_primary 3 0003_train_primary_PPOunshielded_k1.0_e92.0_d6_s12 trained
+17:04:02 train_primary 4 0004_train_primary_PPOunshielded_k0.5_e53.0_d2_s18 trained
