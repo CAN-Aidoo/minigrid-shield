@@ -66,5 +66,8 @@ Wall time under DP3 (cuts 1-5, both stages, measured costs of `results/pilot/cos
 | 1500 | 578,887 | 3.35 days | over | 2.65 days |
 Each extra day per stage costs about 111 cpu-s (0.00064 wall-days); the cap is reached at N about 960 with the MPC in all 24 cells, or at about 2,000 with the MPC at kappa 1.2 only (a scope choice for the Director/statistician; exploratory MPC rows do not need all 24 cells). Reruns (PROTOCOL allows 10% of training) are not in these totals.
 
+## 5d. DP3 sizing applied (PROTOCOL.md fd0ba89): the main plan
+`experiments/plan_jobs.csv` is now `plan.py --cut1 --cut2 --cut3 --cut4 --cut5 --dp3 --ndays 700` (SHA-256 prefix 08f139f3bd89ed29; 1,704 rows: train_primary 192, train_secondary 60, eval_P3 728, eval_P4b locked 724). Reference plans: `plan_jobs_cuts1-5_300d.csv` (c8ada12410df9229, cuts 1-5 without DP3), `plan_jobs_uncut.csv` (27eb01520ce57128). Days: non-MPC 700 per stage (evaluation 500-599, 800-999, 2000-2399; held-out 1,000,000-1,000,699), MPC 500-519 / 1,000,000-1,000,019 (exploratory), Q2 600-619 / 1,001,000-1,001,019, stress 500-599, timing 700-709. Projection 489,761 cpu-s = 2.83 days on 2 vCPU (both stages, no rerun allowance), about 80 time-boxed sessions of 3,000 s. Run: `bash experiments/RUN_SCORED.sh` (idempotent).
+
 ## 6. Pilot cell
 `/tmp/rlvenv/bin/python experiments/run.py 1.2 53 2` ran end to end into `results/pilot/k1.2_e53_d2/` (60,000-step policies, DEV spare days 250-259, MPC on 3 days; wall about 15 min, of which MPC 596 s). A second cell (kappa 0.5, eps 13, d 6, 20,000 steps, 4 days, no MPC) exercised the undersized path (`results/pilot/k0.5_e13_d6/`). Both are pipeline checks, not results.

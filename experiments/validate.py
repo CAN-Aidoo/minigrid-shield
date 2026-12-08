@@ -20,7 +20,8 @@ def merge(results):
 
 
 if __name__ == "__main__":
-    only = None
+    only = None; quick = "--quick" in sys.argv                    # --quick: V1-V23 and V26, no timing (V24) and no V25; use with --out PATH
+    if "--out" in sys.argv: OUT = os.path.abspath(sys.argv[sys.argv.index("--out") + 1])
     if "--only" in sys.argv: only = sys.argv[sys.argv.index("--only") + 1].split(",")
     if "--v19de" in sys.argv:
         d = sys.argv[sys.argv.index("--v19de") + 1]; ks = [float(x) for x in sys.argv[sys.argv.index("--kappas") + 1].split(",")] if "--kappas" in sys.argv else None
@@ -29,7 +30,11 @@ if __name__ == "__main__":
         d = sys.argv[sys.argv.index("--collect-v19de") + 1]; per = {}
         for k in V.design.KAPPA_LEVELS: per[str(k)] = json.load(open(os.path.join(d, f"v19de_kappa{k}.json")))
         merge(V.v19d_e_result(per)); sys.exit(0)
+    nfail = 0
     for name, fn in FAST:
+        if quick and name in ("V24", "V25"): continue
         if only and not any(name.startswith(o) or o in name for o in only): continue
         t0 = time.time(); r = fn(); r = r if isinstance(r, list) else [r]; merge(r)
         for x in r: print(f"{x['id']:5s} {x['status']:8s} ({time.time() - t0:6.1f}s) {x['name']}", flush=True)
+        nfail += sum(x['status'] == 'FAIL' for x in r)
+    if quick: sys.exit(1 if nfail else 0)
