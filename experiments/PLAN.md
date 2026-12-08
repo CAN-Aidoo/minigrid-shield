@@ -51,5 +51,20 @@ DP1(a) and DP2 (cuts 1-5) are in PROTOCOL.md at 49d3763 and implemented. Results
 `nohup /tmp/rlvenv/bin/python -I experiments/scored.py --confirmed-by-statistician --commit-every 10 --push > results/scored/driver.log 2>&1 &`
 (after reinstalling `experiments/requirements.txt` into /tmp/rlvenv; set COMMIT_TRAILER for the commit trailer). `SCORED_DRYRUN=1` runs a DEV-day miniature into results/pilot/scored_dryrun with no commits.
 
+## 5c. DP3 applied (robust MPC exploratory; Q3 days re-sized; PROTOCOL.md at fe93472)
+`python3 -I experiments/plan.py --cut1 --cut2 --cut3 --cut4 --cut5 --dp3 [--ndays N]` writes `plan_jobs_dp3.csv` (1,704 rows, extra column `ndays`). MPC rows: 20 days (500-519) and 20 held-out days (1,000,000-1,000,019), ar1 only, named "robust MPC (exploratory, time-limited MILP)". Non-MPC days per stage = `--ndays` (default 300; the statistician sets it from the variance measurement, `results/pilot/q3_variance/`). N > 300 needs a further evaluation-seed range and a held-out range beyond 1,000,299 (and the held-out Q2 range moves to 1,000,000 + N), none defined in PROTOCOL 3 yet; `scored.py` refuses ndays > 300 until then. The main `plan_jobs.csv` (cuts 1-5, no DP3) is unchanged; promote the DP3 file after the statistician fixes N.
+
+CORRECTION to section 4: the 2.76 days quoted there counted only the P3 evaluation stage; the held-out stage (P4b, run after G2 inside the same 3-day cap) was left out. Counting both stages the cuts-(1)-(5) plan without DP3 is 757,405 cpu-s = 4.38 days (over the cap).
+
+Wall time under DP3 (cuts 1-5, both stages, measured costs of `results/pilot/costs.json`, 2 vCPU, no rerun allowance; training 196,624 cpu-s and 20-day MPC 208,138 cpu-s are fixed; `scripts`: loop of plan.py --ndays):
+| Non-MPC days per stage N | Total cpu-s | Wall, 2 vCPU | vs 3-day cap | If the MPC runs at kappa 1.2 only |
+|---|---|---|---|---|
+| 300 | 445,197 | 2.58 days | fits (14% slack) | 1.88 days |
+| 500 | 467,479 | 2.71 days | fits (10%) | 2.01 days |
+| 700 | 489,761 | 2.83 days | fits (6%) | 2.14 days |
+| 1000 | 523,183 | 3.03 days | over by 1% | 2.33 days |
+| 1500 | 578,887 | 3.35 days | over | 2.65 days |
+Each extra day per stage costs about 111 cpu-s (0.00064 wall-days); the cap is reached at N about 960 with the MPC in all 24 cells, or at about 2,000 with the MPC at kappa 1.2 only (a scope choice for the Director/statistician; exploratory MPC rows do not need all 24 cells). Reruns (PROTOCOL allows 10% of training) are not in these totals.
+
 ## 6. Pilot cell
 `/tmp/rlvenv/bin/python experiments/run.py 1.2 53 2` ran end to end into `results/pilot/k1.2_e53_d2/` (60,000-step policies, DEV spare days 250-259, MPC on 3 days; wall about 15 min, of which MPC 596 s). A second cell (kappa 0.5, eps 13, d 6, 20,000 steps, 4 days, no MPC) exercised the undersized path (`results/pilot/k0.5_e13_d6/`). Both are pipeline checks, not results.
