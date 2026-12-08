@@ -1,0 +1,21 @@
+{
+ "G0": {
+  "status": "approved",
+  "when": "2026-12-08T08:14:32Z",
+  "by": "Claude",
+  "commit": "1021a72d64254c70f6154b83ac9e912a039853ea",
+  "note": "Original wording confirmed; \"offline\" means off-grid, not offline RL. Revised question approved. Class: note (6-page IEEE L-CSS letter), upgrade to standard only per G0_novelty.md. Data: synthetic 5-minute PV and load as primary, labelled synthetic. Charter conditions 1-9 in G0_charter.md apply; condition 1 (open Hussain, Bui, Kim 2018 and compare with R*) is done first, before any code. (Typed by the author in chat 2026-12-08; run by the Research Director because the slash command is not installed in this session.)"
+ },
+ "G1": {
+  "status": "open"
+ },
+ "G2": {
+  "status": "open"
+ },
+ "G3": {
+  "status": "open"
+ },
+ "G4": {
+  "status": "open"
+ }
+}
