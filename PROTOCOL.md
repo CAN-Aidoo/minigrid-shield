@@ -208,13 +208,7 @@ are MEASURED medians on calibration days, `power.py calibrate`):
 ε_real, N_max, r_max, κ_u, eligibility diagnostic (7 numbers and one diagnostic map). R* itself has zero fitted parameters. RL policies are
 trained on DEV-train only. LF thresholds are fixed constants. Nothing is tuned on evaluation or held-out days.
 **4.4 Sample size** (`analysis/POWER.md`): 8 unshielded seeds per cell; 300 evaluation and 300 held-out days for the non-MPC
-controllers (robust MPC 100 + 100); 20 + 20 Q2 days. Q3 power to detect ΔG = -10 pp, with the
-shared-day two-way bootstrap in the worst case (whole paired day variance shared), central planning assumptions: **about 0.76 at
-300 days** (0.47 at 100 days; about 0.9 only if day noise were independent per policy); false refutation <= 0.007 when ΔG = 0
-(MEASURED, `power.py sensitivity`). **FLAG-S1 (needs re-computation, statistician to countersign):** these figures were computed
-at the 6-test level (99.17%); the adopted 4-test family uses 98.75%, which raises power slightly and may raise false refutation
-slightly; re-run `power.py sensitivity` with `alpha_level = 1 - 0.05/4` before G1 freeze and replace both numbers here and in
-section 7. Power to support at ε = 92 kW is not a target: calibration predicts ΔG > 0 there. Q1 headline (F7): exact 95% upper bound per distinct day with zero failures, 0.0099 per stage
+controllers (robust MPC 100 + 100); 20 + 20 Q2 days. Q3 power to detect ΔG = -10 pp at a family cell, with the 4-test Bonferroni level (98.75%) and the shared-day two-way bootstrap in the worst case (whole paired day variance shared), central planning assumptions: **0.80 at 300 days** (0.51 at 100 days); false refutation 0.003 per cell when ΔG = 0 (familywise <= 0.012), rising to 0.022 per cell if the unshielded saving is only 5% of LF fuel; P(refute | ΔG = +0.20) = 1.00 (MEASURED, `power.py sensitivity`; FLAG-S1 resolved 2026-12-08, statistician countersign in `analysis/POWER.md`). Power to support at ε = 92 kW is not a target: calibration predicts ΔG > 0 there. Q1 headline (F7): exact 95% upper bound per distinct day with zero failures, 0.0099 per stage
 (300 days) and 0.0050 pooled over both stages; per-episode and per-cell-day bounds are descriptive only. This supports "no
 counterexample in a search of this size", not a reliability estimate; soundness rests on the derivation and the V-checks, and is
 called a proof only if a checked proof exists in `theory/` (G1 charter condition 6).
@@ -334,7 +328,7 @@ measured site or with HOMER itself.
   small at night): a naive forecaster covers 95% of steps at ε = 92 kW but only 2% of whole days (MEASURED), so the "inside ε"
   premise is strong. The forecast-free comparator uses Nekoei et al.'s bound but our window, not their 9-minute rollout.
 - **Conclusion.** Few training replicates (8 per cell); planning variances ASSUMED; Q3 may be inconclusive if the policy-by-shield
-  variance is large (POWER.md 3; about 0.76 power in the worst shared-day case at 300 days); 4-test Bonferroni family (98.75%; FLAG-S1);
+  variance is large (about 0.80 power in the worst shared-day case at 300 days, 0.34 if the policy-by-shield SD is 2% of LF fuel; `analysis/POWER.md` adopted-design note); 4-test Bonferroni family (98.75%), per-cell false refutation 0.003 (0.022 if the saving is small);
 evaluation and held-out stages share the same trained policies, so the held-out run confirms over new days only, not over new
 training seeds (F12); Q1 and Q2 zero-failure bounds are about the search effort, not a proof (the
   proof is theory-lead's). Q4 and all secondary outcomes are not confirmatory.
