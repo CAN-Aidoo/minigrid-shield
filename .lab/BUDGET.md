@@ -9,3 +9,4 @@ Class: standard · Limit: 35 instances, 6 concurrent
 | 2026-12-08 | P1 | research-director | simulation-engineer (general-purpose, sonnet) | 1 | simulator, R*, validation, pilot (condition 4) |
 | 2026-12-08 | P1 | research-director | literature-scout (general-purpose, sonnet) | 1 | condition 3 sources |
 | 2026-12-08 | P1 | research-director | statistician, independent review (general-purpose, opus) | 1 | POWER.md review and sign-off |
+| 2026-12-08 | P1 | research-director | charter-steward (general-purpose, opus) | 1 | G1 charter review |
