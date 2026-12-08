@@ -45,6 +45,13 @@ def run_job(r):
     p = design.cell_params(k, e, d) if r["kappa"] != "" else None
     def pol(kind, s): return PolicyController(os.path.join(tdir(kind, k, e, d, s), "policy.zip"))
     seed = int(r["seed"]) if str(r["seed"]).isdigit() else None
+    EVAL_NM, EVAL_MPC = globals()["EVAL_NM"], globals()["EVAL_MPC"]
+    if r.get("ndays"):                                                       # DP3 plan (plan_jobs_dp3.csv): day counts come from the plan
+        n = int(r["ndays"])
+        if ctl.startswith("robust MPC"): EVAL_MPC = EVAL_NM[:n] if DRY else list(range(500, 500 + n))      # DP3: 500-519
+        elif not DRY:
+            if n > 300: raise SystemExit("ndays > 300 needs a further evaluation-seed range defined in PROTOCOL 3 (not defined yet)")
+            EVAL_NM = EVAL_NM[:n]
     nm = [("ar1", EVAL_NM)]; extra = [("worst", EVAL_NM[:100]), ("bang", EVAL_NM[:100])]
     err = None
     if ctl == "LF": make = LoadFollowing
@@ -55,7 +62,7 @@ def run_job(r):
     elif ctl == "RL inloop Rstar_C": make = lambda: KindShielded(pol("rstar", seed), "rstar")
     elif ctl == "RL inloop ff": make = lambda: KindShielded(pol("ff", seed), "ff")
     elif ctl == "random+Rstar_C": make = lambda: KindShielded(RandomController(seed), "rstar"); nm = [(m, EVAL_NM) for m in ("ar1", "uniform", "bang", "worst")]
-    elif ctl == "robust MPC":
+    elif ctl.startswith("robust MPC"):
         from experiments.sim.mpc import RobustMPC
         make = RobustMPC; nm = [("ar1", EVAL_MPC)]                           # cut (5): no extra worst/bang modes
     elif ctl == "Q2 tightness":
