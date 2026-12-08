@@ -1,0 +1,657 @@
+{
+ "checks": {
+  "V1": {
+   "id": "V1",
+   "name": "energy balance and battery ledger",
+   "measured": {
+    "max_step_resid_kw": 2.842170943040401e-14,
+    "max_ledger_err_kwh": 5.400124791776761e-13,
+    "bound_violations": 0
+   },
+   "tolerance": "1e-9 kW per step; 1e-7 kWh per day",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V2": {
+   "id": "V2",
+   "name": "start delay",
+   "measured": [
+    0.0,
+    0.0,
+    0.0,
+    100.0,
+    100.0,
+    100.0
+   ],
+   "tolerance": "exact",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V3": {
+   "id": "V3",
+   "name": "determinism (bit-identical)",
+   "measured": true,
+   "tolerance": "bit-identical",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V4": {
+   "id": "V4",
+   "name": "held-out seeds refused (make_scenario and env.reset)",
+   "measured": true,
+   "tolerance": "raises",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V5": {
+   "id": "V5",
+   "name": "analytic: constant net load, no generator",
+   "measured": 2.2737367544323206e-13,
+   "tolerance": "1e-9 kWh",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V6": {
+   "id": "V6",
+   "name": "analytic: generator after delay",
+   "measured": 5.684341886080802e-14,
+   "tolerance": "1e-9 kWh",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V7": {
+   "id": "V7",
+   "name": "analytic: inverter limit",
+   "measured": 0.0,
+   "tolerance": "1e-9 kWh",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V8": {
+   "id": "V8",
+   "name": "Hussain Eq. (13) special case (20 instances)",
+   "measured": 2.909769656287172e-16,
+   "tolerance": "1e-6 relative",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V9": {
+   "id": "V9",
+   "name": "R* <= Hussain sum when net load changes sign",
+   "measured": -27.772500416933326,
+   "tolerance": "<= 1e-9",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V10": {
+   "id": "V10",
+   "name": "max-prefix equals recursion when ceiling slack (200 cases)",
+   "measured": 2.3283064365386963e-09,
+   "tolerance": "1e-6 kWh",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V11": {
+   "id": "V11",
+   "name": "random sufficiency sweep, all kappa and d",
+   "measured": {
+    "max_avoidable_kwh": 0.0,
+    "states": 691
+   },
+   "tolerance": "1e-7 kWh",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V12": {
+   "id": "V12",
+   "name": "adversarial necessity, all kappa and d",
+   "measured": {
+    "ok_at_R": "507/507",
+    "broken_1p05_step": "391/391",
+    "broken_1em3_kwh": "507/507"
+   },
+   "tolerance": "shortfall > 1e-6 kWh counts as broken; need ok at R* and broken for 1.05 E_step",
+   "status": "PASS",
+   "detail": "states below R* by 1e-3 kWh are descriptive only"
+  },
+  "V13": {
+   "id": "V13",
+   "name": "shield end to end (random policy, 3 error modes, eps 13 and 53, 6 DEV days, all kappa and d): A on certified episodes",
+   "measured": {
+    "episodes": 216,
+    "certified": 187,
+    "max_A_certified_kwh": 0.0,
+    "max_A_uncertified_kwh": 0.0
+   },
+   "tolerance": "1e-7 kWh on certified episodes",
+   "status": "PASS",
+   "detail": "zero-unserved of the earlier VALIDATION.md is replaced by A because power-limited unserved energy is unavoidable (interpretation I4)"
+  },
+  "V14": {
+   "id": "V14",
+   "name": "negative control: unshielded random policy sheds load; shielded A is zero",
+   "measured": {
+    "unshielded_gt_1kwh": "18/18",
+    "shielded_max_A": 0.0
+   },
+   "tolerance": "unshielded > 1 kWh vs shielded A <= 1e-7",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V15": {
+   "id": "V15",
+   "name": "power-limited commitment: (R*, C) with never-on inner policy, kappa 1.2, d 6, eps 13, DEV days 0-19, ar1 and worst, P_inv 90 and 120",
+   "measured": {
+    "pinv90_ar1": {
+     "rstar_C_max_A": 0.0,
+     "rstar_C_fail": 0,
+     "rstar_only_fail": 9,
+     "rstar_only_max_A": 29.971094521444154,
+     "C_interventions": 64
+    },
+    "pinv90_worst": {
+     "rstar_C_max_A": 0.0,
+     "rstar_C_fail": 0,
+     "rstar_only_fail": 9,
+     "rstar_only_max_A": 29.442575790560387,
+     "C_interventions": 54
+    },
+    "pinv120_ar1": {
+     "rstar_C_max_A": 0.0,
+     "rstar_C_fail": 0,
+     "rstar_only_fail": 0,
+     "rstar_only_max_A": 0.0,
+     "C_interventions": 17
+    },
+    "pinv120_worst": {
+     "rstar_C_max_A": 0.0,
+     "rstar_C_fail": 0,
+     "rstar_only_fail": 0,
+     "rstar_only_max_A": 0.0,
+     "C_interventions": 0
+    }
+   },
+   "tolerance": "A <= 1e-6 kWh in all 80 episodes (40 per P_inv)",
+   "status": "PASS",
+   "detail": "rstar_only_* is the same run without C (contrast)"
+  },
+  "V16": {
+   "id": "V16",
+   "name": "avoidable-shortfall meter: U^F <= U^C and three hand-built cases",
+   "measured": {
+    "min_U_C_minus_U_F": -0.0,
+    "episodes": 300,
+    "hand_case_errors_kwh": [
+     4.547473508864641e-13,
+     1.3358203432289883e-12,
+     0.0
+    ],
+    "hand": [
+     1175.0,
+     176.0,
+     0.0
+    ]
+   },
+   "tolerance": "U^F <= U^C + 1e-9 kWh; hand cases exact to 1e-9 kWh",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V18": {
+   "id": "V18",
+   "name": "bound constants equal analysis/design_calibration.json",
+   "measured": {
+    "N_max": 120.70828299325764,
+    "r_max": 125.63521424472286,
+    "eps": [
+     0.0,
+     13.0,
+     53.0,
+     92.0
+    ],
+    "protocol_text_agrees": true
+   },
+   "tolerance": "exact equality",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V19a": {
+   "id": "V19a",
+   "name": "MPC plans: worst-case soc >= soc_min and terminal soc >= R*",
+   "measured": {
+    "max_violation_kwh": 1.4210854715202004e-14,
+    "plans": 100
+   },
+   "tolerance": "1e-6 kWh",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V19b": {
+   "id": "V19b",
+   "name": "MPC hand case (constant net load 50 kW, unusable battery; optimum = generator at 50 kW every step)",
+   "measured": {
+    "abs_err_L": 3.552713678800501e-15,
+    "hand_L": 20.5,
+    "milp_L": 20.499999999999996
+   },
+   "tolerance": "1e-3 L (solved with gap 1e-9)",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V19c": {
+   "id": "V19c",
+   "name": "MILP objective >= LP relaxation objective on 100 DEV solves",
+   "measured": {
+    "max_relaxation_excess": 1.0459189070388675e-11,
+    "solves": 100
+   },
+   "tolerance": "-1e-6",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V21": {
+   "id": "V21",
+   "name": "LF conformance (3 constructed situations)",
+   "measured": {
+    "mismatches": 0
+   },
+   "tolerance": "exact documented command",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V22": {
+   "id": "V22",
+   "name": "seed sets disjoint (section 3 table)",
+   "measured": {
+    "overlaps": [],
+    "sizes": {
+     "DEV-train": 200,
+     "DEV-eval": 50,
+     "spare": 50,
+     "calibration": 100,
+     "eval-A": 100,
+     "eval-B": 200,
+     "Q2-P3": 20,
+     "timing": 10,
+     "held-out": 300,
+     "held-out-Q2": 20
+    }
+   },
+   "tolerance": "no overlap",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V23": {
+   "id": "V23",
+   "name": "fuel adjustment F = fuel + (a/eta_c)(soc0 - soc_end), 10 DEV episodes",
+   "measured": {
+    "max_err_L": 0.0,
+    "const_vs_0p26316": 2.105263157914372e-06
+   },
+   "tolerance": "1e-9 L (constant matches 0.26316 to 5e-6)",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V26": {
+   "id": "V26",
+   "name": "premise: |e| <= eps + 1e-12 inside; stress cell errors really outside",
+   "measured": {
+    "max_excess_over_eps_kw": {
+     "eps0_ar1": 0.0,
+     "eps0_uniform": 0.0,
+     "eps0_bang": 0.0,
+     "eps0_worst": 0.0,
+     "eps13_ar1": 0.0,
+     "eps13_uniform": -0.004210521543342338,
+     "eps13_bang": 0.0,
+     "eps13_worst": 0.0,
+     "eps53_ar1": 0.0,
+     "eps53_uniform": -0.017165972445930322,
+     "eps53_bang": 0.0,
+     "eps53_worst": 0.0,
+     "eps92_ar1": 0.0,
+     "eps92_uniform": -0.02979753707595023,
+     "eps92_bang": 0.0,
+     "eps92_worst": 0.0
+    },
+    "stress_outside": true,
+    "stress_worst_truth_minus_ub": 13.0
+   },
+   "tolerance": "1e-12 kW",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V25": {
+   "id": "V25",
+   "name": "pymgrid hourly cross-check (non-blocking)",
+   "measured": null,
+   "tolerance": "1% of capacity",
+   "status": "NOT_RUN",
+   "detail": "non-blocking; not run in P2 (needs a pymgrid hourly adapter; not required before scored runs)"
+  },
+  "V17": {
+   "id": "V17",
+   "name": "forecast-free shield: literal rollout vs backward recursion (kappa 1.2, d in {2,6})",
+   "measured": {
+    "states": 10000,
+    "action_level_mismatches": 0,
+    "reserve_states": 1500,
+    "max_reserve_diff_kwh": 1.0196004041063134e-09,
+    "levels": {
+     "1": 3606,
+     "3": 1537,
+     "2": 4180,
+     "0": 677
+    }
+   },
+   "tolerance": "0 mismatches on 10,000 states; reserves within 1e-6 kWh",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V20": {
+   "id": "V20",
+   "name": "RL determinism: two 100k-step trainings, same seed, DEV-eval fuel on 5 days (200-204)",
+   "measured": {
+    "max_abs_diff_L": 0.0
+   },
+   "tolerance": "1e-9 L",
+   "status": "PASS",
+   "detail": ""
+  },
+  "V19d": {
+   "id": "V19d",
+   "name": "MPC timeouts <= 1% of decisions (5 DEV days per kappa, eps 53, d 6; PROTOCOL spec: 1.0 s, gap 1e-3, N 72)",
+   "measured": {
+    "1.2": {
+     "decisions": 1440,
+     "timeouts": 1104,
+     "infeasible": 0,
+     "interventions": 0,
+     "solve_s": 1153.006475261997,
+     "timeout_rate": 0.7666666666666667,
+     "intervention_rate": 0.0,
+     "mean_solve_s": 0.8006989411541645
+    },
+    "1.0": {
+     "decisions": 1440,
+     "timeouts": 1161,
+     "infeasible": 0,
+     "interventions": 16,
+     "solve_s": 1222.1622599450075,
+     "timeout_rate": 0.80625,
+     "intervention_rate": 0.011111111111111112,
+     "mean_solve_s": 0.8487237916284774
+    },
+    "0.5": {
+     "decisions": 1440,
+     "timeouts": 454,
+     "infeasible": 0,
+     "interventions": 824,
+     "solve_s": 500.3147330109841,
+     "timeout_rate": 0.31527777777777777,
+     "intervention_rate": 0.5722222222222222,
+     "mean_solve_s": 0.3474407868131834
+    }
+   },
+   "tolerance": "<= 1% per kappa",
+   "status": "FAIL",
+   "detail": "FAIL means the specified MILP settings cannot be met; see PLAN.md deviation proposal DP1"
+  },
+  "V19e": {
+   "id": "V19e",
+   "name": "MPC safety-net interventions <= 1% of steps (same runs)",
+   "measured": {
+    "1.2": 0.0,
+    "1.0": 0.011111111111111112,
+    "0.5": 0.5722222222222222
+   },
+   "tolerance": "<= 1%",
+   "status": "FAIL",
+   "detail": ""
+  },
+  "V24": {
+   "id": "V24",
+   "name": "timing harness CV of the median across 5 repeats < 10%",
+   "measured": {
+    "rstar_C": {
+     "median_us": 41.742000576050486,
+     "p99_us": 119.44923961891622,
+     "cv": 0.009984255189889296
+    },
+    "ff_fast": {
+     "median_us": 68.30649999756133,
+     "p99_us": 138.56979022421018,
+     "cv": 0.0037097049516735966
+    },
+    "ff_literal": {
+     "median_us": 1101.4964998139476,
+     "p99_us": 2090.872950284393,
+     "cv": 0.005355792266625746
+    }
+   },
+   "tolerance": "CV < 10%",
+   "status": "PASS",
+   "detail": "run on an idle host; if FAIL rerun idle"
+  }
+ },
+ "label": "VALIDATION (development seeds only; instrument checks, not scored results)",
+ "manifest": {
+  "time_utc": "2026-12-08T11:11:41.194800+00:00",
+  "cell": null,
+  "seed": null,
+  "git_commit": "9b52df52d6e58908ff559d3d0b474d12629fc017",
+  "git_dirty": true,
+  "host": "vm",
+  "os": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "python": "3.13.18",
+  "governor": "",
+  "loadavg": [
+   0.9794921875,
+   0.958984375,
+   0.99169921875
+  ],
+  "packages": [
+   "absl-py==2.5.1",
+   "annotated-types==0.8.0",
+   "anyio==4.15.1",
+   "argcomplete==3.1.4",
+   "ast_serialize==0.11.2",
+   "attrs==26.1.0",
+   "babel==2.18.0",
+   "backrefs==8.1",
+   "beautifulsoup4==4.15.0",
+   "blinker==1.9.0",
+   "camelot-py==1.0.9",
+   "certifi==2026.10.18",
+   "cffi==2.1.1",
+   "chardet==7.7.0",
+   "charset-normalizer==3.5.1",
+   "claude-agent-sdk==0.2.172",
+   "click==8.5.0",
+   "cloudpickle==3.1.2",
+   "cobble==0.1.4",
+   "colorama==0.4.6",
+   "conan==2.32.0",
+   "contourpy==1.4.0",
+   "cryptography==50.0.1",
+   "cycler==0.12.1",
+   "dbus-python==1.3.2",
+   "defusedxml==0.7.1",
+   "distro==1.9.0",
+   "docopt==0.6.2",
+   "et_xmlfile==2.0.0",
+   "fasteners==0.20",
+   "Flask==3.1.3",
+   "flatbuffers==25.12.19",
+   "fonttools==4.67.0",
+   "ghp-import==2.1.0",
+   "greenlet==3.5.6",
+   "grip==4.6.2",
+   "h11==0.16.0",
+   "h5py==3.16.0",
+   "httpcore2==2.13.1",
+   "httplib2==0.20.4",
+   "httpx2==2.13.1",
+   "idna==3.20",
+   "ImageIO==2.38.1",
+   "imageio-ffmpeg==0.6.0",
+   "img2pdf==0.6.3",
+   "iniconfig==2.3.0",
+   "itsdangerous==2.2.0",
+   "Jinja2==3.1.6",
+   "joblib==1.6.0",
+   "jsonschema==4.26.0",
+   "jsonschema-specifications==2025.9.1",
+   "kiwisolver==1.5.1",
+   "launchpadlib==1.11.0",
+   "lazr.restfulclient==0.14.6",
+   "lazr.uri==1.0.6",
+   "lazy-loader==0.6",
+   "librt==0.15.0",
+   "lxml==6.1.3",
+   "magika==0.6.3",
+   "mammoth==1.11.0",
+   "Markdown==3.11",
+   "markdown-it-py==4.2.0",
+   "markdownify==1.2.3",
+   "markitdown==0.1.7",
+   "marko==2.1.2",
+   "MarkupSafe==3.0.3",
+   "matplotlib==3.11.2",
+   "mcp==2.3.0",
+   "mcp-types==2.3.0",
+   "mdurl==0.1.2",
+   "mediapipe==0.10.32",
+   "mergedeep==1.3.4",
+   "mistune==3.4.0",
+   "mkdocs==1.6.1",
+   "mkdocs-get-deps==0.2.2",
+   "mkdocs-material==9.7.7",
+   "mkdocs-material-extensions==1.3.1",
+   "mypy==2.3.1",
+   "mypy_extensions==1.1.0",
+   "narwhals==2.27.1",
+   "networkx==3.7",
+   "numpy==2.5.3",
+   "oauthlib==3.2.2",
+   "odfpy==1.4.1",
+   "onnxruntime==1.29.0",
+   "opencv-contrib-python==5.0.0.93",
+   "opencv-python==5.0.0.93",
+   "opencv-python-headless==5.0.0.93",
+   "openpyxl==3.1.5",
+   "opentelemetry-api==1.45.0",
+   "packaging==26.3",
+   "paginate==0.5.7",
+   "pandas==3.0.5",
+   "patch-ng==1.19.1",
+   "path-and-address==2.0.1",
+   "pathspec==1.1.1",
+   "pdf2image==1.17.0",
+   "pdfkit==1.0.0",
+   "pdfminer.six==20260107",
+   "pdfplumber==0.11.10",
+   "pikepdf==10.16.0",
+   "pillow==13.0.0.post1",
+   "pipx==1.4.3",
+   "platformdirs==4.13.5",
+   "playwright==1.63.0",
+   "pluggy==1.6.0",
+   "protobuf==7.36.1",
+   "psutil==7.2.2",
+   "pvlib==0.16.1",
+   "pycparser==3.0",
+   "pydantic==2.13.5",
+   "pydantic_core==2.46.5",
+   "pyee==13.0.1",
+   "Pygments==2.21.0",
+   "PyGObject==3.48.2",
+   "PyJWT==2.15.0",
+   "pymdown-extensions==12.3",
+   "pyoo==1.4",
+   "pyparsing==3.3.3",
+   "pypdf==6.17.0",
+   "pypdfium2==5.14.0",
+   "pytesseract==0.3.13",
+   "pytest==9.1.1",
+   "python-apt==2.7.7+ubuntu5.3",
+   "python-calamine==0.8.2",
+   "python-dateutil==2.9.0.post0",
+   "python-docx==1.2.0",
+   "python-dotenv==1.2.3",
+   "python-multipart==0.0.32",
+   "python-pptx==1.0.2",
+   "pytz==2026.6",
+   "PyYAML==6.0.3",
+   "pyyaml_env_tag==1.1",
+   "referencing==0.37.0",
+   "reportlab==5.0.1",
+   "requests==2.34.2",
+   "rl_accel==0.9.1",
+   "rpds-py==2026.6.3",
+   "scikit-image==0.26.0",
+   "scikit-learn==1.9.1",
+   "scipy==1.18.1",
+   "seaborn==0.13.2",
+   "setuptools==84.2.1",
+   "six==1.17.0",
+   "sniffio==1.3.1",
+   "sounddevice==0.5.6",
+   "soupsieve==2.9.2",
+   "sse-starlette==3.4.11",
+   "starlette==1.7.0",
+   "tabula-py==2.10.0",
+   "tabulate==0.10.0",
+   "threadpoolctl==3.7.0",
+   "tifffile==2026.9.20",
+   "toml==0.10.2",
+   "truststore==0.10.4",
+   "typing-inspection==0.4.4",
+   "typing_extensions==4.16.0",
+   "tzdata==2026.6",
+   "unoserver==3.7",
+   "urllib3==2.8.0",
+   "userpath==1.9.1",
+   "uvicorn==0.54.0",
+   "wadllib==1.3.6",
+   "Wand==0.7.2",
+   "watchdog==6.0.0",
+   "Werkzeug==3.1.9",
+   "wheel==0.48.0",
+   "xlrd==2.0.2",
+   "xlsxwriter==3.2.9",
+   "xmltodict==0.13.0",
+   "yq==3.1.0"
+  ],
+  "file_sha256": {
+   "analysis/design_calibration.json": "d3a950b48d898347b97602c72f235b483776968b0032efff333356f1c208b5c1",
+   "experiments/design.py": "d03ef8913235c2daec3427c1bd3c482ec3b1965b33dbddad6b55cdca7f26e4bc",
+   "experiments/measure_costs.py": "e647954dfedb2627c7f5f121471d22152dff02b40376368c83d06490f4111ab1",
+   "experiments/plan.py": "de1610b8cf692e8d6c75df625faa408bd1c1b877f8fbb07fa7929ef6d9cf4e80",
+   "experiments/provenance.py": "4bec0ceda3f3d0aebe760c902d05b079980a5a9ca5dc12925484c348be523c3b",
+   "experiments/rl_eval.py": "d89614cea8fbe47f2508a1ca6addb0c9dfc0e2cc04c5f2f5ea7f6d4ad3b8993e",
+   "experiments/run.py": "c79238953ce36f17a0469f308f0f3295889a2f3a9b43a38bc544742487131651",
+   "experiments/sim/__init__.py": "8ae99ce2347db3608554f3c113eab95103543556e53feb6aca06c46565b83e20",
+   "experiments/sim/controllers.py": "b7f5a5e85f567dfc53f6b577be84626036df30a3e4c06a62a0debd275cf8a933",
+   "experiments/sim/driver.py": "bfbc04ece8ba147b617606388878bb6395d480fbbaa47f51cc86d40780ccbc3a",
+   "experiments/sim/env.py": "4577263020cde6a89a0b1eba16f770e8d26d73e52f208837cfc7db0a535c51dd",
+   "experiments/sim/metrics.py": "5c3b0933b4778b3f21fc0f2f9ab00d10ce5cba48f94fcc9fc08f462de6fb8f2f",
+   "experiments/sim/mpc.py": "5aa854723cbe61d840aacf979cb552a1812e0cb63a64b2be01752b46c184a119",
+   "experiments/sim/params.py": "dbd1d24efb0f1e7a9c673336f33d4d722847afa969f45586c7a663223536fb9f",
+   "experiments/sim/plant.py": "a6855d40a31941d508adcc1e0a59360b473ec9e93c2c6a29c6f58b54c04fcd85",
+   "experiments/sim/reserve.py": "c418eccdb02ca4270a9d13b0051890e2b170e8cb822dd1aa878b011a15b1b0ca",
+   "experiments/sim/scenario.py": "14b36237668bc60bf7cd6c67c3745149ed366bc5de041c771252f8606d70ea8e",
+   "experiments/timing.py": "a8ef11187e10d2a3e90ad727748a576d1021a144d34623d0710881d1d6cf2bce",
+   "experiments/train.py": "be32f473924bbdddcc03163297efda112c66e9e73b300aafa45071205ad7e5e5",
+   "experiments/validate.py": "87f4b32d94f14b5aa139a1b42e42e70ed7230e5bd9f5a614401e5c2f31911df3",
+   "experiments/validation_checks.py": "e6ed7dc74af7aa72b87b18e093e0d852a9b9f22e021c8574ccb579485e776109"
+  },
+  "note": "validation run"
+ },
+ "summary": {
+  "PASS": 27,
+  "FAIL": 2,
+  "NOT_RUN": 1
+ }
+}

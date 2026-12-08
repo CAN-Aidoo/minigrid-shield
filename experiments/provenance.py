@@ -1,5 +1,5 @@
 """Provenance manifest for every scored run. Call manifest(seed=..., cell=...) and store it inside each result file."""
-import datetime, json, os, platform, subprocess, sys
+import datetime, glob, hashlib, json, os, platform, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -24,6 +24,8 @@ def manifest(seed=None, cell=None, extra=None):
         "loadavg": os.getloadavg() if hasattr(os, "getloadavg") else None,
         "packages": _run(sys.executable, "-m", "pip", "freeze").splitlines()[:200],
     }
+    m["file_sha256"] = {os.path.relpath(f, ROOT): hashlib.sha256(open(f, "rb").read()).hexdigest()
+                         for f in sorted(glob.glob(os.path.join(ROOT, "experiments", "sim", "*.py")) + glob.glob(os.path.join(ROOT, "experiments", "*.py")) + [os.path.join(ROOT, "analysis", "design_calibration.json")])}
     if extra:
         m.update(extra)
     return m

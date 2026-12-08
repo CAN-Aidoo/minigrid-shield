@@ -1,0 +1,10 @@
+{
+ "decisions": 1440,
+ "timeouts": 454,
+ "infeasible": 0,
+ "interventions": 824,
+ "solve_s": 500.3147330109841,
+ "timeout_rate": 0.31527777777777777,
+ "intervention_rate": 0.5722222222222222,
+ "mean_solve_s": 0.3474407868131834
+}

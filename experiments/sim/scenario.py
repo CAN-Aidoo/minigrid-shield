@@ -42,7 +42,9 @@ def _load_shape(h):
     return 0.30 + 0.20 * g(7.0, 1.3) + 0.15 * g(12.5, 2.5) + 0.65 * g(19.5, 1.7)
 
 
-def make_scenario(p: MinigridParams, seed: int, n_days: int = 1, error_mode: str = "ar1", eps_kw=None) -> Scenario:
+def make_scenario(p: MinigridParams, seed: int, n_days: int = 1, error_mode: str = "ar1", eps_kw=None, err_bound_kw=None) -> Scenario:
+    """eps_kw: bound the shield/controller uses (ub = nhat + eps_kw). err_bound_kw: bound the TRUE forecast errors respect
+    (default = eps_kw; larger only for the labelled stress cell, PROTOCOL 5.5)."""
     if seed >= HELDOUT_SEED_MIN:
         raise ValueError("seed >= HELDOUT_SEED_MIN is reserved for heldout/ (closed until G2)")
     rng = np.random.default_rng(seed)
@@ -71,17 +73,18 @@ def make_scenario(p: MinigridParams, seed: int, n_days: int = 1, error_mode: str
     load = np.clip(p.load_peak_kw * shape * day_scale * (1 + 0.05 * nz2), 0.05 * p.load_peak_kw, None)
     net = load - pv
     eps = p.eps_kw if eps_kw is None else eps_kw
+    eb = eps if err_bound_kw is None else err_bound_kw
     if error_mode == "ar1":
         e = np.zeros(n); w3 = rng.standard_normal(n)
         for i in range(1, n):
-            e[i] = 0.95 * e[i - 1] + np.sqrt(1 - 0.9025) * 0.5 * eps * w3[i]
-        e = np.clip(e, -eps, eps)
+            e[i] = 0.95 * e[i - 1] + np.sqrt(1 - 0.9025) * 0.5 * eb * w3[i]
+        e = np.clip(e, -eb, eb)
     elif error_mode == "uniform":
-        e = rng.uniform(-eps, eps, n)
+        e = rng.uniform(-eb, eb, n)
     elif error_mode == "bang":
-        e = eps * rng.choice([-1.0, 1.0], n)
-    elif error_mode == "worst":          # truth = nhat + eps everywhere (nhat = net - eps): adversary for the reserve
-        e = -eps * np.ones(n)
+        e = eb * rng.choice([-1.0, 1.0], n)
+    elif error_mode == "worst":          # truth = nhat + eb everywhere (nhat = net - eb): adversary for the reserve
+        e = -eb * np.ones(n)
     elif error_mode == "none":
         e = np.zeros(n)
     else:
