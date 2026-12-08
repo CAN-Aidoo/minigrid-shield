@@ -6,3 +6,5 @@ P4b (held-out) jobs locked: 724 (G2 status: open); never run by this driver
 18:20:43 train_primary 2 0009_train_primary_PPOunshielded_k1.2_e13.0_d2_s12 trained
 18:34:30 train_primary 3 0012_train_primary_PPOunshielded_k1.0_e92.0_d2_s15 trained
 18:34:36 train_primary 4 0011_train_primary_PPOunshielded_k1.0_e13.0_d2_s11 trained
+pushed
+time box reached after 1710s; re-run to resume
