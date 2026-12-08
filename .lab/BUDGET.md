@@ -6,3 +6,5 @@ Class: standard · Limit: 35 instances, 6 concurrent
 | 2026-12-08 | P0 | research-director | venue-strategist (general-purpose, sonnet) | 1 | T2 venue options |
 | 2026-12-08 | P0 | research-director | novelty-analyst (general-purpose, opus) | 1 | T3 novelty |
 | 2026-12-08 | P0 | research-director | charter-steward (general-purpose, opus) | 1 | T4 G0 charter review |
+| 2026-12-08 | P1 | research-director | simulation-engineer (general-purpose, sonnet) | 1 | simulator, R*, validation, pilot (condition 4) |
+| 2026-12-08 | P1 | research-director | literature-scout (general-purpose, sonnet) | 1 | condition 3 sources |

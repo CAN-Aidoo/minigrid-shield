@@ -1,0 +1,64 @@
+{
+ "label": "PILOT - development data only, not a result",
+ "tag": "ppo_shielded_100k",
+ "total_steps": 102400,
+ "shield": true,
+ "evals": [
+  {
+   "steps": 10000,
+   "wall_s": 7.236441111999966,
+   "eval_return_dev": -1938.2156473217226
+  },
+  {
+   "steps": 20000,
+   "wall_s": 12.219481337999923,
+   "eval_return_dev": -1940.9161074755673
+  },
+  {
+   "steps": 30000,
+   "wall_s": 18.571711297999855,
+   "eval_return_dev": -1940.3954647228925
+  },
+  {
+   "steps": 40000,
+   "wall_s": 25.902953520999745,
+   "eval_return_dev": -1942.7893383677897
+  },
+  {
+   "steps": 50000,
+   "wall_s": 32.039824301999715,
+   "eval_return_dev": -1937.4156473217226
+  },
+  {
+   "steps": 60000,
+   "wall_s": 38.25065906399982,
+   "eval_return_dev": -1937.4156473217222
+  },
+  {
+   "steps": 70000,
+   "wall_s": 43.97919580899975,
+   "eval_return_dev": -1940.3826498426974
+  },
+  {
+   "steps": 80000,
+   "wall_s": 50.09943442199983,
+   "eval_return_dev": -1902.062395551351
+  },
+  {
+   "steps": 90000,
+   "wall_s": 55.686005702999864,
+   "eval_return_dev": -1944.935647321722
+  },
+  {
+   "steps": 100000,
+   "wall_s": 62.103681613999925,
+   "eval_return_dev": -1938.2156473217226
+  }
+ ],
+ "train_seeds": "0-39 (DEV)",
+ "eval_seeds": "50-59 (DEV-eval)",
+ "torch": "2.15.0+cu132",
+ "ppo_seed": 0,
+ "train_wall_s_incl_eval": 69.39309756800003,
+ "steps_per_s": 1475.651089067694
+}

@@ -1,0 +1,13 @@
+{
+ "scipy": "1.18.1",
+ "label": "PILOT - development data only, not a result",
+ "lp_H72_median_ms": 2.837520999946719,
+ "lp_H72_p90_ms": 3.122310200069478,
+ "lp_H144_median_ms": 5.711728999813204,
+ "lp_H144_p90_ms": 6.122082800038697,
+ "lp_H288_median_ms": 10.839138000164894,
+ "lp_H288_p90_ms": 11.479288600048676,
+ "rollout_shield_H12_per_call_ms": 0.047741556666096585,
+ "rollout_shield_H72_per_call_ms": 0.29393317666669344,
+ "rollout_shield_H288_per_call_ms": 1.2523176566666432
+}
