@@ -5,3 +5,4 @@
 | T2 | P0 | Venue options | venue-strategist | venue.md with plan of record and fit to author constraints | done |
 | T3 | P0 | Novelty analysis | novelty-analyst | G0_novelty.md verdict with sharper question | done |
 | T4 | P0 | G0 packet and charter | research-director, charter-steward | packet lint-clean, charter verdict recorded | done |
+| T5 | P1 | Charter condition 1: open Hussain, Bui, Kim 2018 (IEEE Access, doi:10.1109/ACCESS.2018.2883418) Eq. 13 and compare with R* | research-director | comparison in G0_novelty.md addendum | blocked: PDF not reachable from the workspace; author to attach it |
