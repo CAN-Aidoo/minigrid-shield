@@ -1,7 +1,8 @@
 # POWER: sample size, precision and analysis design for PROTOCOL.md sections 4-5
 
-Signed: **statistician role (same instance as protocol-architect; independent statistician review pending at charter)**, 2026-12-08.
-Code: `analysis/power.py` (run `python3 -I analysis/power.py all` from the repo root; 59 s on this 2-vCPU workspace;
+Signed: **statistician role (same instance as protocol-architect)**, 2026-12-08. Independent statistician review: last section of this file
+(2026-12-08; edits it made to sections 3-6 are marked "[review]").
+Code: `analysis/power.py` (run `python3 -I analysis/power.py all` from the repo root; 65 s on this 2-vCPU workspace [review];
 writes `analysis/design_calibration.json`). Every number below marked MEASURED is printed by that command. Numbers marked
 ASSUMED are planning assumptions with a sensitivity range. Nothing here uses evaluation or held-out days, and no controller
 outcome (fuel, unserved energy) of an RL policy is computed. The only controller runs are the load-following (LF) baseline and
@@ -53,9 +54,15 @@ LF under the two shields on calibration days 300-399, used for scale and for one
 - Estimator per eligible (κ, ε), pooled over d: ΔG = mean_i(F_R*,i - F_ff,i) / mean_i(F_LF,d(i) - F_RL,i), i over 16 policies,
   F = fuel-adjusted litres per day averaged over 100 days. Interval: hierarchical percentile bootstrap (resample policies, paired
   across shields; resample days, shared across controllers), 10,000 resamples, seed 20261208, at the Bonferroni level
-  1 - 0.05/6 = 99.17% for the 6-test primary family; Holm-adjusted p-values also reported.
-- Margin m = 0.10 (10 percentage points of the unshielded policy's saving). Litre fallback when the saving is not
-  significantly positive: m_L = 0.01 x mean LF fuel.
+  1 - 0.05/6 = 99.17% (two-sided) for the 6-test primary family. [review] Two-way bootstrap made exact: in each replicate the
+  16 policy indices and the 100 day indices are drawn independently with replacement, and the same day indices are used for
+  every policy and every controller (numerator and denominator). Replicates whose denominator is <= 0 are kept with ΔG = +inf.
+  No Holm step and no p-values decide anything (see 4).
+- Margin m = 0.10 (10 percentage points of the unshielded policy's saving). [review] The ratio rule is used at a cell only if
+  the 99.17% lower bound of the saving S = F_LF - F_RL is > 0; otherwise (S not significantly positive at the family level,
+  including S < 0, where the sign of ΔG would flip) all three decisions are made on the litre contrast ΔF = F_R* - F_ff with
+  m_L = 0.01 x mean LF fuel of that (κ, ε) cell (pooled over d, same stage's days). 0.01 x LF equals 10 pp only when
+  S/LF = 0.10; when S is smaller the litre margin is the more lenient one, and the report says so.
 - Monte Carlo of exactly this estimator (`q3_mc`, 400 replicates x 1,000 bootstrap resamples). Inputs: LF fuel 254.8 L/day at
   κ 1.2 (MEASURED); day-level SD of a paired shield contrast 8.07 L (MEASURED proxy: LF under R* vs LF under the forecast-free
   shield, κ 1.2, d 6, ε 13); RL saving S/LF in {0.05, 0.10, 0.20}, between-seed SD of RL fuel cv_seed in {0.02, 0.05} x LF,
@@ -73,6 +80,14 @@ LF under the two shields on calibration days 300-399, used for scale and for one
 | 10 | 0.05 | 6.6 | 0.95 | 0.000 | 1.00 |
 
   Full table (54 rows) printed by `power.py power`. False refutation (ΔG = 0) stays <= 0.025 in every row.
+- [review] **Caveat: this Monte Carlo draws the day noise independently per policy** (`q3_mc`, day_sd / sqrt(100) per unit), but
+  every policy is evaluated on the same 100 days, so the day component of the contrast is shared and does not average out over
+  policies. `power.py sensitivity` (`q3_mc_crossed`, two-way bootstrap, worst case = the whole measured 8.07 L paired day SD
+  shared) gives, at the central assumptions and 8 seeds, MEASURED: half-width 10.3-11.3 pp and P(support | ΔG = -0.10) = 0.47
+  with 100 days; 0.66 with 200; 0.76 with 300; 0.80 with 400 days (false refutation <= 0.007 throughout). With half of the
+  day variance shared: 0.70 at 100 days. The truth lies between 0.47 and the 0.89-0.91 above. Days are cheap and seeds are not:
+  300 evaluation days per stage for the non-MPC controllers (MPC stays at 100) costs 480,049 cpu-s = 2.78 days wall, slack
+  7.4% under the 3-day cap (MEASURED, `power.py sensitivity`). See review item F3.
 - **Decision: 8 unshielded seeds per cell.** 5 seeds give power 0.70-0.74 to detect a forecast-conditioning advantage equal to
   the margin; 8 give about 0.9; 10 add little for 25% more training. Shield-in-the-loop variants (secondary, descriptive) keep 5.
 - Weak spot: if the unshielded RL saving is small (S/LF = 0.05) precision collapses (half-width 8-35 pp at 8 seeds, power 0.07-0.79; the ratio
@@ -88,8 +103,11 @@ LF under the two shields on calibration days 300-399, used for scale and for one
 - No confirmatory test, so no power target. Descriptive precision: per-cell 95% bootstrap intervals over 16 policies and 100 days.
 
 ## 4. Multiplicity
-- Primary family: Q3 ΔG at 6 (κ, ε) cells (κ in {1.2, 1.0} x ε in {0, 13, 53} kW), Holm at familywise α = 0.05; interval-based
-  decisions use 99.17% (Bonferroni) intervals, never less conservative than Holm.
+- Primary family: Q3 ΔG at 6 (κ, ε) cells (κ in {1.2, 1.0} x ε in {0, 13, 53} kW), **Bonferroni** at familywise α = 0.05:
+  every decision (support, within margin, refute; ratio or litre rule; and the S check that picks between them) uses two-sided
+  99.17% bootstrap intervals. [review] Holm is not used: decisions are interval-based and Holm has no simple compatible
+  interval, so reporting Holm-adjusted p-values beside Bonferroni intervals could give two different answers for one cell.
+  If the two κ 0.5 eligible cells join clause 3 (review item F5), the family is 8 and the level 1 - 0.05/8 = 99.375%.
 - Q1 and Q2 are zero-tolerance claims: one counterexample refutes; more looks make refutation easier, which is the conservative
   direction, so no correction.
 - Everything else (G curves, crossover bracket, MPC classification, in-loop variants, unserved energy, compute time, Q4,
@@ -97,8 +115,9 @@ LF under the two shields on calibration days 300-399, used for scale and for one
 
 ## 5. Risks
 - Too few clusters: 8 seeds per cell is a small number of training replicates; percentile bootstraps on 16 units under-cover
-  slightly. Mitigation: the seed-level Welch t-interval on the litre contrast is reported beside the bootstrap as a sensitivity
-  check; a disagreement in decision is reported, the bootstrap decision stands.
+  slightly. Mitigation: [review] a paired one-sample t-interval (df = n_units - 1) on the per-policy litre contrast
+  F_R*,i - F_ff,i (each policy's 100-day mean) is reported beside the bootstrap as a sensitivity check (Welch is a two-sample
+  test and does not fit a paired contrast); a disagreement in decision is reported, the bootstrap decision stands.
 - Ratio instability: small denominators (see Q3 weak spot).
 - Floor/ceiling: Q1 counts are at a floor of zero by design; that is the claim, not a defect. G can exceed 1 (shield uses more
   fuel than LF) or be negative; no truncation.
@@ -112,8 +131,100 @@ LF under the two shields on calibration days 300-399, used for scale and for one
 Grid 4 ε x 2 d x 3 κ = 24 cells; 1.5M PPO steps per run; 8 unshielded seeds in 24 cells; in-loop R* 5 seeds in 16 cells (κ >= 1.0);
 in-loop forecast-free 5 seeds in 8 cells (κ = 1.2); 100 evaluation + 100 held-out days; robust MPC MILP planned at 5x the
 measured LP time (UNVERIFIED factor); 10% rerun allowance. Total 421,621 cpu-s = **2.44 days wall** on 2 vCPU (cap 3 days =
-518,400 cpu-s; slack 18.7%). 1.98 days if the forecast-free shield uses the validated fast equivalent (V17).
+518,400 cpu-s; slack 18.7%). 1.99 days if the forecast-free shield uses the validated fast equivalent (V17) [review: was 1.98;
+`budget` applied the 10% rerun allowance to evaluation steps too, fixed in `power.py`].
 
 ## Sign-off
 Sections 4-5 of PROTOCOL.md are consistent with this file as of 2026-12-08: statistician role (same instance as
-protocol-architect; independent statistician review pending at charter).
+protocol-architect). Superseded by the independent review below, which lists the PROTOCOL edits still needed.
+
+## Independent statistician review (2026-12-08)
+Reviewer: statistician (independent instance; did not write PROTOCOL.md or the sections above). Read: brief and contract,
+`.lab/STATE.md`, `.lab/ALERTS.md` (no RED), `.lab/OWNERS.md`, `.lab/QUESTION.md`, `.lab/gates/G0_packet.md`, `.lab/gates/G0_charter.md`
+(condition 2, line 57), `PROTOCOL.md` sections 1-5 (and 7-9 where they restate thresholds), this file, `analysis/power.py`,
+`analysis/design_calibration.json`, `experiments/sim/scenario.py` (seeding and error modes), `experiments/sim/driver.py` (soc0).
+**Re-run (MEASURED):** `python3 -I analysis/power.py all`, 52 s before and 65 s after adding `sensitivity`. Every number quoted in
+sections 2, 3 and 6 above and in PROTOCOL 2-4 reproduces exactly (ε {0, 13, 53, 92}; coverage 68.5/87.1/95.1% of steps, 0/0/2% of
+days; N_max 120.71, r_max 125.64; κ_u 0.5 (0.89; κ 0.6 0.73); eligibility map; LF 254.8 L/day, paired day SD 8.07 L; Q1 48,302
+episodes, 1,473 cell-days, bounds 6.20e-5 / 2.03e-3 / 0.030; Q2 84,845 states, 3.53e-5; Q3 table rows incl. 10 seeds 6.0/0.94 and
+6.6/0.95; budget 421,621 cpu-s, 2.44 days, slack 0.187; shieldcheck 9/20 at 90 kW, max 29.97 kWh). `design_calibration.json` is
+byte-identical after both re-runs (`cmp`). One change: fast-equivalent budget 1.983 -> 1.987 days after the bug fix (F10).
+
+### PASS
+- P1 Unit of analysis for Q3: the policy (seed x d), 16 per (κ, ε); days are repeated measures, not replicates; the two
+  shields are applied post hoc to the same weights, so the contrast is paired within policy (`POWER.md:14-17`, `PROTOCOL.md:204-206`).
+  No pseudo-replication in the Q3 estimator.
+- P2 ε levels, N_max, r_max, κ_u and eligibility come from calibration seeds 300-399 only (`power.py:19`, `power.py:43-70`); the
+  scenario RNG is seeded per seed (`experiments/sim/scenario.py:48`), and 300-399 is disjoint from DEV 0-299, evaluation 500-599,
+  Q2 600-619, timing 700-709 and held-out >= 1,000,000 (`PROTOCOL.md:121-131`; V22 asserts it, `PROTOCOL.md:262`). The rules were
+  fixed before computing and use no controller outcome except LF's SD (`power.py:147-161`). Charter condition 2 (`G0_charter.md:57`):
+  fallback (`PROTOCOL.md:42-44`), margin (`PROTOCOL.md:66`), ε levels (`PROTOCOL.md:139-141`) and calibration set (`PROTOCOL.md:126`)
+  are fixed in numbers, with no overlap with `heldout/`. Met, subject to D1-D4 being closed (F9).
+- P3 Common random numbers: PV, load and the AR(1) error draw do not depend on ε (the error is the same draw scaled and clipped,
+  `scenario.py:74-78`), so cells and controllers are paired by day as claimed (`POWER.md:12-13`).
+- P4 Q1 bound formula: 1 - 0.05^(1/n) is the exact one-sided 95% Clopper-Pearson bound for 0/n (`power.py:251`).
+- P5 Q4 is labelled exploratory in the table, 5.4 and the claim templates (`PROTOCOL.md:67`, `:215-216`, `:328`).
+- P6 No optional stopping: no seeds or days added after results, final checkpoint, no HP search, bad policies never replaced
+  (`PROTOCOL.md:95-96`, `:225`, `:302`). Outcome-independent population membership for Q1 (`PROTOCOL.md:50-52`, `:222-223`).
+- P7 Error rates: false refutation of clause 3 at ΔG = 0 is <= 0.025 in all 54 rows of `q3_mc` and <= 0.007 in the crossed check.
+
+### FIX (PROTOCOL.md: required before G1; listed for the protocol-architect, not edited by me)
+- **F1 Holm vs Bonferroni** (`PROTOCOL.md:206`, `:289`; table `:66` and `:186` already say Bonferroni). Decisions use
+  Bonferroni 99.17% intervals only; delete the Holm p-values. Fixed here in `POWER.md:56-60` and `POWER.md:106-110`.
+- **F2 Litre fallback trigger and sign** (`PROTOCOL.md:66`, `:207-208`). "95% interval includes 0" misses S < 0, where ΔG flips
+  sign and a costlier R* would read as "supported"; and at 95% up to 2.5% of replicates can have a non-positive denominator,
+  which the 99.17% interval cannot handle. Use the 99.17% lower bound of S > 0 as the switch; state all three litre outcomes.
+  The replicate rule (ΔG = +inf when the denominator <= 0) must be in 5.3. `POWER.md:61-65` now matches.
+- **F3 Q3 power is overstated** (`PROTOCOL.md:186-187`, `POWER.md:66-92`). The planning MC treats the day effect as independent per
+  policy; with the pre-registered two-way bootstrap and a shared day effect, power at 8 seeds x 100 days is 0.47 (worst case)
+  to about 0.9 (`POWER.md:83-90`, `power.py:326-371`). Decide before G1: (a, recommended) evaluate the non-MPC controllers on 300
+  evaluation and 300 held-out days (power >= 0.76 in the worst case; 2.78 days wall, slack 7.4%), keeping MPC and Q2 as they are;
+  or (b) keep 100 days and state power as "0.47-0.9 depending on the shared day variance" in 4.4 and section 7.
+- **F4 Q2 break threshold** (`PROTOCOL.md:65`, `:202`). A "break" at 1e-9 kWh lets numerical noise count as evidence for the
+  hypothesis (necessity). Use τ_A = 1e-6 kWh, as for Q1 (INFERENCE, not measured: a tight R* lowered by 1.05 E_step should leave a shortfall
+  far above 1e-6 kWh, so the change costs the hypothesis nothing). Also name the error mode that makes nhat in 5.2 (`worst`, as in `heldout/README.md`).
+- **F5 κ 0.5 and clause 3** (`PROTOCOL.md:58-60` vs `:66`). The eligibility map marks κ 0.5 at ε 0 and 13 eligible, but the
+  refutation rule tests κ in {1.2, 1.0} only; the question's clause 3 is not restricted by κ. Either (recommended) add those two
+  cells to the clause-3 refutation check (family 8, 99.375%; support power falls by 0.02-0.03, `power.py sensitivity`), or say in
+  section 2 and in D3 that clause 3 is not tested at κ 0.5 and why. Silence here is a goalpost the reader can see.
+- **F6 Q3 aggregate decision undefined** (`PROTOCOL.md:29`, `:66`). Add: "Q3 is supported if every cell in the family is supported
+  at both stages; refuted if the clause-3 rule fires at any cell (held-out confirmatory, evaluation reported at G2); otherwise
+  mixed, reported cell by cell." Also replace "G >= 0.5" in `PROTOCOL.md:33-34` with the 5.3 classifier ("certificate costly").
+- **F7 Q1 sample size, honest unit** (`PROTOCOL.md:64`, `:196-197`, `:187`). The per-episode (6.2e-5) and per-cell-day (2.0e-3)
+  bounds are pseudo-replicated (episodes and cells on one day share the scenario); they stay descriptive. The headline is the
+  per-day bound with n = number of distinct days with >= 1 certified episode in that stage (not 100 by assumption): <= 0.030 at
+  100 days, 0.015 pooled over both stages if both are zero (0.0099 and 0.0050 with 300 and 600 days under F3a). That is enough
+  to say "no counterexample in a search of this size", not to estimate reliability; the proof carries soundness. Recommended:
+  add error modes `worst` and `bang` to the RL+(R*, C) post-hoc and MPC episodes in Q1 (only the random policies see them now,
+  `PROTOCOL.md:114`, `:161`); ar1 errors rarely sit at +ε for long, so they barely stress the bound.
+- **F8 Counterexample versus bug** (`PROTOCOL.md:64`, `:227-228`). Add: "A Q1 or Q2 counterexample is a result, not a crash. If a
+  code fault is later found behind it, the counterexample is still reported as a refutation of the certificate as frozen at G1;
+  the fixed certificate is reported as a dated deviation and cannot be the confirmatory result for that clause."
+- **F9 Open decisions** (`PROTOCOL.md:331-337`). D1-D4 must be closed and written into the frozen text at G1; a protocol with open
+  alternatives is not a pre-registration. D2 (m = 0.10) has no external anchor; acceptable, stated.
+- **F10 Crash and cut rules** (`PROTOCOL.md:224-226`, `:297-300`). (i) Replace "more than 2 of 8 seeds fail even after replacement"
+  with "fewer than 6 valid policies in either d cell of a (κ, ε): that (κ, ε) is reported as insufficient". (ii) Cut (3), 1.5M ->
+  1.2M steps "for all jobs not yet started", would give primary cells a random mix of training lengths and contradicts "the primary
+  design is never cut": run the 192 unshielded jobs first (permuted among themselves) and apply cut (3) to secondary jobs only.
+  (iii) Section 4.1 `:166` "1.98 days" -> "1.99 days" (budget fix, `power.py:231-233`).
+- **F11 Bootstrap and sensitivity wording** (`PROTOCOL.md:205-207`). Write the two-way bootstrap as in `POWER.md:56-59` (same day
+  indices for every policy and controller). Replace "seed-level Welch t-interval" by "paired one-sample t-interval on per-policy
+  litre contrasts" (`POWER.md:118-120`).
+- **F12 Stage independence** (`PROTOCOL.md:233-235`, section 7). The held-out stage reuses the same 16 policies, so it confirms
+  generalisation over days, not over training seeds; state this in section 7 (conclusion validity) and do not call the two
+  stages independent replications.
+- **F13 Signature line** (`PROTOCOL.md:5-6`): replace "independent statistician review pending at charter" with a pointer to
+  this section and its verdict.
+
+### FIX applied here (analysis/, owned by the statistician)
+- `POWER.md`: Holm removed, Bonferroni-only decisions (`:56-60`, `:106-110`); litre switch at the 99.17% bound of S (`:61-65`);
+  crossed-day caveat with measured numbers (`:83-90`); Welch -> paired t (`:118-120`); 1.99 days (`:134`); runtime; sign-off lines.
+- `power.py`: new `q3_mc_crossed` and `sensitivity` (run by `all`); `budget(eval_days_non_mpc=...)` option; fast-equivalent budget
+  no longer applies the rerun allowance to evaluation steps; docstring runtime corrected. Default outputs unchanged except 1.987.
+- Not fixed, noted for the reproducibility auditor: `experiments/sim/__pycache__/*.pyc` are tracked by git and change on every
+  run (`git status`).
+
+### Sign-off
+**Signed with conditions** (independent statistician, 2026-12-08): sections 4-5 of PROTOCOL.md are statistically adequate for G1
+once F1, F2, F4, F6, F8, F9, F10, F11, F12 and F13 are made, F3 and F5 are decided (either option, written down), and F7's
+per-day reporting rule is adopted. Until then this file is not a sign-off of the frozen protocol.
