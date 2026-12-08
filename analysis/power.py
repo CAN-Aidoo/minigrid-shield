@@ -338,7 +338,8 @@ def q3_mc_crossed(lf_mean, s_frac, cv_seed, cv_c, n_seeds, true_dG, day_sd, n_da
         c = true_dG * S + rng.normal(0, cv_c * lf_mean, n) + b.mean()
         iu = rng.integers(0, n, (boot, n)); idd = rng.integers(0, n_days, (boot, n_days))
         cb = c[iu].mean(1) - b.mean() + b[idd].mean(1); den = lf_mean - F_rl[iu].mean(1)
-        g = np.where(den > 0, cb / np.where(den > 0, den, 1), np.inf)       # non-positive denominator -> +inf (conservative)
+        g = np.where(den > 0, cb / np.where(den > 0, den, 1), 1e12)        # non-positive denominator -> "+inf" (finite sentinel so
+        #                                                                 quantile interpolation never yields NaN; review G1 fix)
         lo, hi = np.quantile(g, a), np.quantile(g, 1 - a); est = c.mean() / (lf_mean - F_rl.mean())
         sup += hi < 0; ref += (lo > 0) & (est > margin); wm += hi < margin; hw.append((hi - lo) / 2)
     return dict(halfwidth_pp=float(np.median(hw)) * 100, p_support=sup / reps, p_refute=ref / reps, p_within_margin=wm / reps)
@@ -364,10 +365,30 @@ def sensitivity(cal):
     ub = lambda n: 1 - 0.05 ** (1.0 / n)
     print("zero-failure exact 95%% upper bound per distinct day: 20 -> %.3f, 40 -> %.3f, 100 -> %.4f, 200 -> %.4f, 300 -> %.4f, 600 -> %.4f"
           % (ub(20), ub(40), ub(100), ub(200), ub(300), ub(600)))
+    # G1 adopted design (D3, D5): clause-3 family = kappa 1.2 x eps {0, 13, 53, 92}, 4 tests, Bonferroni 1 - 0.05/4 = 98.75%
+    print("G1 adopted family: 4 tests, level %.4f; P(refute | dG=+0.20) added; familywise false refutation <= 4 x per-cell" % (1 - 0.05 / 4))
+    print("tests | eval days | cv_seed | halfwidth pp | P(support | dG=-0.10) | P(refute | dG=0) | P(within margin | dG=0) | P(refute | dG=+0.20)")
+    for nd in (100, 300):
+        for cv_seed in (0.02, 0.05):
+            lv = 1 - 0.05 / 4
+            r1 = q3_mc_crossed(lf, 0.10, cv_seed, 0.01, 8, -0.10, dsd, n_days=nd, alpha_level=lv)
+            r0 = q3_mc_crossed(lf, 0.10, cv_seed, 0.01, 8, 0.0, dsd, n_days=nd, alpha_level=lv, seed=20261209)
+            r2 = q3_mc_crossed(lf, 0.10, cv_seed, 0.01, 8, 0.20, dsd, n_days=nd, alpha_level=lv, seed=20261210)
+            print("4 | %d | %.2f | %5.1f | %.2f | %.3f | %.2f | %.2f" % (nd, cv_seed, r1["halfwidth_pp"], r1["p_support"],
+                                                                      r0["p_refute"], r0["p_within_margin"], r2["p_refute"]))
+    for cv_c in (0.005, 0.02):
+        r1 = q3_mc_crossed(lf, 0.10, 0.05, cv_c, 8, -0.10, dsd, n_days=300, alpha_level=1 - 0.05 / 4)
+        r0 = q3_mc_crossed(lf, 0.10, 0.05, cv_c, 8, 0.0, dsd, n_days=300, alpha_level=1 - 0.05 / 4, seed=20261209)
+        print("4 tests, 300 days, cv_seed 0.05, cv_c %.3f: P(support) %.2f, P(refute | dG=0) %.3f" % (cv_c, r1["p_support"], r0["p_refute"]))
+    for s_frac in (0.05, 0.20):
+        r1 = q3_mc_crossed(lf, s_frac, 0.05, 0.01, 8, -0.10, dsd, n_days=300, alpha_level=1 - 0.05 / 4)
+        r0 = q3_mc_crossed(lf, s_frac, 0.05, 0.01, 8, 0.0, dsd, n_days=300, alpha_level=1 - 0.05 / 4, seed=20261209)
+        print("4 tests, 300 days, cv_seed 0.05, S/LF %.2f: P(support) %.2f, P(refute | dG=0) %.3f" % (s_frac, r1["p_support"], r0["p_refute"]))
     for nd in (300,):
         b = budget(cal, eval_days_non_mpc=nd, quiet=True)
         print("budget if every non-MPC evaluation uses %d days per stage (MPC stays at 100): total %.0f cpu-s = %.2f days wall, "
-              "slack %.3f (cap 3 days)" % (nd, b["total_cpu_s"], b["total_wall_days"], b["slack_frac"]))
+              "slack %.3f (cap 3 days); %.2f days if ff uses the fast equivalent" % (nd, b["total_cpu_s"], b["total_wall_days"],
+                                                                                  b["slack_frac"], b["total_wall_days_if_ff_fast"]))
 
 
 # ---------------------------------------------------------------- pilot instrument check behind validation V15

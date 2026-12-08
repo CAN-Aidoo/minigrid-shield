@@ -2,6 +2,22 @@
 
 Signed: **statistician role (same instance as protocol-architect)**, 2026-12-08. Independent statistician review: last section of this file
 (2026-12-08; edits it made to sections 3-6 are marked "[review]").
+
+> **Adopted design (G1), 2026-12-08, statistician.** PROTOCOL.md at commit 6c3918a adopts: (D5) 300 evaluation + 300 held-out
+> days for the non-MPC controllers (seeds 500-599 and 800-999; 1,000,000-1,000,299), robust MPC 100 + 100, Q2 20 + 20 days;
+> (D3) clause-3 confirmatory family = κ 1.2 at ε in {0, 13, 53, 92} kW, pooled over d, **4 tests, Bonferroni 1 - 0.05/4 = 98.75%**
+> two-sided intervals for every Q3 decision and for the S switch; κ 1.0 cells descriptive (95%), κ 0.5 exploratory.
+> MEASURED at that design (`python3 -I analysis/power.py sensitivity`, two-way bootstrap, whole paired day SD shared = worst case,
+> S/LF 0.10, cv_c 0.01, 8 seeds): half-width 7.6-8.5 pp; P(support | ΔG = -0.10) = **0.80**; per-cell false refutation at ΔG = 0
+> **0.003** (familywise <= 4 x 0.003 = 0.012); P(refute | ΔG = +0.20) = 1.00. Sensitivity at 300 days, 98.75%: cv_c 0.005 -> 0.98,
+> cv_c 0.02 -> 0.34 (false refutation 0.013); S/LF 0.05 -> 0.20 (false refutation 0.022 per cell, above the nominal one-sided
+> 0.00625: the percentile bootstrap of a ratio with a small denominator under-covers; this MC does not model the litre switch,
+> which takes over when S is not significantly positive). Budget 480,049 cpu-s = 2.78 days wall, slack 7.4% (2.25 days with the
+> fast forecast-free equivalent). Q1 per-distinct-day bound with zero failures: 0.0099 per stage, 0.0050 pooled.
+> **Superseded** (kept as the planning record, not the plan): the 100-day basis in section 3 ("averaged over 100 days", Q1
+> "per distinct day <= 0.030 (100 days per stage)", the per-episode/per-cell-day bounds as headline, Q2 per-state bound as
+> headline), the 6-test / 99.17% family and the independent-day power table with "8 give about 0.9" in section 3, the 6-cell
+> family in section 4, and "2.44 days" in section 6. The review section's 6- and 8-test rows are superseded by the 4-test rows.
 Code: `analysis/power.py` (run `python3 -I analysis/power.py all` from the repo root; 65 s on this 2-vCPU workspace [review];
 writes `analysis/design_calibration.json`). Every number below marked MEASURED is printed by that command. Numbers marked
 ASSUMED are planning assumptions with a sensitivity range. Nothing here uses evaluation or held-out days, and no controller
@@ -228,3 +244,14 @@ byte-identical after both re-runs (`cmp`). One change: fast-equivalent budget 1.
 **Signed with conditions** (independent statistician, 2026-12-08): sections 4-5 of PROTOCOL.md are statistically adequate for G1
 once F1, F2, F4, F6, F8, F9, F10, F11, F12 and F13 are made, F3 and F5 are decided (either option, written down), and F7's
 per-day reporting rule is adopted. Until then this file is not a sign-off of the frozen protocol.
+
+### Countersign (G1, 2026-12-08)
+F1-F13 spot-checked as applied in PROTOCOL.md at commit 6c3918a (Holm removed :244; S switch at the family level :82, :246;
+300 + 300 days :147, :150, :210; Q2 break at τ_A with mode `worst` :237-238; Q3 overall rule :82; Q1 per-distinct-day headline
+:80, :229-231; counterexample-vs-bug :270; insufficient-cell rule :269; unshielded jobs first and cut (3) secondary only :222-224,
+:349-351; same day indices :242; paired t :244; stage dependence :338; signature :5-7). FLAG-S1 recomputed at 98.75% (note at
+the top of this file). Condition: PROTOCOL 4.4 and section 7 carry the recomputed numbers below before freeze; the analysis code
+(`analysis/analyse.py`, not yet written) implements the two-way bootstrap, the 98.75% level and the 1e12 "+inf" sentinel for
+non-positive denominators exactly as `power.py:q3_mc_crossed` does.
+**Signed with conditions** (independent statistician, 2026-12-08): the condition is only the 4.4 / section 7 number update
+(FLAG-S1); no other statistical objection to sections 4-5.
