@@ -1,0 +1,876 @@
+{
+ "label": "DESIGN CALIBRATION - calibration days 300-399 (DEV namespace), not a result",
+ "calibration_seeds": "300-399",
+ "anchors": {
+  "eps_levels_kw": [
+   0.0,
+   13.0,
+   53.0,
+   92.0
+  ],
+  "n_steps_all": 28800,
+  "n_steps_night": 14300,
+  "q95_all": 91.19402243005878,
+  "q95_night": 12.632327132007761,
+  "q99_all": 118.8545877726234,
+  "max_all": 145.13818250650164,
+  "coverage_on_calibration": {
+   "eps_low": {
+    "step_coverage": 0.6845138888888889,
+    "day_coverage": 0.0
+   },
+   "eps_mid": {
+    "step_coverage": 0.87125,
+    "day_coverage": 0.0
+   },
+   "eps_real": {
+    "step_coverage": 0.9513194444444445,
+    "day_coverage": 0.02
+   }
+  }
+ },
+ "history_bounds": {
+  "N_max_kw": 120.70828299325764,
+  "r_max_kw_per_step": 125.63521424472286,
+  "N_min_kw": -119.2655219373237
+ },
+ "kappa_u": 0.5,
+ "kappa_levels": [
+  1.2,
+  1.0,
+  0.5
+ ],
+ "d_levels": [
+  2,
+  6
+ ],
+ "clause3_eligible": {
+  "1.2|0.0": true,
+  "1.2|13.0": true,
+  "1.2|53.0": true,
+  "1.2|92.0": false,
+  "1.0|0.0": true,
+  "1.0|13.0": true,
+  "1.0|53.0": true,
+  "1.0|92.0": false,
+  "0.5|0.0": true,
+  "0.5|13.0": true,
+  "0.5|53.0": false,
+  "0.5|92.0": false
+ },
+ "ff_trivial_by_kappa": {
+  "1.2": false,
+  "1.0": true,
+  "0.5": true
+ },
+ "kappa_high_checks": {
+  "kappa1.2_ff_feasible_all_steps": true,
+  "kappa1.0_ff_infeasible_all_steps": true,
+  "kappa1.0_Rstar_feasible_majority_at_eps_le_mid": true
+ },
+ "planning": {
+  "LF_kappa1.2": {
+   "mean_l_per_day": 254.7854646704262,
+   "sd_l_per_day": 42.022214281218666
+  },
+  "LF_kappa1.0": {
+   "mean_l_per_day": 240.6269425929293,
+   "sd_l_per_day": 40.217849935578506
+  },
+  "paired_day_sd_l_shield_contrast_proxy": 8.070267731260682
+ },
+ "reserve_rows": [
+  {
+   "kappa": 0.3,
+   "d": 2,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 0.88,
+   "median_R_kwh": 161.96786500914368,
+   "feasible_day_frac": 0.12,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.3,
+   "d": 2,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 288.093865793187,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.3,
+   "d": 2,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.3,
+   "d": 2,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.3,
+   "d": 6,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 0.94,
+   "median_R_kwh": 172.13767155824624,
+   "feasible_day_frac": 0.06000000000000005,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.3,
+   "d": 6,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 298.4316682242868,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.3,
+   "d": 6,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.3,
+   "d": 6,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.4,
+   "d": 2,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 0.7737478556015378,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 95.33556165832964,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.4,
+   "d": 2,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 0.99,
+   "median_R_kwh": 200.49605692857892,
+   "feasible_day_frac": 0.010000000000000009,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.4,
+   "d": 2,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.4,
+   "d": 2,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.4,
+   "d": 6,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 0.8088355748997833,
+   "infeasible_day_frac": 0.01,
+   "median_R_kwh": 109.1873357883913,
+   "feasible_day_frac": 0.99,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.4,
+   "d": 6,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 0.99,
+   "median_R_kwh": 214.27290483176813,
+   "feasible_day_frac": 0.010000000000000009,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.4,
+   "d": 6,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.4,
+   "d": 6,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.5,
+   "d": 2,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 0.6307616890459206,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 86.57976719918847,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.5,
+   "d": 2,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 0.8507972283676302,
+   "infeasible_day_frac": 0.17,
+   "median_R_kwh": 117.36986714477992,
+   "feasible_day_frac": 0.83,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.5,
+   "d": 2,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.5,
+   "d": 2,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.5,
+   "d": 6,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 0.6746213381687276,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 99.43040431498612,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.5,
+   "d": 6,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 0.8946465918867482,
+   "infeasible_day_frac": 0.27,
+   "median_R_kwh": 134.8225111632169,
+   "feasible_day_frac": 0.73,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.5,
+   "d": 6,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.5,
+   "d": 6,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.6,
+   "d": 2,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 0.5122943281960362,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 86.19607872670191,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.6,
+   "d": 2,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 0.6822563897324696,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 89.74045685456535,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.6,
+   "d": 2,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 370.17463698076654,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.6,
+   "d": 2,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.6,
+   "d": 6,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 0.5649259071434046,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 98.42525830961395,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.6,
+   "d": 6,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 0.7348879686798382,
+   "infeasible_day_frac": 0.02,
+   "median_R_kwh": 108.64261205317575,
+   "feasible_day_frac": 0.98,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.6,
+   "d": 6,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 389.7247010203381,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.6,
+   "d": 6,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.7,
+   "d": 2,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 0.41090078855307877,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 85.95215724531889,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.7,
+   "d": 2,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 0.5553035321657419,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 88.85042772762436,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.7,
+   "d": 2,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 0.99,
+   "median_R_kwh": 303.3895142920593,
+   "feasible_day_frac": 0.010000000000000009,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.7,
+   "d": 2,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.7,
+   "d": 6,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 0.4723042973250086,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 97.75538703379523,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.7,
+   "d": 6,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 0.6167070409376717,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 106.34291689445658,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.7,
+   "d": 6,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 0.99,
+   "median_R_kwh": 326.3893575999416,
+   "feasible_day_frac": 0.010000000000000009,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.7,
+   "d": 6,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.8,
+   "d": 2,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 0.32989607405104693,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 85.79755759562025,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.8,
+   "d": 2,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 0.45219206131311646,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 88.47845679603742,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.8,
+   "d": 2,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 0.95,
+   "median_R_kwh": 233.9231198180247,
+   "feasible_day_frac": 0.050000000000000044,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.8,
+   "d": 2,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.8,
+   "d": 6,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 0.40007151264753815,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 97.34983702253894,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.8,
+   "d": 6,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 0.5223674999096077,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 105.39472711496285,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.8,
+   "d": 6,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 0.96,
+   "median_R_kwh": 259.8268777526372,
+   "feasible_day_frac": 0.040000000000000036,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.8,
+   "d": 6,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.9,
+   "d": 2,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 0.2729044766377796,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 85.7445349621053,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.9,
+   "d": 2,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 0.3640997058768407,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 88.22853632748756,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.9,
+   "d": 2,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 0.9982282786449953,
+   "infeasible_day_frac": 0.66,
+   "median_R_kwh": 161.9611484651179,
+   "feasible_day_frac": 0.33999999999999997,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.9,
+   "d": 2,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.9,
+   "d": 6,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 0.35185184505883227,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 97.19779428897286,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.9,
+   "d": 6,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 0.4430470742978935,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 104.61903590066052,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.9,
+   "d": 6,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 0.76,
+   "median_R_kwh": 191.3119151150173,
+   "feasible_day_frac": 0.24,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 0.9,
+   "d": 6,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 400.0,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 1.0,
+   "d": 2,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 0.24591608532394996,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 85.74305355861927,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 1.0,
+   "d": 2,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 0.2966564716622101,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 88.08464694022612,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 1.0,
+   "d": 2,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 0.7820894388561819,
+   "infeasible_day_frac": 0.35,
+   "median_R_kwh": 110.27962217813558,
+   "feasible_day_frac": 0.65,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 1.0,
+   "d": 2,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 370.33107388358985,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 1.0,
+   "d": 6,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 0.3335185940721446,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 97.18398058946013,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 1.0,
+   "d": 6,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 0.38437576990782407,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 104.19674136825222,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 1.0,
+   "d": 6,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 0.8679502967210871,
+   "infeasible_day_frac": 0.42,
+   "median_R_kwh": 144.3249530366968,
+   "feasible_day_frac": 0.5800000000000001,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 1.0,
+   "d": 6,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 1.0,
+   "median_R_kwh": 399.15643910950837,
+   "feasible_day_frac": 0.0,
+   "median_Rff_kwh": 400.0,
+   "ff_infeasible_step_frac": 1.0
+  },
+  {
+   "kappa": 1.2,
+   "d": 2,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 0.24483618618057107,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 85.74305355861927,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 118.82183649751795,
+   "ff_infeasible_step_frac": 0.0
+  },
+  {
+   "kappa": 1.2,
+   "d": 2,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 0.2508312145402471,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 88.0521535998279,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 118.82183649751795,
+   "ff_infeasible_step_frac": 0.0
+  },
+  {
+   "kappa": 1.2,
+   "d": 2,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 0.48358702393658937,
+   "infeasible_day_frac": 0.04,
+   "median_R_kwh": 96.09459848129309,
+   "feasible_day_frac": 0.96,
+   "median_Rff_kwh": 118.82183649751795,
+   "ff_infeasible_step_frac": 0.0
+  },
+  {
+   "kappa": 1.2,
+   "d": 2,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 0.95,
+   "median_R_kwh": 251.2225381424732,
+   "feasible_day_frac": 0.050000000000000044,
+   "median_Rff_kwh": 118.82183649751795,
+   "ff_infeasible_step_frac": 0.0
+  },
+  {
+   "kappa": 1.2,
+   "d": 6,
+   "eps_kw": 0.0,
+   "median_daily_max_R_over_socmax": 0.33346429690146434,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 97.18398058946013,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 160.67857930690127,
+   "ff_infeasible_step_frac": 0.0
+  },
+  {
+   "kappa": 1.2,
+   "d": 6,
+   "eps_kw": 13.0,
+   "median_daily_max_R_over_socmax": 0.35085727657146204,
+   "infeasible_day_frac": 0.0,
+   "median_R_kwh": 104.09760098932735,
+   "feasible_day_frac": 1.0,
+   "median_Rff_kwh": 160.67857930690127,
+   "ff_infeasible_step_frac": 0.0
+  },
+  {
+   "kappa": 1.2,
+   "d": 6,
+   "eps_kw": 53.0,
+   "median_daily_max_R_over_socmax": 0.5747661752507727,
+   "infeasible_day_frac": 0.08,
+   "median_R_kwh": 128.0890482125679,
+   "feasible_day_frac": 0.92,
+   "median_Rff_kwh": 160.67857930690127,
+   "ff_infeasible_step_frac": 0.0
+  },
+  {
+   "kappa": 1.2,
+   "d": 6,
+   "eps_kw": 92.0,
+   "median_daily_max_R_over_socmax": 1.0,
+   "infeasible_day_frac": 0.99,
+   "median_R_kwh": 284.0754240167739,
+   "feasible_day_frac": 0.010000000000000009,
+   "median_Rff_kwh": 160.67857930690127,
+   "ff_infeasible_step_frac": 0.0
+  }
+ ]
+}

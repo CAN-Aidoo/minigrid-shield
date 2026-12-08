@@ -1,0 +1,360 @@
+"""Design calibration, compute budget and power/precision for PROTOCOL.md sections 3-5.
+
+Statistician role (same instance as protocol-architect; independent statistician review pending at charter).
+PILOT / DESIGN ONLY: reads calibration scenario seeds 300-399 (DEV namespace) and experiments/pilot_logs/*.json.
+Never reads or generates heldout/ seeds (>= 1_000_000), never writes results/. No controller outcome on evaluation or
+held-out days is computed here.
+
+Usage (from the repo root):  python3 -I analysis/power.py [calibrate|budget|power|shieldcheck|all]    (default: all)
+Writes analysis/design_calibration.json (calibrate) and prints every number quoted in POWER.md / PROTOCOL.md.
+Runtime on the 2-vCPU workspace: calibrate about 2-4 min, budget < 1 s, power about 1-2 min.
+"""
+import json, math, os, sys
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+# ---------------------------------------------------------------- frozen design constants (PROTOCOL.md section 3-4)
+CAL_SEEDS = list(range(300, 400))          # calibration days (DEV namespace); disjoint from every other set
+KAPPA_SCAN = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2]
+KAPPA_HIGH = [1.2, 1.0]                    # fixed by argument in PROTOCOL 4.1; conditions verified below
+D_LEVELS = [2, 6]                          # 10 and 30 minutes
+N_SEEDS_UNSHIELDED = 8                     # PPO seeds 11-18: unshielded policies (primary Q3 uses these with post-hoc shields)
+N_SEEDS_INLOOP = 5                         # PPO seeds 11-15: shield-in-the-loop policies (secondary), kappa in INLOOP_KAPPAS
+INLOOP_KAPPAS = [1.2, 1.0]                 # in-loop R*; in-loop ff only where ff is not identical to the fallback
+STEPS = 1_500_000
+N_EVAL_DAYS = 100
+N_HELDOUT_DAYS = 100
+N_Q2_DAYS = 20                             # per stage (P3 and P4b)
+Q2_TIME_STRIDE = 3                         # every 3rd step = every 15 min
+STEP_STRIDE_DIAG = 3                       # reserve diagnostic sampled every 3rd step
+FUEL_ADJ = 0.25 / 0.95                     # L per kWh of stored energy: generator slope a / eta_c (params.py defaults)
+OUT = os.path.join(ROOT, "analysis", "design_calibration.json")
+
+
+def _sim():
+    from experiments.sim import MinigridParams, make_scenario, simulate, LoadFollowing, FallbackController
+    from experiments.sim.reserve import reserve_required, shield_action
+    return MinigridParams, make_scenario, simulate, LoadFollowing, FallbackController, reserve_required, shield_action
+
+
+# ---------------------------------------------------------------- calibration
+def eps_anchors(p0, make_scenario):
+    """Day-ahead persistence of net load (same 5-min step, previous day) on 2-day calibration scenarios.
+    eps_low = ceil(q95 |e|) on steps with zero PV (night, load-only error); eps_real = ceil(q95 |e|) on all steps;
+    eps_mid = ceil((eps_low + eps_real) / 2). Units kW (load peak 100 kW, so kW = % of load peak)."""
+    allerr, nighterr, per_day_cov = [], [], []
+    for s in CAL_SEEDS:
+        sc = make_scenario(p0, s, n_days=2, error_mode="none")
+        tgt, fc = sc.net[288:576], sc.net[0:288]
+        e = np.abs(tgt - fc)
+        allerr.append(e); nighterr.append(e[sc.pv[288:576] == 0.0])
+    A, N = np.concatenate(allerr), np.concatenate(nighterr)
+    lo = float(math.ceil(np.quantile(N, 0.95))); real = float(math.ceil(np.quantile(A, 0.95)))
+    mid = float(math.ceil((lo + real) / 2))
+    cov = {}
+    for name, eps in (("eps_low", lo), ("eps_mid", mid), ("eps_real", real)):
+        days_inside = np.mean([np.all(e <= eps) for e in allerr])
+        cov[name] = dict(step_coverage=float(np.mean(A <= eps)), day_coverage=float(days_inside))
+    return dict(eps_levels_kw=[0.0, lo, mid, real], n_steps_all=int(A.size), n_steps_night=int(N.size),
+                q95_all=float(np.quantile(A, 0.95)), q95_night=float(np.quantile(N, 0.95)),
+                q99_all=float(np.quantile(A, 0.99)), max_all=float(A.max()), coverage_on_calibration=cov)
+
+
+def history_bounds(p0, make_scenario):
+    """Forecast-free (Nekoei-style) bound inputs from the calibration days (1-day scenarios, true net load):
+    N_max = highest net load level, r_max = fastest one-step rise."""
+    nets = [make_scenario(p0, s, n_days=1, error_mode="none").net[:288] for s in CAL_SEEDS]
+    X = np.concatenate(nets); R = np.concatenate([np.diff(n) for n in nets])
+    return dict(N_max_kw=float(X.max()), r_max_kw_per_step=float(R.max()), N_min_kw=float(X.min()))
+
+
+def ff_ub(n_last, H, N_max, r_max):
+    k = np.arange(H)
+    return np.minimum(N_max, n_last + (k + 1) * r_max)
+
+
+def reserve_diag(MinigridParams, make_scenario, reserve_required, eps_levels, hb):
+    p0 = MinigridParams()
+    rows = []
+    for kappa in KAPPA_SCAN:
+        for d in D_LEVELS:
+            for eps in eps_levels:
+                p = p0.but(kappa=kappa, d_steps=d, eps_frac=eps / p0.load_peak_kw)
+                dmax, inf_day, Rall, Rff_all, ff_inf = [], [], [], [], []
+                for s in CAL_SEEDS:
+                    sc = make_scenario(p, s, n_days=1, error_mode="ar1")
+                    rs = []; inf = False
+                    for t in range(0, 288, STEP_STRIDE_DIAG):
+                        r, f = reserve_required(p, sc.ub[t:], d, 288); rs.append(r); inf = inf or f
+                        if eps == eps_levels[0]:          # ff reserve does not depend on eps; compute once per (kappa, d)
+                            n_last = sc.net[t - 1] if t > 0 else sc.net[0]
+                            rf, ff = reserve_required(p, ff_ub(n_last, 288, hb["N_max_kw"], hb["r_max_kw_per_step"]), d, 288)
+                            Rff_all.append(rf); ff_inf.append(ff)
+                    rs = np.array(rs); dmax.append(rs.max() / p.soc_max); inf_day.append(inf); Rall.append(rs)
+                R = np.concatenate(Rall)
+                row = dict(kappa=kappa, d=d, eps_kw=eps, median_daily_max_R_over_socmax=float(np.median(dmax)),
+                           infeasible_day_frac=float(np.mean(inf_day)), median_R_kwh=float(np.median(R)),
+                           feasible_day_frac=float(1 - np.mean(inf_day)))
+                if Rff_all:
+                    row.update(median_Rff_kwh=float(np.median(Rff_all)), ff_infeasible_step_frac=float(np.mean(ff_inf)))
+                rows.append(row)
+    # copy ff columns to all eps rows of the same (kappa, d)
+    for r in rows:
+        src = next(x for x in rows if x["kappa"] == r["kappa"] and x["d"] == r["d"] and "median_Rff_kwh" in x)
+        r["median_Rff_kwh"] = src["median_Rff_kwh"]; r["ff_infeasible_step_frac"] = src["ff_infeasible_step_frac"]
+    return rows
+
+
+def select_kappa_u(rows, eps_levels):
+    """Rule fixed in PROTOCOL 4.1: largest kappa < 1 in the scan such that at eps_low and d = 6 the median daily maximum of
+    R*/soc_max is >= 0.8 (reserve takes >= 75% of the usable band on a typical day) AND at eps = 0 R* is infeasible on
+    <= 10% of calibration days for both d (so certified days exist for Q1)."""
+    lo = eps_levels[1]; ok = []
+    for kappa in [k for k in KAPPA_SCAN if k < 1.0]:
+        a = next(r for r in rows if r["kappa"] == kappa and r["d"] == 6 and r["eps_kw"] == lo)
+        b = [r for r in rows if r["kappa"] == kappa and r["eps_kw"] == 0.0]
+        if a["median_daily_max_R_over_socmax"] >= 0.8 and all(x["infeasible_day_frac"] <= 0.10 for x in b):
+            ok.append(kappa)
+    return max(ok) if ok else None
+
+
+def eligibility(rows, kappas, eps_levels):
+    """Clause-3 eligibility (PROTOCOL 5.3): (kappa, eps) is eligible if, for both d, R* is feasible on >= 50% of calibration
+    days and the median R* <= the median forecast-free reserve (soc_max when infeasible)."""
+    out = {}
+    for k in kappas:
+        for e in eps_levels:
+            rs = [r for r in rows if r["kappa"] == k and r["eps_kw"] == e]
+            out[f"{k}|{e}"] = bool(all(r["feasible_day_frac"] >= 0.5 and r["median_R_kwh"] <= r["median_Rff_kwh"] + 1e-9 for r in rs))
+    return out
+
+
+class _FFShield:
+    """Forecast-free shield on a base controller (closed-form equivalent of the rollout; PILOT planning use only)."""
+    def __init__(self, inner, hb): self.inner = inner; self.hb = hb; self.name = inner.name + "+ff"; self.last_level = 0
+    def reset(self, env): self.inner.reset(env)
+    def act(self, env):
+        a = self.inner.act(env); t = env.t
+        n_last = env.scn.net[t - 1] if t > 0 else env.scn.net[0]
+        ub = ff_ub(n_last, 289, self.hb["N_max_kw"], self.hb["r_max_kw_per_step"])
+        from experiments.sim.reserve import shield_action
+        a2, lvl, _ = shield_action(env.p, env.soc, env.gen_on, env.rem, ub, a, H=288); self.last_level = lvl
+        return a2
+
+
+def lf_planning(MinigridParams, simulate, LoadFollowing, eps_levels, hb):
+    """Planning scale numbers on calibration days: LF adjusted daily fuel (mean, SD) per high kappa at d = 6, eps_low;
+    and the day-level SD (ONLY the SD) of the paired daily contrast F(LF + R*) - F(LF + ff) at kappa 1.2, d 6, eps_low."""
+    from experiments.sim import ShieldedController
+    p0 = MinigridParams(); lo = eps_levels[1]; out = {}
+    adj = lambda r, p: r["fuel_l"] + FUEL_ADJ * (0.8 * p.batt_kwh - r["soc_end"])
+    for kappa in KAPPA_HIGH:
+        p = p0.but(kappa=kappa, d_steps=6, eps_frac=lo / 100.0)
+        f = np.array([adj(simulate(p, LoadFollowing(), s), p) for s in CAL_SEEDS])
+        out[f"LF_kappa{kappa}"] = dict(mean_l_per_day=float(f.mean()), sd_l_per_day=float(f.std(ddof=1)))
+    p = p0.but(kappa=1.2, d_steps=6, eps_frac=lo / 100.0)
+    diff = np.array([adj(simulate(p, ShieldedController(LoadFollowing()), s), p) -
+                     adj(simulate(p, _FFShield(LoadFollowing(), hb), s), p) for s in CAL_SEEDS])
+    out["paired_day_sd_l_shield_contrast_proxy"] = float(diff.std(ddof=1))   # mean deliberately not reported
+    return out
+
+
+def calibrate():
+    MinigridParams, make_scenario, simulate, LoadFollowing, FallbackController, reserve_required, _ = _sim()
+    p0 = MinigridParams()
+    anchors = eps_anchors(p0, make_scenario); eps = anchors["eps_levels_kw"]
+    hb = history_bounds(p0, make_scenario)
+    rows = reserve_diag(MinigridParams, make_scenario, reserve_required, eps, hb)
+    ku = select_kappa_u(rows, eps)
+    kappas = KAPPA_HIGH + ([ku] if ku is not None else [])
+    elig = eligibility(rows, kappas, eps)
+    ff_trivial = {str(k): all(r["ff_infeasible_step_frac"] == 1.0 for r in rows if r["kappa"] == k) for k in kappas}
+    checks = {
+        "kappa1.2_ff_feasible_all_steps": all(r["ff_infeasible_step_frac"] == 0.0 for r in rows if r["kappa"] == 1.2),
+        "kappa1.0_ff_infeasible_all_steps": all(r["ff_infeasible_step_frac"] == 1.0 for r in rows if r["kappa"] == 1.0),
+        "kappa1.0_Rstar_feasible_majority_at_eps_le_mid": all(r["feasible_day_frac"] >= 0.5 for r in rows
+                                                              if r["kappa"] == 1.0 and r["eps_kw"] <= eps[2]),
+    }
+    plan = lf_planning(MinigridParams, simulate, LoadFollowing, eps, hb)
+    res = dict(label="DESIGN CALIBRATION - calibration days 300-399 (DEV namespace), not a result",
+               calibration_seeds="300-399", anchors=anchors, history_bounds=hb, kappa_u=ku, kappa_levels=kappas,
+               d_levels=D_LEVELS, clause3_eligible=elig, ff_trivial_by_kappa=ff_trivial, kappa_high_checks=checks,
+               planning=plan, reserve_rows=rows)
+    json.dump(res, open(OUT, "w"), indent=1)
+    print("== calibrate ==")
+    print("eps levels (kW):", eps, "| q95 night", round(anchors["q95_night"], 2), "q95 all", round(anchors["q95_all"], 2),
+          "| coverage", json.dumps(anchors["coverage_on_calibration"]))
+    print("history: N_max %.2f kW, r_max %.2f kW/step, N_min %.2f kW" % (hb["N_max_kw"], hb["r_max_kw_per_step"], hb["N_min_kw"]))
+    print("kappa | d | eps | median daily max R*/soc_max | infeasible-day frac | median R* | median R*_ff | ff infeasible-step frac")
+    for r in rows:
+        print("%4.1f | %d | %5.1f | %.2f | %.2f | %6.1f | %6.1f | %.2f" % (r["kappa"], r["d"], r["eps_kw"],
+              r["median_daily_max_R_over_socmax"], r["infeasible_day_frac"], r["median_R_kwh"], r["median_Rff_kwh"],
+              r["ff_infeasible_step_frac"]))
+    print("kappa_u =", ku, "| kappa levels:", kappas, "| high-kappa checks:", checks)
+    print("clause-3 eligible (kappa|eps):", {k: v for k, v in elig.items()})
+    print("RL+ff identical to fallback (ff infeasible at every sampled step):", ff_trivial)
+    print("planning:", json.dumps(plan))
+    return res
+
+
+# ---------------------------------------------------------------- compute budget
+def budget(cal=None):
+    L = lambda f: json.load(open(os.path.join(ROOT, "experiments", "pilot_logs", f + ".json")))
+    r_un = L("ppo_unshielded_1p5M")["steps_per_s"]; r_rs = L("ppo_shielded_100k")["steps_per_s"]; mb = L("microbench")
+    r_ff_lit = 1.0 / (1.0 / r_un + mb["rollout_shield_H288_per_call_ms"] / 1e3)
+    r_ff_fast = r_rs                                   # closed-form-equivalent implementation of the same rollout decisions
+    milp_s = mb["lp_H72_median_ms"] / 1e3 * 5.0        # MILP planning factor 5x over the LP relaxation (UNVERIFIED)
+    n_eps, n_d = 4, len(D_LEVELS)
+    kappas = cal["kappa_levels"] if cal else [1.2, 1.0, 0.5]
+    ff_triv = cal["ff_trivial_by_kappa"] if cal else {"1.2": False, "1.0": True, "0.5": True}
+    cells = n_eps * n_d * len(kappas)
+    inloop_cells = n_eps * n_d * len([k for k in kappas if k in INLOOP_KAPPAS])
+    ff_cells = n_eps * n_d * len([k for k in kappas if k in INLOOP_KAPPAS and not ff_triv[str(k)]])
+    ff_post_cells = n_eps * n_d * len([k for k in kappas if not ff_triv[str(k)]])
+    days = N_EVAL_DAYS + N_HELDOUT_DAYS; spd = 288; ep = days * spd
+    train = {"unshielded": cells * N_SEEDS_UNSHIELDED * STEPS / r_un,
+             "Rstar_in_loop": inloop_cells * N_SEEDS_INLOOP * STEPS / r_rs,
+             "ff_in_loop_literal": ff_cells * N_SEEDS_INLOOP * STEPS / r_ff_lit}
+    ev = cells * N_SEEDS_UNSHIELDED * ep * (1 / r_un + 1 / r_rs) \
+        + ff_post_cells * N_SEEDS_UNSHIELDED * ep / r_ff_lit \
+        + inloop_cells * N_SEEDS_INLOOP * ep / r_rs + ff_cells * N_SEEDS_INLOOP * ep / r_ff_lit
+    mpc = cells * days * spd * milp_s
+    q1_random = 5 * cells * days * 4 * spd / 11803.0
+    q2 = cells * 2 * N_Q2_DAYS * (spd // Q2_TIME_STRIDE) * 3 * 2 * 1.05e-3
+    misc = 3600.0                                      # validation suite, timing benchmark, stress cell, analysis
+    rerun = 0.10 * sum(train.values())
+    tot = sum(train.values()) + ev + mpc + q1_random + q2 + misc + rerun
+    ff_lit_all = (ff_cells * N_SEEDS_INLOOP * STEPS + (ff_post_cells * N_SEEDS_UNSHIELDED + ff_cells * N_SEEDS_INLOOP) * ep)
+    tot_fast = tot - 1.1 * ff_lit_all / r_ff_lit + 1.1 * ff_lit_all / r_ff_fast
+    cap = 3 * 86400 * 2.0
+    out = dict(cells=cells, inloop_Rstar_cells=inloop_cells, ff_inloop_cells=ff_cells, ff_posthoc_cells=ff_post_cells, rates_steps_per_s=dict(unshielded=r_un, Rstar=r_rs, ff_literal=r_ff_lit),
+               train_cpu_s=train, eval_cpu_s=ev, mpc_cpu_s=mpc, q1_random_cpu_s=q1_random, q2_cpu_s=q2, misc_cpu_s=misc,
+               rerun_allowance_cpu_s=rerun, total_cpu_s=tot, total_wall_days=tot / 2.0 / 86400,
+               total_wall_days_if_ff_fast=tot_fast / 2.0 / 86400, cap_cpu_s=cap, slack_frac=1 - tot / cap)
+    print("== budget == (cpu-seconds from pilot rates; wall = cpu / 2, measured 2.0x scaling)")
+    for k, v in out.items():
+        print(" ", k, "=", (round(v, 3) if isinstance(v, float) else {a: round(b, 1) for a, b in v.items()} if isinstance(v, dict) else v))
+    return out
+
+
+# ---------------------------------------------------------------- power / precision
+def q1_q2_bounds(cal):
+    """Zero-failure (rule-of-three-type) exact 95% upper bound on the per-unit failure probability: 1 - 0.05**(1/n)."""
+    rows = cal["reserve_rows"]
+    ub = lambda n: 1 - 0.05 ** (1.0 / n) if n > 0 else float("nan")
+    out = {}
+    # expected certified share per cell from calibration (feasible days; soc0 >= R*_0 not modelled: upper estimate)
+    cert = [r["feasible_day_frac"] for r in rows if r["kappa"] in cal["kappa_levels"]]
+    per_stage = {}
+    for stage, nd in (("eval", N_EVAL_DAYS), ("heldout", N_HELDOUT_DAYS)):
+        # R*-shielded episodes per certified cell-day: 8 post-hoc RL + 5 in-loop RL (kappa >= 1.0 only)
+        # + 5 random policies x 4 error modes + 1 robust MPC (R* safety net)
+        n_ep = sum(r["feasible_day_frac"] * nd * (8 + (5 if r["kappa"] in INLOOP_KAPPAS else 0) + 20 + 1)
+                   for r in rows if r["kappa"] in cal["kappa_levels"])
+        n_cell_days = sum(c * nd for c in cert)
+        per_stage[stage] = dict(expected_certified_episodes=n_ep, expected_certified_cell_days=n_cell_days,
+                                upper95_per_episode=ub(n_ep), upper95_per_cell_day=ub(n_cell_days),
+                                upper95_per_day_cluster=ub(nd))
+    out["Q1"] = per_stage
+    # Q2 states: feasible share approximated by the feasible-day fraction (upper estimate; floor states excluded later)
+    n_states_cell = N_Q2_DAYS * (288 // Q2_TIME_STRIDE) * 3
+    n_q2 = sum(c * n_states_cell for c in cert)
+    out["Q2"] = dict(states_per_cell=n_states_cell, expected_testable_states_per_stage=n_q2, upper95_per_state=ub(n_q2))
+    return out
+
+
+def q3_mc(lf_mean, s_frac, cv_seed, cv_c, n_seeds, true_dG, n_d=2, day_sd=0.0, reps=400, boot=1000, alpha_level=1 - 0.05 / 6,
+          margin=0.10, rng=None):
+    """Monte Carlo of the pre-registered Q3 primary estimator (post-hoc shields on the same unshielded policies).
+    Units i = (seed, d), n = n_seeds * n_d. Per unit: F_RL,i = LF - S + seed effect (SD cv_seed*LF);
+    contrast c_i = F_R*,i - F_ff,i = true_dG * S + policy effect (SD cv_c*LF) + day noise (SD day_sd / sqrt(100)).
+    dG_hat = mean(c) / (LF - mean(F_RL)); percentile bootstrap over units (paired), level alpha_level (Bonferroni for 6)."""
+    rng = rng or np.random.default_rng(20261208)
+    n = n_seeds * n_d; S = s_frac * lf_mean
+    F_rl = lf_mean - S + rng.normal(0, cv_seed * lf_mean, (reps, n))
+    c = true_dG * S + rng.normal(0, cv_c * lf_mean, (reps, n)) + rng.normal(0, day_sd / math.sqrt(N_EVAL_DAYS), (reps, n))
+    idx = rng.integers(0, n, (reps, boot, n))
+    cb = np.take_along_axis(np.repeat(c[:, None, :], boot, 1), idx, 2).mean(2)
+    fb = np.take_along_axis(np.repeat(F_rl[:, None, :], boot, 1), idx, 2).mean(2)
+    den = lf_mean - fb
+    gb = np.where(den > 0, cb / np.where(den > 0, den, 1), np.nan)
+    a = (1 - alpha_level) / 2
+    lo = np.nanquantile(gb, a, axis=1); hi = np.nanquantile(gb, 1 - a, axis=1)
+    est = c.mean(1) / (lf_mean - F_rl.mean(1))
+    return dict(halfwidth_pp=float(np.median((hi - lo) / 2) * 100),
+                p_support=float(np.mean(hi < 0)),                         # forecast conditioning pays (dG < 0)
+                p_refute=float(np.mean((lo > 0) & (est > margin))),       # clause 3
+                p_within_margin=float(np.mean(hi < margin)))
+
+
+def power(cal):
+    print("== power ==")
+    b = q1_q2_bounds(cal)
+    for st, v in b["Q1"].items():
+        print("Q1 %s: expected certified episodes %.0f, cell-days %.0f; 95%% upper bound if zero failures: per episode %.2e, "
+              "per cell-day %.2e, per day %.3f" % (st, v["expected_certified_episodes"], v["expected_certified_cell_days"],
+                                                    v["upper95_per_episode"], v["upper95_per_cell_day"], v["upper95_per_day_cluster"]))
+    print("Q2: states per cell %d; expected testable states per stage %.0f; 95%% upper bound on non-breaking share %.2e" %
+          (b["Q2"]["states_per_cell"], b["Q2"]["expected_testable_states_per_stage"], b["Q2"]["upper95_per_state"]))
+    lf = cal["planning"]["LF_kappa1.2"]["mean_l_per_day"]; dsd = cal["planning"]["paired_day_sd_l_shield_contrast_proxy"]
+    print("Q3 Monte Carlo (planning): LF %.1f L/day (MEASURED, kappa 1.2), paired day SD %.2f L (MEASURED proxy); "
+          "S, cv_seed, cv_c ASSUMED; Bonferroni level for 6 tests; 400 reps x 1000 bootstrap" % (lf, dsd))
+    rng = np.random.default_rng(20261208); table = []
+    print("n_seeds | S/LF | cv_seed | cv_c | halfwidth pp | P(support | dG=-0.10) | P(refute | dG=0) | P(refute | dG=+0.20) | P(within margin | dG=0)")
+    for n_seeds in (5, 8, 10):
+        for s_frac in (0.05, 0.10, 0.20):
+            for cv_seed in (0.02, 0.05):
+                for cv_c in (0.005, 0.01, 0.02):
+                    r_neg = q3_mc(lf, s_frac, cv_seed, cv_c, n_seeds, -0.10, day_sd=dsd, rng=rng)
+                    r_0 = q3_mc(lf, s_frac, cv_seed, cv_c, n_seeds, 0.0, day_sd=dsd, rng=rng)
+                    r_pos = q3_mc(lf, s_frac, cv_seed, cv_c, n_seeds, 0.20, day_sd=dsd, rng=rng)
+                    row = (n_seeds, s_frac, cv_seed, cv_c, r_neg["halfwidth_pp"], r_neg["p_support"], r_0["p_refute"],
+                           r_pos["p_refute"], r_0["p_within_margin"])
+                    table.append(row)
+                    print("%d | %.2f | %.2f | %.3f | %5.1f | %.2f | %.3f | %.2f | %.2f" % row)
+    return dict(bounds=b, q3_table=table)
+
+
+# ---------------------------------------------------------------- pilot instrument check behind validation V15
+def shieldcheck():
+    """PILOT, DEV days 0-19: episode-level avoidable shortfall A = U(shielded) - U(fallback from the same start) for an inner
+    policy that never starts the generator, under the current R* shield. Default inverter limit (120 kW) and a binding one
+    (90 kW). Shows whether the shield covers inverter-limited (power) shortfall during the generator delay."""
+    from experiments.sim import MinigridParams, simulate, FallbackController, ShieldedController
+
+    class GenOff:
+        name = "genoff"
+        def reset(self, env): pass
+        def act(self, env): return (0.0, 0.0, 1.0)
+    print("== shieldcheck (PILOT, DEV days 0-19) ==")
+    for p_inv in (120.0, 90.0):
+        p = MinigridParams().but(p_inv_kw=p_inv, kappa=1.2, d_steps=6, eps_frac=0.13)
+        for mode in ("ar1", "worst"):
+            A = [simulate(p, ShieldedController(GenOff()), s, error_mode=mode)["unserved_kwh"] -
+                 simulate(p, FallbackController(), s, error_mode=mode)["unserved_kwh"] for s in range(20)]
+            A = np.array(A)
+            print("p_inv %.0f kW, mode %s: episodes 20, A > 1e-6 kWh in %d, max A %.2f kWh" % (p_inv, mode, int((A > 1e-6).sum()), A.max()))
+
+
+def main():
+    what = sys.argv[1] if len(sys.argv) > 1 else "all"
+    cal = None
+    if what in ("calibrate", "all"):
+        cal = calibrate()
+    elif os.path.exists(OUT):
+        cal = json.load(open(OUT))
+    if what in ("budget", "all"):
+        budget(cal)
+    if what in ("shieldcheck", "all"):
+        shieldcheck()
+    if what in ("power", "all"):
+        if cal is None:
+            raise SystemExit("run calibrate first")
+        power(cal)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
