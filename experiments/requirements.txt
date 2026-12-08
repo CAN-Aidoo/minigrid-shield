@@ -1,0 +1,11 @@
+# Exact versions installed and used for P2 validation (Python 3.13.18, Linux x86_64, 2 vCPU). MEASURED with pip list.
+# torch: the default PyPI build (CUDA wheels, ~5 GB venv); the CPU-only index download.pytorch.org is blocked by the agent proxy (HTTP 403).
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+pvlib==0.16.1
+pytest==9.1.1
+torch==2.15.0
+stable-baselines3==2.9.2
+gymnasium==1.4.0
+cloudpickle==3.1.2

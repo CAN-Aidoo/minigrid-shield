@@ -48,6 +48,26 @@ class ShieldedController:
     def reset(self, env): self.inner.reset(env)
     def act(self, env):
         a = self.inner.act(env)
-        a2, lvl, _ = shield_action(env.p, env.soc, env.gen_on, env.rem, env.scn.ub[env.t:], a, H=self.H)
+        a2, lvl, self.last_info = shield_action(env.p, env.soc, env.gen_on, env.rem, env.scn.ub[env.t:], a, H=self.H)
         self.last_level = lvl
+        return a2
+
+
+class GenOff:
+    """Inner policy that never starts the generator (stress for the shield)."""
+    name = "genoff"
+    def reset(self, env): pass
+    def act(self, env): return (0.0, 0.0, 1.0)
+
+
+class KindShielded:
+    """Wrap an inner controller with the shield of `kind` ('rstar' = (R*, C), 'ff' = forecast-free) using shield_for."""
+    def __init__(self, inner, kind="rstar", H=None):
+        self.inner = inner; self.kind = kind; self.H = H; self.name = inner.name + "+" + kind; self.last_level = 0; self.last_info = {}
+    def reset(self, env): self.inner.reset(env)
+    def act(self, env):
+        from .env import shield_for
+        a = self.inner.act(env)
+        a2, lvl, info = shield_for(env.p, self.kind, env, a, H=self.H)
+        self.last_level = lvl; self.last_info = info
         return a2

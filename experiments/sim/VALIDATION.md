@@ -1,3 +1,50 @@
+# Validation of the minigrid simulator, R*, the commitment condition C, the shields and the MPC (INSTRUMENT CHECKS, development; not scored results)
+
+P2 update 2026-12-08. Record of the PROTOCOL section 6 checks: `results/validation.json` (PASS/FAIL, measured value, tolerance per check, manifest with commit and file hashes);
+code `experiments/validation_checks.py`, runner `experiments/validate.py`, pytest wrapper `experiments/sim/tests/test_validation.py` (57 tests pass in 153 s: the 40 earlier tests plus 17 V-check wrappers).
+Seeds: DEV days 0-99 (V20 uses 200-204 for DEV-eval fuel); never 500-599, 800-999, 600-619, 700-709 or >= 1,000,000.
+
+| ID | Check | Measured | Tolerance | Status |
+|---|---|---|---|---|
+| V1 | energy balance, battery ledger | 2.8e-14 kW per step; 5.4e-13 kWh per day | 1e-9; 1e-7 | PASS |
+| V2 | start delay | [0,0,0,100,100,100] kW | exact | PASS |
+| V3 | determinism | bit-identical | bit-identical | PASS |
+| V4 | held-out seeds refused (scenario and env) | both raise | raises | PASS |
+| V5-V7 | analytic reserve cases | 2.3e-13, 5.7e-14, 0 kWh | 1e-9 | PASS |
+| V8 | Hussain Eq. (13) special case, 20 instances | 2.9e-16 relative | 1e-6 | PASS |
+| V9 | R* <= Hussain sum when net load changes sign | -27.8 kWh (below) | <= 1e-9 | PASS |
+| V10 | max-prefix = recursion, ceiling slack, 200 cases | 2.3e-9 kWh | 1e-6 | PASS |
+| V11 | sufficiency sweep, all kappa and d, 691 states | 0 kWh avoidable | 1e-7 | PASS |
+| V12 | necessity, all kappa and d | ok at R* 507/507; broken at R* - 1.05 E_step 391/391; at R* - 1e-3 kWh 507/507 | broken if > 1e-6 kWh | PASS |
+| V13 | end to end, random policy, 3 modes, eps 13 and 53, all kappa and d, 216 episodes (187 certified) | max A 0 on certified (and on uncertified) | 1e-7 | PASS |
+| V14 | negative control | unshielded > 1 kWh in 18/18; shielded A 0 | > 1 kWh vs <= 1e-7 | PASS |
+| V15 | (R*, C), never-on inner policy, kappa 1.2, d 6, eps 13, days 0-19, ar1 and worst, P_inv 90 and 120 | max A 0 in all 80 episodes; the same runs without C: 9/20 fail at P_inv 90 in both modes, max 29.97 kWh; C intervened 64 times (ar1, 90 kW) | <= 1e-6 kWh | PASS |
+| V16 | U^F <= U^C on 300 episodes (5 controllers x 20 days x 3 kappa); 3 hand cases | min margin 0; hand errors 4.5e-13, 1.3e-12, 0 kWh | 1e-9 | PASS |
+| V17 | forecast-free literal rollout vs backward recursion, kappa 1.2, 10,000 states | 0 action/level mismatches; max reserve difference 1.0e-9 kWh over 1,500 states | 0; 1e-6 | PASS (fast form allowed) |
+| V18 | N_max, r_max, eps levels vs `design_calibration.json` and PROTOCOL text | equal | exact | PASS |
+| V19a | MPC plans: worst-case soc and terminal reserve, 100 plans | 1.4e-14 kWh | 1e-6 | PASS |
+| V19b | MPC hand case (unusable battery, constant 50 kW; optimum 20.5 L) | error below 1e-3 L (solved at gap 1e-9) | 1e-3 L | PASS |
+| V19c | MILP >= LP relaxation, 100 solves | 1.0e-11 | -1e-6 | PASS |
+| V19d | MPC timeouts, 5 DEV days per kappa (eps 53, d 6), spec 1.0 s, gap 1e-3 | 76.7%, 80.6%, 31.5% | <= 1% | **FAIL** (DP1 in PLAN.md) |
+| V19e | MPC safety-net interventions | 0.0%, 1.1%, 57.2% | <= 1% | **FAIL** (kappa 1.0 borderline; kappa 0.5, DP1) |
+| V20 | RL determinism, two 100k-step trainings | max difference 0 L over 5 days | 1e-9 L | PASS |
+| V21 | LF conformance, 3 situations | 0 mismatches | exact | PASS |
+| V22 | seed sets disjoint | no overlaps; sizes 200/50/50/100/100/200/20/10/300/20 | disjoint | PASS |
+| V23 | fuel adjustment, 10 episodes | 0 L; constant matches 0.26316 to 2.1e-6 | 1e-9 L | PASS |
+| V24 | timing harness CV (5 repeats of 10,000 decisions, DEV days 0-9) | (R*, C) 41 us median, forecast-free fast 68 us, literal 1,119 us; CV 0.4-1.0% | < 10% | PASS on idle host (one run with other work on the host gave CV 13-15% and FAILED; rerun idle passed twice) |
+| V25 | pymgrid hourly cross-check | not run | non-blocking | NOT_RUN |
+| V26 | premise: errors inside eps; stress outside | max excess <= 0 for all eps and modes; stress max error > 13 kW and truth = ub + 13 kW | 1e-12 kW | PASS |
+
+Notes.
+- C and R* together (V15) close the power-limited gap of the pilot (R* alone: 9/20 episodes, max 29.97 kWh at P_inv 90 kW). The text of C at PROTOCOL lines 26-28 was implemented unchanged (`commitment_ok`).
+- Necessity is exact in this plant (V12): every state below R* by even 1e-3 kWh breaks, because the fallback recursion is exact; the earlier remark about minimum generator load applies only to a fallback that runs at minimum load.
+- Soundness is window-wise (rolling window H = 288); end-to-end checks V13 passed at kappa 1.2, 1.0 and 0.5 on certified episodes.
+- The MPC is correct as a model (V19a-c) but the specified solver settings are not met (V19d, V19e): see PLAN.md DP1.
+- V24 is host-sensitive; the scored timing benchmark must run alone on an idle host (PROTOCOL 4.5).
+- Not validated (limitations): timestep convergence, parameter sensitivity, comparison with measured data or HOMER; V25.
+
+---- Earlier record (pre-G1, kept) ----
+
 # Validation of the minigrid simulator, R* and the shield (INSTRUMENT CHECKS, development, pre-G1; not scored results)
 
 Run: `python3 -I -m pytest experiments/sim/tests -q` from the repo root. MEASURED: 40 passed in about 4 s (this workspace, 2 vCPU).

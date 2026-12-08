@@ -4,7 +4,35 @@ bcap=(a2+1)/2). Reward (development only): -(fuel_l + voll*unserved_kwh) per ste
 import numpy as np
 from .scenario import make_scenario
 from .plant import plant_step
-from .reserve import shield_action
+from .reserve import shield_action, ff_bound
+import json, os
+
+_CAL = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'analysis', 'design_calibration.json')
+
+
+def history_bounds():
+    """N_max, r_max (kW, kW/step) from analysis/design_calibration.json (calibration days 300-399)."""
+    h = json.load(open(_CAL))['history_bounds']
+    return h['N_max_kw'], h['r_max_kw_per_step']
+
+
+def ff_n_last(scn, t):
+    """Last measured net load n_{t-1} for the forecast-free bound; at t = 0 nothing has been measured, so use N_max (most conservative,
+    no look at the current step's truth; interpretation I6 in PLAN.md)."""
+    return scn.net[t - 1] if t > 0 else history_bounds()[0]
+
+
+def shield_for(p, kind, env_like, action, H=None):
+    """One entry point for every shield: kind 'rstar' (R*, C) or 'ff' (forecast-free bound, fast backward-recursion form)."""
+    t = env_like.t
+    if kind == 'rstar':
+        return shield_action(p, env_like.soc, env_like.gen_on, env_like.rem, env_like.scn.ub[t:], action, H=H)
+    if kind == 'ff':
+        nm, rm = history_bounds()
+        n_last = ff_n_last(env_like.scn, t)
+        return shield_action(p, env_like.soc, env_like.gen_on, env_like.rem, ff_bound(n_last, (p.horizon if H is None else H) + 1, nm, rm), action, H=H)
+    raise ValueError(kind)
+
 
 try:
     import gymnasium as gym
@@ -19,8 +47,9 @@ OBS_DIM = 11
 class MinigridEnv(_Base):
     metadata = {"render_modes": []}
 
-    def __init__(self, params, seeds=None, n_days=1, shield=False, shield_H=None, error_mode="ar1", init_soc_range=(0.4, 1.0)):
-        self.p = params; self.n_days = n_days; self.use_shield = shield; self.shield_H = shield_H
+    def __init__(self, params, seeds=None, n_days=1, shield=False, shield_H=None, error_mode="ar1", init_soc_range=(0.4, 1.0), shield_kind="rstar", err_bound_kw=None):
+        self.p = params; self.n_days = n_days; self.use_shield = bool(shield); self.shield_H = shield_H
+        self.shield_kind = shield_kind; self.err_bound_kw = err_bound_kw
         self.error_mode = error_mode; self.init_soc_range = init_soc_range
         self.seeds = list(seeds) if seeds is not None else [0]
         self._scen_cache = {}
@@ -32,9 +61,9 @@ class MinigridEnv(_Base):
 
     # ---- scenario access
     def _scenario(self, seed):
-        key = (seed, self.n_days, self.error_mode)
+        key = (seed, self.n_days, self.error_mode, self.err_bound_kw)
         if key not in self._scen_cache:
-            self._scen_cache[key] = make_scenario(self.p, seed, self.n_days, self.error_mode)
+            self._scen_cache[key] = make_scenario(self.p, seed, self.n_days, self.error_mode, err_bound_kw=self.err_bound_kw)
         return self._scen_cache[key]
 
     def reset(self, seed=None, options=None, scenario_seed=None, soc0=None):
@@ -46,7 +75,7 @@ class MinigridEnv(_Base):
         f = soc0 if soc0 is not None else self._rng.uniform(*self.init_soc_range) * self.p.batt_kwh
         self.soc = float(min(max(f, self.p.soc_min), self.p.soc_max)); self.soc_init = self.soc
         self.gen_on = False; self.rem = 0
-        self.tot = dict(fuel=0.0, unserved=0.0, dump=0.0, starts=0, interventions=0, steps=0)
+        self.tot = dict(fuel=0.0, unserved=0.0, dump=0.0, starts=0, interventions=0, steps=0, c_blocked=0, cannot_certify=0)
         return self._obs(), {"scenario_seed": ss}
 
     # ---- views for controllers
@@ -78,7 +107,8 @@ class MinigridEnv(_Base):
         act = tuple(action) if decoded else self.decode(np.asarray(action, dtype=float))
         lvl = 0
         if self.use_shield:
-            act, lvl, _ = shield_action(p, self.soc, self.gen_on, self.rem, self.scn.ub[t:], act, H=self.shield_H)
+            act, lvl, sinfo = shield_for(p, self.shield_kind, self, act, H=self.shield_H)
+            self.tot['c_blocked'] += int(bool(sinfo.get('c_blocked'))); self.tot['cannot_certify'] += int(bool(sinfo.get('fallback_cannot_certify')))
         on, gf, bc = act
         o = plant_step(p, self.soc, self.gen_on, self.rem, on > 0.5, gf, bc, self.scn.pv[t], self.scn.load[t])
         self.soc, self.gen_on, self.rem = o["soc"], o["gen_on"], o["rem"]

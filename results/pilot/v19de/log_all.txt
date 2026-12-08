@@ -1,0 +1,33 @@
+{
+ "1.2": {
+  "decisions": 1440,
+  "timeouts": 1104,
+  "infeasible": 0,
+  "interventions": 0,
+  "solve_s": 1153.006475261997,
+  "timeout_rate": 0.7666666666666667,
+  "intervention_rate": 0.0,
+  "mean_solve_s": 0.8006989411541645
+ },
+ "1.0": {
+  "decisions": 1440,
+  "timeouts": 1161,
+  "infeasible": 0,
+  "interventions": 16,
+  "solve_s": 1222.1622599450075,
+  "timeout_rate": 0.80625,
+  "intervention_rate": 0.011111111111111112,
+  "mean_solve_s": 0.8487237916284774
+ },
+ "0.5": {
+  "decisions": 1440,
+  "timeouts": 454,
+  "infeasible": 0,
+  "interventions": 824,
+  "solve_s": 500.3147330109841,
+  "timeout_rate": 0.31527777777777777,
+  "intervention_rate": 0.5722222222222222,
+  "mean_solve_s": 0.3474407868131834
+ }
+}
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();

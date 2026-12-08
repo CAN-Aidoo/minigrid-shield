@@ -1,0 +1,23 @@
+{
+ "1.2": {
+  "solves": 48,
+  "timeouts": 46,
+  "no_incumbent": 0,
+  "median_gap_at_limit": 0.3645899468069152,
+  "p90_gap": 0.997300743124115
+ },
+ "1.0": {
+  "solves": 48,
+  "timeouts": 46,
+  "no_incumbent": 0,
+  "median_gap_at_limit": 0.1479097876071494,
+  "p90_gap": 1.0201715193542285
+ },
+ "0.5": {
+  "solves": 48,
+  "timeouts": 31,
+  "no_incumbent": 0,
+  "median_gap_at_limit": 0.009305819224157477,
+  "p90_gap": 1.274022820145466
+ }
+}
