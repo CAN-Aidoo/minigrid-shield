@@ -339,3 +339,73 @@ My recommendation is (iii) then (ii).
 **Confirmed with conditions** (statistician, 2026-12-08): cuts (1)-(5) confirmed and may apply. The gap values are confirmed;
 the scope must change to W1-W3 before any scored run. N1 is raised as AMBER for a human decision before scored runs. It does not
 block the cuts.
+
+## DP3 sizing (2026-12-08)
+Statistician (independent instance). Input: `results/pilot/q3_variance/variance_components.json` only (PILOT, development days
+210-309, PPO seeds 11-15, κ 1.2, d 6, ε 13 and 92). I did not read, compute or print any fuel mean, saving or effect size from the
+pilot table. The saving S is ASSUMED (S/LF 0.10 and 0.30, with LF = 254.8 L/day, the calibration value).
+Command (MEASURED): `python3 -I analysis/power.py dp3` (3 min 54 s). Model: crossed policy x day. The numerator F_R*C - F_ff and the
+denominator F_LF - F_RL each have policy, day and residual components from the pilot, drawn independently (their covariance was
+not measured). Frozen two-way bootstrap, 98.75%, 200 replicates x 1,000 resamples, 16 units = 8 seeds x 2 d.
+
+**Treatment of the unmeasured cells.** ε 0 uses the ε 13 components (closest cell; R* feasible on every calibration day at both).
+ε 53 uses the component-wise maximum of ε 13 and ε 92 (conservative). d 2 is assumed equal to d 6.
+
+**Measured components of the numerator** (SD, L/day): ε 13: policy 76.0, day 21.1, residual 15.9 (day share 0.07). ε 92: policy
+51.1, day 95.0, residual 21.1. The policy term is a policy-by-shield interaction about 30 times the planning assumption
+(cv_c 0.01 x LF = 2.5 L). It is estimated from 5 seeds (df 4); the 95% chi-square interval at ε 13 is 45.5-218.4 L, so even its
+lower end dominates.
+
+**Results:**
+- SE of the litre contrast (normal approximation, 16 units) at N = 300 / 500 / 700 / 950:
+  - ε 0 and 13: 19.0 at every N.
+  - ε 53: 19.8 / 19.5 / 19.3 / 19.3.
+  - ε 92: 13.9 / 13.5 / 13.3 / 13.1 L/day.
+- Days barely move it. The 1/16 policy term (361 L² at ε 13) dwarfs the day term (1.5 L² at N = 300).
+- Minimum detectable litre difference at power 0.80 and 98.75%: 63.5 L/day at ε 0 and 13 (25% of LF fuel), 64.3 at ε 53, 43.9 at
+  ε 92 (17%). In give-back units that is about 250 pp of the saving if S/LF = 0.10, or about 83 pp if 0.30. The margin is 10 pp.
+- Monte Carlo P(support | ΔG = -0.10): 0.01-0.07 in every cell, at 8 or 16 seeds and N 300 or 950. Interval half-width is
+  127-189 pp at S/LF 0.10 and 33-60 pp at 0.30. That is the frozen test's false-positive level, so there is no power.
+- Seeds as the lever (ε 13, day terms at N = 950):
+  - Detecting a 25.5 L/day contrast (ΔG = -1.0 at S/LF 0.10) needs 100 units = 50 seeds.
+  - Detecting the planned 2.55 L/day needs about 25,600 seeds.
+  - One extra seed in the 8 family cells costs 8 x 8.2k = 65.6k cpu-s = 0.38 days wall. The cap leaves about 0.42 days at N = 300,
+    which buys one seed.
+- **Verdict on sizing: no N within the cap, and no seed count within the cap, gets near 0.80 for the pre-registered effect
+  (ΔG = -10 pp).**
+
+**What we can honestly promise for Q3:**
+- Power 0.80 only for a give-back difference of at least about 64 L/day at ε 0-53 and about 44 L/day at ε 92 (17-25% of LF fuel).
+- For the planned effect, Q3 will almost certainly read "inconclusive".
+- The confirmatory value of Q3 therefore lies in clause 3 (refutation) only for large effects, plus the variance finding itself:
+  give-back depends more on which policy is shielded than on the day.
+
+**False refutation (validity, new).** With policy variance dominant, the 98.75% percentile bootstrap on 16 units under-covers. The
+per-cell P(refute | ΔG = 0) is 0.020-0.030 (nominal one-sided 0.00625), so the familywise bound is up to 0.12 instead of 0.05.
+Recommended fix (needs the author, as a deviation before scored runs): clause 3 fires only if, in addition, the paired one-sample
+t-interval at 98.75% (df = n_units - 1) on the per-policy litre contrast F_R*C,i - F_ff,i lies above 0. The t-interval is already
+pre-registered as a sensitivity check. Requiring it as well can only lower false refutation.
+
+**Recommended N: 700 per stage** (2.83 days wall, about 6% slack; experiment-lead projection). Days do not help Q3, but they do
+help:
+- Q1: the zero-failure per-day bound falls from 0.0099 (300) to 0.0043 (700), and to 0.0021 pooled over both stages.
+- The day-dominated secondary quantities: G_R* versus LF has a day share of 0.87-0.94, so its SE shrinks by about sqrt(300/700)
+  = 0.65.
+- Q1 at ε 92, where only 2% of R*+C episodes are certified.
+
+If the Director wants 10% slack, use N = 500 (2.71 days; Q1 bound 0.0060). Seeds stay at 8: a ninth seed does not change any
+conclusion.
+
+**Seed ranges for N = 700** (disjoint from everything used so far: 0-399, 500-619, 700-709, 800-999, 1,000,000-1,000,319;
+`experiments/design.py`):
+- Evaluation (P3), non-MPC controllers: 500-599, 800-999 and **2000-2399** (700 days). The MPC stays on 500-519 and the stress
+  cell on 500-599.
+- Held-out confirmation (P4b): **1,000,000-1,000,699** (700 days). The MPC stays on 1,000,000-1,000,019.
+- Held-out Q2: moved from 1,000,300-1,000,319, which the extended range now covers, to **1,001,000-1,001,019**.
+- For general N: evaluation extension 2000 to 2000 + N - 301; held-out 1,000,000 to 1,000,000 + N - 1; held-out Q2
+  1,001,000-1,001,019 (valid for N <= 1,000).
+- No held-out day has been generated (seeds >= 1,000,000 are refused), so moving these ranges is a definition change only.
+  `heldout/README.md` and `experiments/design.py` (HELD, HELD_Q2, EVAL) must match.
+
+**Statistician confirmation:** confirmed for N = 700 (or 500) with 8 seeds, and with the honest power statement above. The aim
+"Q3 power about 0.80" in DP3 (ii) cannot be met and must be withdrawn in the deviation text, not left standing.

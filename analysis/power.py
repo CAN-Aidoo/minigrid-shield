@@ -5,7 +5,7 @@ PILOT / DESIGN ONLY: reads calibration scenario seeds 300-399 (DEV namespace) an
 Never reads or generates heldout/ seeds (>= 1_000_000), never writes results/. No controller outcome on evaluation or
 held-out days is computed here.
 
-Usage (from the repo root):  python3 -I analysis/power.py [calibrate|budget|power|shieldcheck|sensitivity|mpc_days|all]  (default: all)
+Usage (from the repo root):  python3 -I analysis/power.py [calibrate|budget|power|shieldcheck|sensitivity|mpc_days|dp3|all]  (default: all)
 Writes analysis/design_calibration.json (calibrate) and prints every number quoted in POWER.md / PROTOCOL.md.
 Runtime on the 2-vCPU workspace (MEASURED 2026-12-08): all about 1 min plus about 1 min for sensitivity.
 """
@@ -458,6 +458,72 @@ def mpc_days(cal):
           tuple(g_mpc_halfwidth(lf, 0.10, 0.05, sd_c, nd) for nd in (50, 100, 300)))
 
 
+# ---------------------------------------------------------------- DP3 sizing (2026-12-08): measured variance components
+VC_PATH = os.path.join(ROOT, "results", "pilot", "q3_variance", "variance_components.json")
+
+
+def q3_mc_components(vc_num, vc_den, S, true_dG, n_units, n_days, reps=200, boot=1000, alpha_level=1 - 0.05 / 4,
+                     margin=0.10, seed=20261212):
+    """Q3 estimator under a crossed policy x day model with MEASURED variance components (PILOT, dev days).
+    Numerator c_ij = F_R*C - F_ff = true_dG*S + a_i + b_j + e_ij; denominator s_ij = F_LF - F_RL = S + a'_i + b'_j + e'_ij,
+    components from the pilot (var_policy, var_day, var_resid); numerator and denominator drawn independently (their
+    covariance was not measured). Two-way bootstrap as frozen: policy and day indices resampled independently, the same day
+    indices for every policy and both quantities; non-positive denominator -> +inf (1e12). S (the saving) is ASSUMED, never
+    taken from the pilot."""
+    rng = np.random.default_rng(seed); a = (1 - alpha_level) / 2; sup = ref = 0; hw = []
+    sd = lambda vc, k: math.sqrt(vc[k])
+    for _ in range(reps):
+        C = (true_dG * S + rng.normal(0, sd(vc_num, "var_policy"), (n_units, 1)) + rng.normal(0, sd(vc_num, "var_day"), (1, n_days))
+             + rng.normal(0, sd(vc_num, "var_resid"), (n_units, n_days)))
+        D = (S + rng.normal(0, sd(vc_den, "var_policy"), (n_units, 1)) + rng.normal(0, sd(vc_den, "var_day"), (1, n_days))
+             + rng.normal(0, sd(vc_den, "var_resid"), (n_units, n_days)))
+        wi = rng.multinomial(n_units, np.full(n_units, 1 / n_units), boot).astype(float)    # boot x n
+        wj = rng.multinomial(n_days, np.full(n_days, 1 / n_days), boot).astype(float)       # boot x N
+        cb = (wi * (C @ wj.T).T).sum(1) / (n_units * n_days)
+        db = (wi * (D @ wj.T).T).sum(1) / (n_units * n_days)
+        g = np.where(db > 0, cb / np.where(db > 0, db, 1), 1e12)
+        lo, hi = np.quantile(g, a), np.quantile(g, 1 - a); est = C.mean() / D.mean()
+        sup += hi < 0; ref += (lo > 0) & (est > margin); hw.append((hi - lo) / 2)
+    return dict(halfwidth_pp=float(np.median(hw)) * 100, p_support=sup / reps, p_refute=ref / reps)
+
+
+def dp3(cal):
+    print("== dp3 sizing (PILOT variance components, development days 210-309; no effect size read or printed) ==")
+    vc = json.load(open(VC_PATH)); lf = cal["planning"]["LF_kappa1.2"]["mean_l_per_day"]
+    z = 2.4977054744276   # norm.ppf(1 - 0.0125/2), two-sided 98.75%
+    z80 = 0.8416212335729143
+    num = {13: vc["e13 R*C minus ff"], 92: vc["e92 R*C minus ff"]}; den = {13: vc["e13 RL minus LF"], 92: vc["e92 RL minus LF"]}
+    # eps 0: not measured -> eps 13 components (closest; same shield regime, R* feasible on all calibration days).
+    # eps 53: not measured -> component-wise maximum of eps 13 and eps 92 (conservative bracket).
+    mx = lambda x, y: {k: max(x[k], y[k]) for k in ("var_policy", "var_day", "var_resid")}
+    num[0], den[0] = num[13], den[13]; num[53], den[53] = mx(num[13], num[92]), mx(den[13], den[92])
+    Ns = (300, 500, 700, 950)
+    print("Normal-approximation SE of the litre contrast (16 units) and minimum detectable difference at power 0.80, 98.75%:")
+    print("eps | SD policy | SD day | SD resid | SE at N=300 / 500 / 700 / 950 (L/day) | MDD at N=950 (L/day) | MDD / LF fuel")
+    for e in (0, 13, 53, 92):
+        v = num[e]; se = [math.sqrt(v["var_policy"] / 16 + v["var_day"] / n + v["var_resid"] / (16 * n)) for n in Ns]
+        mdd = (z + z80) * se[-1]
+        print("%2d | %5.1f | %5.1f | %5.1f | %s | %5.1f | %.2f" % (e, math.sqrt(v["var_policy"]), math.sqrt(v["var_day"]),
+              math.sqrt(v["var_resid"]), " / ".join("%.1f" % x for x in se), mdd, mdd / lf))
+    v = num[13]; vp_lo, vp_hi = v["var_policy"] * 4 / 11.143, v["var_policy"] * 4 / 0.4844   # chi2(4) 95% interval, 5 seeds
+    print("eps 13 SD policy, 95%% interval from 5 seeds (chi-square, df 4): %.1f-%.1f L" % (math.sqrt(vp_lo), math.sqrt(vp_hi)))
+    print("Policy units needed for power 0.80 at a contrast of d L/day (eps 13, day terms at N=950): ", end="")
+    for d in (2.55, 12.7, 25.5, 63.7):
+        need = v["var_policy"] / ((d / (z + z80)) ** 2 - v["var_day"] / 950) if (d / (z + z80)) ** 2 > v["var_day"] / 950 else float("inf")
+        print("d=%.1f -> %s units (%s seeds)" % (d, ("%.0f" % need) if need != float("inf") else "inf",
+                                                  ("%.0f" % math.ceil(need / 2)) if need != float("inf") else "inf"), end="; ")
+    print()
+    print("Monte Carlo, frozen two-way bootstrap, 98.75%%, P(support | dG = -0.10) and P(refute | dG = 0); S ASSUMED as S/LF:")
+    print("eps | S/LF | seeds | N | halfwidth pp | P(support) | P(refute | 0)")
+    for e in (0, 13, 53, 92):
+        for s_frac in (0.10, 0.30):
+            for seeds in (8, 16):
+                for n in ((300, 950) if seeds == 8 else (300,)):
+                    r1 = q3_mc_components(num[e], den[e], s_frac * lf, -0.10, 2 * seeds, n)
+                    r0 = q3_mc_components(num[e], den[e], s_frac * lf, 0.0, 2 * seeds, n, seed=20261213)
+                    print("%2d | %.2f | %d | %d | %6.1f | %.2f | %.3f" % (e, s_frac, seeds, n, r1["halfwidth_pp"], r1["p_support"], r0["p_refute"]))
+
+
 # ---------------------------------------------------------------- pilot instrument check behind validation V15
 def shieldcheck():
     """PILOT, DEV days 0-19: episode-level avoidable shortfall A = U(shielded) - U(fallback from the same start) for an inner
@@ -494,6 +560,10 @@ def main():
         if cal is None:
             raise SystemExit("run calibrate first")
         power(cal)
+    if what in ("dp3", "all"):
+        if cal is None:
+            raise SystemExit("run calibrate first")
+        dp3(cal)
     if what in ("mpc_days", "all"):
         if cal is None:
             raise SystemExit("run calibrate first")
