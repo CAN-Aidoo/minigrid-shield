@@ -1,3 +1,5 @@
 # Alerts (algedonic channel)
 Format: `RED|AMBER <YYYY-MM-DD> <agent> <issue> <file:line>`. RED stops the pipeline until the human clears it.
 AMBER 2026-12-08 literature-scout near-neighbour nekoei2025shielded (arXiv:2512.01046): shielded RL on remote wind-battery-genset microgrid, guaranteed constraints, 24% fuel cut vs industry heuristic; narrows novelty to closed-form + solar + forecast-error sweep + unserved energy lit/landscape.md:52
+AMBER 2026-12-08 novelty-analyst new near-neighbour looney2026readiness (arXiv:2610.40078): necessary-and-sufficient battery readiness boundary under bounded PV/load error, infeasible regime and cost premium measured; narrows our delta to closed form + learned policy + start delay/undersized genset + fuel give-back curve .lab/gates/G0_novelty.md:58
+AMBER 2026-12-08 charter-steward Hussain, Bui, Kim 2018 n-interval battery cut (Eq. 13) "varies with forecast net load" and is benchmarked in arXiv:2610.40078 Table 2: closest published analogue of R*, still unopened; must be opened before G1, not G3 .lab/gates/G0_novelty.md:59
