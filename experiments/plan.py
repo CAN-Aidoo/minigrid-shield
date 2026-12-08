@@ -10,7 +10,7 @@ from experiments import design
 
 DP3 = "--dp3" in sys.argv                                                       # DP3: robust MPC exploratory, 20 + 20 days
 def _opt(k, d): return type(d)(sys.argv[sys.argv.index(k) + 1]) if k in sys.argv else d
-NDAYS = _opt("--ndays", 300)                                                    # non-MPC days per stage (P3 and P4b); statistician sets it
+NDAYS = _opt("--ndays", 700 if "--dp3" in sys.argv else 300)                                                    # non-MPC days per stage (P3 and P4b); statistician sets it
 CUT1 = "--cut1" in sys.argv; CUT2 = "--cut2" in sys.argv; CUT3 = "--cut3" in sys.argv; CUT4 = "--cut4" in sys.argv; CUT5 = "--cut5" in sys.argv
 K, E, Dd = design.KAPPA_LEVELS, design.EPS_LEVELS_KW, design.D_LEVELS
 cells = [(k, e, d) for k in K for e in E for d in Dd]; assert len(cells) == 24
@@ -30,11 +30,12 @@ def eval_jobs(stage):
     if CUT4: days_mpc = "500-549" if stage == "P3" else "1000000-1000049"
     nd_mpc = {"500-599": 100, "500-549": 50, "1000000-1000099": 100, "1000000-1000049": 50}[days_mpc]
     if DP3:
+        assert NDAYS <= 700, "evaluation pool has 700 days (DP3 sizing)"
         days_mpc = "500-519" if stage == "P3" else "1000000-1000019"; nd_mpc = 20
-        days_nm = (f"first {NDAYS} of 500-599,800-999" if NDAYS <= 300 else f"500-599,800-999 + {NDAYS-300} further (range to be defined)") if stage == "P3" else f"1000000-{1000000+NDAYS-1}"
+        days_nm = (f"first {NDAYS} of 500-599,800-999,2000-2399") if stage == "P3" else f"1000000-{1000000+NDAYS-1}"
     elif NDAYS != 300: raise SystemExit("--ndays requires --dp3")
     nd_nm = NDAYS if DP3 else 300
-    q2d = "600-619" if stage == "P3" else f"{1000000+max(NDAYS,300)}-{1000000+max(NDAYS,300)+19}"
+    q2d = "600-619" if stage == "P3" else "1001000-1001019"
     jobs = []
     for (k, e, d) in cells:
         base = dict(stage=stage, kappa=k, eps=e, d=d)
@@ -113,7 +114,7 @@ if __name__ == "__main__":
     rows = build(); cols = ["order", "phase", "stage", "kappa", "eps_kw", "d", "controller", "seed", "days", "modes", "steps"] + (["ndays"] if DP3 else [])
     ALLCUTS = CUT1 and CUT2 and CUT3 and CUT4 and CUT5
     suffix = ("_cut1" if CUT1 else "") + ("_cut2" if CUT2 else "") + ("_cut3" if CUT3 else "") + ("_cut4" if CUT4 else "") + ("_cut5" if CUT5 else "")
-    fname = ("plan_jobs_dp3.csv" if DP3 else "plan_jobs.csv") if ALLCUTS else ("plan_jobs_uncut.csv" if not suffix else f"plan_jobs{suffix}.csv")   # main plan = cuts (1)-(5), pending statistician confirmation
+    fname = "plan_jobs.csv" if ALLCUTS else ("plan_jobs_uncut.csv" if not suffix else f"plan_jobs{suffix}.csv")   # main plan = cuts (1)-(5), pending statistician confirmation
     with open(os.path.join(ROOT, "experiments", fname), "w", newline="") as f:
         w = csv.DictWriter(f, cols); w.writeheader(); [w.writerow({c: r.get(c, "") for c in cols}) for r in rows]
     cp = os.path.join(ROOT, "results", "pilot", "costs.json")

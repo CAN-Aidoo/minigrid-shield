@@ -12,8 +12,9 @@ CELLS = [(k, e, d) for k in KAPPA_LEVELS for e in EPS_LEVELS_KW for d in D_LEVEL
 
 # seed sets (section 3 table); scenario seed = day
 DEV_TRAIN = range(0, 200); DEV_EVAL = range(200, 250); SPARE = range(250, 300); CALIB = range(300, 400)
-EVAL_A = range(500, 600); EVAL_B = range(800, 1000); Q2_P3 = range(600, 620); TIMING = range(700, 710)
-HELD = range(1_000_000, 1_000_300); HELD_Q2 = range(1_000_300, 1_000_320)
+EVAL_A = range(500, 600); EVAL_B = range(800, 1000); EVAL_C = range(2000, 2400)       # DP3 sizing: 700 evaluation days in all
+Q2_P3 = range(600, 620); TIMING = range(700, 710)
+HELD = range(1_000_000, 1_000_700); HELD_Q2 = range(1_001_000, 1_001_020)   # DP3 sizing: 700 held-out days, Q2 moved
 PPO_SEEDS = tuple(range(11, 19)); INLOOP_SEEDS = tuple(range(11, 16)); RESERVE_SEEDS = (19, 20); RANDOM_SEEDS = tuple(range(21, 26))
 BOOT_SEED = 20261208; ORDER_SEED = 1208
 TRAIN_STEPS = 1_500_000

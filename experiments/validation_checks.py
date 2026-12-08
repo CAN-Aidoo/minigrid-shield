@@ -362,10 +362,10 @@ def v21():
 
 
 def v22():
-    sets = {"DEV-train": design.DEV_TRAIN, "DEV-eval": design.DEV_EVAL, "spare": design.SPARE, "calibration": design.CALIB, "eval-A": design.EVAL_A, "eval-B": design.EVAL_B,
+    sets = {"DEV-train": design.DEV_TRAIN, "DEV-eval": design.DEV_EVAL, "spare": design.SPARE, "calibration": design.CALIB, "eval-A": design.EVAL_A, "eval-B": design.EVAL_B, "eval-C": design.EVAL_C,
             "Q2-P3": design.Q2_P3, "timing": design.TIMING, "held-out": design.HELD, "held-out-Q2": design.HELD_Q2}
     ov = [(a, b) for a, b in itertools.combinations(sets, 2) if set(sets[a]) & set(sets[b])]
-    sizes = {k: len(v) for k, v in sets.items()}; ok = (not ov) and sizes["DEV-train"] == 200 and sizes["held-out"] == 300 and sizes["eval-A"] + sizes["eval-B"] == 300
+    sizes = {k: len(v) for k, v in sets.items()}; ok = (not ov) and sizes["DEV-train"] == 200 and sizes["held-out"] == 700 and sizes["eval-A"] + sizes["eval-B"] + sizes["eval-C"] == 700
     return res("V22", "seed sets disjoint (section 3 table)", dict(overlaps=ov, sizes=sizes), "no overlap", ok)
 
 
