@@ -2,7 +2,7 @@
 Order rule (PROTOCOL 4.5): the 192 primary (unshielded) training jobs first, permuted with numpy.random.default_rng(1208).permutation;
 then the 120 secondary jobs (80 in-loop R*, 40 in-loop forecast-free), permuted with the same generator (continuing its state);
 then all evaluation jobs, permuted with the same generator. Held-out (P4b) jobs are listed LAST and locked until G2.
-python3 experiments/plan.py [--cut4] [--cut5]   (cuts are the pre-ordered PROTOCOL section 8 cuts, applied only if told to)"""
+python3 experiments/plan.py [--cut1 ... --cut5]   (pre-ordered PROTOCOL section 8 cuts; all five -> plan_jobs.csv, none -> plan_jobs_uncut.csv)"""
 import csv, json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
 import numpy as np
@@ -98,8 +98,10 @@ def project(rows, costs):
 
 if __name__ == "__main__":
     rows = build(); cols = ["order", "phase", "stage", "kappa", "eps_kw", "d", "controller", "seed", "days", "modes", "steps"]
+    ALLCUTS = CUT1 and CUT2 and CUT3 and CUT4 and CUT5
     suffix = ("_cut1" if CUT1 else "") + ("_cut2" if CUT2 else "") + ("_cut3" if CUT3 else "") + ("_cut4" if CUT4 else "") + ("_cut5" if CUT5 else "")
-    with open(os.path.join(ROOT, "experiments", f"plan_jobs{suffix}.csv"), "w", newline="") as f:
+    fname = "plan_jobs.csv" if ALLCUTS else ("plan_jobs_uncut.csv" if not suffix else f"plan_jobs{suffix}.csv")   # main plan = cuts (1)-(5), pending statistician confirmation
+    with open(os.path.join(ROOT, "experiments", fname), "w", newline="") as f:
         w = csv.DictWriter(f, cols); w.writeheader(); [w.writerow({c: r.get(c, "") for c in cols}) for r in rows]
     cp = os.path.join(ROOT, "results", "pilot", "costs.json")
     out = dict(jobs=len(rows), by_phase={ph: sum(1 for r in rows if r["phase"] == ph) for ph in dict.fromkeys(r["phase"] for r in rows)})

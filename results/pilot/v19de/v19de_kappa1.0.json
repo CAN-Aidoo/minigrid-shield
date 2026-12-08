@@ -1,10 +1,14 @@
 {
  "decisions": 1440,
- "timeouts": 1161,
- "infeasible": 0,
- "interventions": 16,
- "solve_s": 1222.1622599450075,
- "timeout_rate": 0.80625,
- "intervention_rate": 0.011111111111111112,
- "mean_solve_s": 0.8487237916284774
+ "limit_hits": 1328,
+ "no_incumbent": 0,
+ "interventions": 37,
+ "solve_s": 1375.066312723003,
+ "limit_hit_rate": 0.9222222222222223,
+ "no_incumbent_rate": 0.0,
+ "intervention_rate": 0.025694444444444443,
+ "mean_solve_s": 0.9549071616131966,
+ "gap_median": 0.08721926621943363,
+ "gap_p90": 0.8791001926413797,
+ "gap_small_rule": false
 }

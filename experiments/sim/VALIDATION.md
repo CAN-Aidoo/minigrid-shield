@@ -25,8 +25,8 @@ Seeds: DEV days 0-99 (V20 uses 200-204 for DEV-eval fuel); never 500-599, 800-99
 | V19a | MPC plans: worst-case soc and terminal reserve, 100 plans | 1.4e-14 kWh | 1e-6 | PASS |
 | V19b | MPC hand case (unusable battery, constant 50 kW; optimum 20.5 L) | error below 1e-3 L (solved at gap 1e-9) | 1e-3 L | PASS |
 | V19c | MILP >= LP relaxation, 100 solves | 1.0e-11 | -1e-6 | PASS |
-| V19d | MPC timeouts, 5 DEV days per kappa (eps 53, d 6), spec 1.0 s, gap 1e-3 | 76.7%, 80.6%, 31.5% | <= 1% | **FAIL** (DP1 in PLAN.md) |
-| V19e | MPC safety-net interventions | 0.0%, 1.1%, 57.2% | <= 1% | **FAIL** (kappa 1.0 borderline; kappa 0.5, DP1) |
+| V19d | MPC decisions with no incumbent (DP1(a): incumbent applied at the 1.0 s limit), 5 DEV days per kappa, eps 53, d 6, 1,440 decisions each | 0 / 0 / 0 (kappa 1.2 / 1.0 / 0.5) | <= 1% | PASS |
+| V19e | MPC safety-net interventions, kappa >= 1.0 only (kappa 0.5 reported, not tested) | 1.94%, 2.57% (kappa 1.2, 1.0); kappa 0.5: 57.4% reported | <= 1% | **FAIL** (open; needs Director/author decision) |
 | V20 | RL determinism, two 100k-step trainings | max difference 0 L over 5 days | 1e-9 L | PASS |
 | V21 | LF conformance, 3 situations | 0 mismatches | exact | PASS |
 | V22 | seed sets disjoint | no overlaps; sizes 200/50/50/100/100/200/20/10/300/20 | disjoint | PASS |
@@ -39,7 +39,9 @@ Notes.
 - C and R* together (V15) close the power-limited gap of the pilot (R* alone: 9/20 episodes, max 29.97 kWh at P_inv 90 kW). The text of C at PROTOCOL lines 26-28 was implemented unchanged (`commitment_ok`).
 - Necessity is exact in this plant (V12): every state below R* by even 1e-3 kWh breaks, because the fallback recursion is exact; the earlier remark about minimum generator load applies only to a fallback that runs at minimum load.
 - Soundness is window-wise (rolling window H = 288); end-to-end checks V13 passed at kappa 1.2, 1.0 and 0.5 on certified episodes.
-- The MPC is correct as a model (V19a-c) but the specified solver settings are not met (V19d, V19e): see PLAN.md DP1.
+- MPC under DP1(a) (reported, not tested): limit-hit rate 91.8% / 92.2% / 31.7% (kappa 1.2 / 1.0 / 0.5); relative MIP gap median / p90 = 0.214 / 0.837, 0.087 / 0.879, 0.0 / 0.268; the gap-small rule (median <= 5% and p90 <= 10%) is NOT met at any kappa, so a "certificate costly" reading from the MPC comparison is gated off (statistician W1). Mean solve 0.95 / 0.95 / 0.35 s per decision. Absolute gap in L was logged in a 1-day check per kappa (results/pilot/v19de_abslog/); the 5-day records carry relative gaps only.
+- V19e FAIL: the shield edits 1.9% / 2.6% of MPC decisions at kappa >= 1.0. Per PROTOCOL V19e the MPC is then treated as buggy. Unverified cause: time-limited incumbents with large gaps propose actions that violate C or R*, which the shield replaces. Not worked around; awaiting a decision.
+- Scored driver (experiments/scored.py, experiments/jobs.py): dry-run on a 15-job plan; a rerun skipped 14 finished jobs and a deleted .done marker re-ran only that job. Job outputs are written atomically with a SHA-256 .done marker written last.
 - V24 is host-sensitive; the scored timing benchmark must run alone on an idle host (PROTOCOL 4.5).
 - Not validated (limitations): timestep convergence, parameter sensitivity, comparison with measured data or HOMER; V25.
 

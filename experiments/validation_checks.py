@@ -302,26 +302,33 @@ def v19a_b_c():
 
 
 def v19de(days=5, kappas=None, eps_kw=53, d=6, out_dir=None):
-    """Timeouts and safety-net interventions of the spec'd MPC (1.0 s, gap 1e-3, N 72) on DEV days; one result per kappa."""
+    """MPC (spec after DP1(a): N 72, MILP, 1.0 s, gap 1e-3, incumbent applied at the limit) on DEV days; one result per kappa."""
     from experiments.sim.mpc import RobustMPC
     kappas = kappas or design.KAPPA_LEVELS; per = {}
     for k in kappas:
-        p = design.cell_params(k, eps_kw, d); tot = dict(decisions=0, timeouts=0, infeasible=0, interventions=0, solve_s=0.0)
+        p = design.cell_params(k, eps_kw, d); tot = dict(decisions=0, limit_hits=0, no_incumbent=0, interventions=0, solve_s=0.0, gaps=[], abs_gaps=[])
         for s in range(days):
             m = RobustMPC(); run_episode(p, m, s)
-            tot["decisions"] += m.stats["steps"]; tot["timeouts"] += m.stats["timeouts"]; tot["infeasible"] += m.stats["infeasible"]
-            tot["interventions"] += m.stats["interventions"]; tot["solve_s"] += m.stats["solve_time_s"]
-        tot["timeout_rate"] = tot["timeouts"] / tot["decisions"]; tot["intervention_rate"] = tot["interventions"] / tot["decisions"]; tot["mean_solve_s"] = tot["solve_s"] / tot["decisions"]
+            tot["decisions"] += m.stats["steps"]; tot["limit_hits"] += m.stats["limit_hits"]; tot["no_incumbent"] += m.stats["no_incumbent"]
+            tot["interventions"] += m.stats["interventions"]; tot["solve_s"] += m.stats["solve_time_s"]; tot["gaps"] += m.stats["gaps"]; tot["abs_gaps"] += m.stats.get("abs_gaps", [])
+        g = np.array(tot.pop("gaps")); g = g[np.isfinite(g)]
+        tot["limit_hit_rate"] = tot["limit_hits"] / tot["decisions"]; tot["no_incumbent_rate"] = tot["no_incumbent"] / tot["decisions"]
+        tot["intervention_rate"] = tot["interventions"] / tot["decisions"]; tot["mean_solve_s"] = tot["solve_s"] / tot["decisions"]
+        tot["gap_median"] = float(np.median(g)) if g.size else None; tot["gap_p90"] = float(np.percentile(g, 90)) if g.size else None
+        ag = np.array(tot.pop("abs_gaps")); ag = ag[np.isfinite(ag)]
+        tot["abs_gap_median_L"] = float(np.median(ag)) if ag.size else None; tot["abs_gap_p90_L"] = float(np.percentile(ag, 90)) if ag.size else None
+        tot["gap_small_rule"] = bool(g.size and tot["gap_median"] <= 0.05 and tot["gap_p90"] <= 0.10)
         per[str(k)] = tot
         if out_dir: json.dump(tot, open(os.path.join(out_dir, f"v19de_kappa{k}.json"), "w"), indent=1)
     return per
 
 
 def v19d_e_result(per):
-    d_ok = all(v["timeout_rate"] <= 0.01 for v in per.values()); e_ok = all(v["intervention_rate"] <= 0.01 for v in per.values())
-    return [res("V19d", "MPC timeouts <= 1% of decisions (5 DEV days per kappa, eps 53, d 6; PROTOCOL spec: 1.0 s, gap 1e-3, N 72)", per, "<= 1% per kappa", d_ok,
-                "FAIL means the specified MILP settings cannot be met; see PLAN.md deviation proposal DP1"),
-            res("V19e", "MPC safety-net interventions <= 1% of steps (same runs)", {k: v["intervention_rate"] for k, v in per.items()}, "<= 1%", e_ok)]
+    d_ok = all(v["no_incumbent_rate"] <= 0.01 for v in per.values())
+    hi = {k: v["intervention_rate"] for k, v in per.items() if float(k) >= 1.0}; e_ok = all(x <= 0.01 for x in hi.values())
+    return [res("V19d", "MPC decisions without an incumbent <= 1% (5 DEV days per kappa, eps 53, d 6; DP1(a)); limit hits and gaps reported", per, "no-incumbent <= 1% per kappa", d_ok,
+                "limit hits and MIP gap are reported, not tested; gap-small rule (median <= 5%, p90 <= 10%) is the classifier's reading rule"),
+            res("V19e", "MPC safety-net interventions <= 1% of steps at kappa >= 1.0 (kappa 0.5 reported only)", dict(tested=hi, kappa_0_5_reported=per.get("0.5", {}).get("intervention_rate")), "<= 1% (kappa >= 1.0)", e_ok)]
 
 
 # ------------------------------------------------------------------ V20-V26
