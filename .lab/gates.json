@@ -7,7 +7,11 @@
   "note": "Original wording confirmed; \"offline\" means off-grid, not offline RL. Revised question approved. Class: note (6-page IEEE L-CSS letter), upgrade to standard only per G0_novelty.md. Data: synthetic 5-minute PV and load as primary, labelled synthetic. Charter conditions 1-9 in G0_charter.md apply; condition 1 (open Hussain, Bui, Kim 2018 and compare with R*) is done first, before any code. (Typed by the author in chat 2026-12-08; run by the Research Director because the slash command is not installed in this session.)"
  },
  "G1": {
-  "status": "open"
+  "status": "approved",
+  "when": "2026-12-08T09:45:21Z",
+  "by": "Claude",
+  "commit": "0c265317a9ce69448fb032ef519d4e78bfbff8f9",
+  "note": "Author message verbatim (typed in chat 2026-12-08; run by the Research Director because the slash command is not installed in this session): \"approve G1 D1-D5 adopted as written in PROTOCOL.md section 9: two-part certificate (R*, C); margin 10 pp; clause 3 tested at kappa 1.2 for eps 0/13/53/92 kW (4 tests, 98.75%), kappa 1.0 descriptive, kappa 0.5 exploratory, accepting this narrowing of G0 clause 3; day-ahead persistence as the realistic eps reference; 300 + 300 days. G1 charter conditions 1-9 in G1_charter.md apply.\""
  },
  "G2": {
   "status": "open"
