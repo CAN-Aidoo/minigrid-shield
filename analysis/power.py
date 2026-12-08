@@ -5,7 +5,7 @@ PILOT / DESIGN ONLY: reads calibration scenario seeds 300-399 (DEV namespace) an
 Never reads or generates heldout/ seeds (>= 1_000_000), never writes results/. No controller outcome on evaluation or
 held-out days is computed here.
 
-Usage (from the repo root):  python3 -I analysis/power.py [calibrate|budget|power|shieldcheck|sensitivity|all]  (default: all)
+Usage (from the repo root):  python3 -I analysis/power.py [calibrate|budget|power|shieldcheck|sensitivity|mpc_days|all]  (default: all)
 Writes analysis/design_calibration.json (calibrate) and prints every number quoted in POWER.md / PROTOCOL.md.
 Runtime on the 2-vCPU workspace (MEASURED 2026-12-08): all about 1 min plus about 1 min for sensitivity.
 """
@@ -182,7 +182,19 @@ def calibrate():
                calibration_seeds="300-399", anchors=anchors, history_bounds=hb, kappa_u=ku, kappa_levels=kappas,
                d_levels=D_LEVELS, clause3_eligible=elig, ff_trivial_by_kappa=ff_trivial, kappa_high_checks=checks,
                planning=plan, reserve_rows=rows)
-    json.dump(res, open(OUT, "w"), indent=1)
+    # Frozen at G1 (V18 reads it): never overwrite. A re-run writes a sibling file and reports any difference (review 2026-12-08).
+    target = OUT if not os.path.exists(OUT) else OUT.replace(".json", "_rerun.json")
+    json.dump(res, open(target, "w"), indent=1)
+    if target != OUT:
+        frozen = json.load(open(OUT)); diffs = []
+        def _walk(x, y, path=""):
+            if isinstance(x, dict):
+                for k in x: _walk(x[k], y.get(k) if isinstance(y, dict) else None, path + "." + k)
+            elif isinstance(x, list):
+                for i, (u, v) in enumerate(zip(x, y or [])): _walk(u, v, path + "[%d]" % i)
+            elif x != y: diffs.append("%s: frozen %r, re-run %r" % (path, x, y))
+        _walk(frozen, json.loads(json.dumps(res)))
+        print("design_calibration.json is frozen; re-run written to %s; differences: %s" % (os.path.basename(target), diffs or "none"))
     print("== calibrate ==")
     print("eps levels (kW):", eps, "| q95 night", round(anchors["q95_night"], 2), "q95 all", round(anchors["q95_all"], 2),
           "| coverage", json.dumps(anchors["coverage_on_calibration"]))
@@ -391,6 +403,61 @@ def sensitivity(cal):
                                                                                   b["slack_frac"], b["total_wall_days_if_ff_fast"]))
 
 
+# ---------------------------------------------------------------- deviation DP1/DP2 confirmation (2026-12-08): MPC days
+def g_mpc_halfwidth(lf_mean, s_frac, cv_seed, day_sd, n_days, n_seeds=8, n_d=2, true_g=0.5, reps=300, boot=1000,
+                    level=0.95, seed=20261211):
+    """Median half-width of the 95% two-way-bootstrap interval of G_MPC = (F_MPC - F_RL) / (F_LF - F_RL) near the classifier
+    threshold 0.5. MPC is one deterministic controller per day, so its day-to-day variation is shared by all 16 policies and
+    shrinks only with days. day_sd = SD over days of the paired daily contrast F_MPC,j - F_LF,j (NOT MEASURED; bracketed).
+    Policies enter through F_RL (seed SD cv_seed x LF). Planning only; no MPC outcome is used."""
+    rng = np.random.default_rng(seed); n = n_seeds * n_d; S = s_frac * lf_mean; a = (1 - level) / 2; hw = []
+    for _ in range(reps):
+        F_rl = lf_mean - S + rng.normal(0, cv_seed * lf_mean, n)
+        m = -(1 - true_g) * S + rng.normal(0, day_sd, n_days)              # F_MPC,j - F_LF,j per day
+        iu = rng.integers(0, n, (boot, n)); idd = rng.integers(0, n_days, (boot, n_days))
+        fb = F_rl[iu].mean(1); mb = m[idd].mean(1); den = lf_mean - fb
+        g = np.where(den > 0, (mb + lf_mean - fb) / np.where(den > 0, den, 1), 1e12)
+        hw.append((np.quantile(g, 1 - a) - np.quantile(g, a)) / 2)
+    return float(np.median(hw))
+
+
+def mpc_days(cal):
+    print("== mpc_days (deviation DP1/DP2 confirmation; planning only) ==")
+    lf = cal["planning"]["LF_kappa1.2"]["mean_l_per_day"]; dsd = cal["planning"]["paired_day_sd_l_shield_contrast_proxy"]
+    print("95%% half-width of G_MPC at G = 0.5, S/LF 0.10, cv_seed 0.05, 8 seeds x 2 d; day SD of F_MPC - F_LF bracketed "
+          "(%.2f L = shield-contrast proxy, x2, x4; NOT MEASURED)" % dsd)
+    print("day SD (L) | 50 days | 100 days | 300 days | ratio 50/100")
+    for k in (1, 2, 4):
+        h = [g_mpc_halfwidth(lf, 0.10, 0.05, k * dsd, nd) for nd in (50, 100, 300)]
+        print("%5.1f | %.3f | %.3f | %.3f | %.2f" % (k * dsd, h[0], h[1], h[2], h[0] / h[1]))
+    # As-built shield (P2 commit 04d84f7): shield_action applies commitment condition C by default (use_c=True). The G1
+    # planning proxy (8.07 L) was measured before C existed. Re-measure the same proxy (SD only; mean never printed).
+    from experiments.sim import MinigridParams, simulate, LoadFollowing, ShieldedController
+    import experiments.sim.controllers as _ctl, experiments.sim.reserve as _res
+    hb = cal["history_bounds"]; p = MinigridParams().but(kappa=1.2, d_steps=6, eps_frac=cal["anchors"]["eps_levels_kw"][1] / 100.0)
+    adj = lambda r: r["fuel_l"] + FUEL_ADJ * (0.8 * p.batt_kwh - r["soc_end"])
+    orig = _res.shield_action; sds = {}
+    for use_c in (False, True):
+        f = (lambda *a, **k: orig(*a, **{**k, "use_c": False})) if not use_c else orig
+        _res.shield_action = f; _ctl.shield_action = f
+        d = np.array([adj(simulate(p, ShieldedController(LoadFollowing()), s)) - adj(simulate(p, _FFShield(LoadFollowing(), hb), s))
+                      for s in CAL_SEEDS])
+        sds[use_c] = (float(d.std(ddof=1)), float(1.4826 * np.median(np.abs(d - np.median(d)))))
+    _res.shield_action = orig; _ctl.shield_action = orig
+    print("paired day SD proxy (LF+(R*) vs LF+ff, kappa 1.2, d 6, eps_low, calibration days): without C %.2f L (MAD-SD %.2f); "
+          "with C (as built) %.2f L (MAD-SD %.2f)" % (sds[False] + sds[True]))
+    sd_c = sds[True][0]; lv = 1 - 0.05 / 4
+    print("Q3 at the C-based day SD %.2f L, 4 tests (98.75%%), S/LF 0.10, cv_seed 0.05, cv_c 0.01, 8 seeds:" % sd_c)
+    print("shared share of day variance | days | halfwidth pp | P(support | dG=-0.10) | P(refute | dG=0)")
+    for share in (1.0, 0.5, 0.25):
+        for nd in (300, 600, 1000):
+            r1 = q3_mc_crossed(lf, 0.10, 0.05, 0.01, 8, -0.10, sd_c * math.sqrt(share), n_days=nd, alpha_level=lv, reps=300)
+            r0 = q3_mc_crossed(lf, 0.10, 0.05, 0.01, 8, 0.0, sd_c * math.sqrt(share), n_days=nd, alpha_level=lv, reps=300, seed=20261209)
+            print("%.2f | %d | %5.1f | %.2f | %.3f" % (share, nd, r1["halfwidth_pp"], r1["p_support"], r0["p_refute"]))
+    print("G_MPC 95%% half-width at the C-based day SD: 50 days %.3f, 100 days %.3f, 300 days %.3f" %
+          tuple(g_mpc_halfwidth(lf, 0.10, 0.05, sd_c, nd) for nd in (50, 100, 300)))
+
+
 # ---------------------------------------------------------------- pilot instrument check behind validation V15
 def shieldcheck():
     """PILOT, DEV days 0-19: episode-level avoidable shortfall A = U(shielded) - U(fallback from the same start) for an inner
@@ -427,6 +494,10 @@ def main():
         if cal is None:
             raise SystemExit("run calibrate first")
         power(cal)
+    if what in ("mpc_days", "all"):
+        if cal is None:
+            raise SystemExit("run calibrate first")
+        mpc_days(cal)
     if what in ("sensitivity", "all"):
         if cal is None:
             raise SystemExit("run calibrate first")

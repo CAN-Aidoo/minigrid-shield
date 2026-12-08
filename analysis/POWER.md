@@ -255,3 +255,87 @@ the top of this file). Condition: PROTOCOL 4.4 and section 7 carry the recompute
 non-positive denominators exactly as `power.py:q3_mc_crossed` does.
 **Signed with conditions** (independent statistician, 2026-12-08): the condition is only the 4.4 / section 7 number update
 (FLAG-S1); no other statistical objection to sections 4-5.
+
+## Deviation confirmation (DP1(a) + DP2, 2026-12-08)
+Statistician (independent instance). Read: PROTOCOL.md `## Deviations` (commit 49d3763) and section 8, `experiments/PLAN.md` sections 4-5,
+`results/validation.json`, `results/pilot/mpc_incumbent_probe.json`. Commands (MEASURED): `python3 -I analysis/power.py mpc_days`
+(30 s) and `python3 -I analysis/power.py all`. The frozen `design_calibration.json` is unchanged (restored from git after a re-run
+overwrote it; `calibrate` now writes `design_calibration_rerun.json` and prints the differences). All frozen design constants
+(ε levels, N_max, r_max, κ_u, eligibility) reproduce at HEAD. One planning input does not (finding N1 below).
+
+### (a) Cuts (1)-(5): CONFIRMED
+They are pre-registered, in the pre-registered order (PROTOCOL section 8), and triggered by measured cost (PLAN.md:40-43: 5.49 days
+uncut, 2.59 with cuts 1-5; 3.09 with (4)+(5) only). The trigger is timing; no outcome was seen. (1)-(3) touch secondary in-loop
+rows only. (5) drops a recommended F7 addition for the MPC only; random policies keep `worst`/`bang`. (4) is confirmed with the
+precision cost stated in (c) and the wording condition W3.
+
+### (b) Gap threshold (median <= 5%, p90 <= 10% per cell): CONFIRMED values, OBJECTION to scope (wording W1, W2 required)
+- Values: accepted as fixed by the Director before any scored run. They must not be re-tuned: the DEV probe was already seen
+  (`mpc_incumbent_probe.json`: median relative gap at the limit 36% at κ 1.2, 15% at κ 1.0, 0.9% at κ 0.5; p90 100%, 102%, 127%).
+  So the gate will almost certainly read "MPC inconclusive (gap)" at κ 1.2 and 1.0. The paper must say this in advance, not as a surprise.
+- Scope: the deviation gates the whole classifier. Suboptimality biases G_MPC **upward** only (an incumbent burns at least as
+  much as the optimum). So it can fake "certificate costly" (lower bound of G_MPC >= 0.5). It cannot fake "policy poor" (upper
+  bound of G_MPC < 0.5 still holds for the optimum). "Certificate cheap" does not use the MPC at all. Gating those two readings
+  discards valid conclusions. Gate "certificate costly" only.
+- Definition: HiGHS relative gap on an objective that is near zero or negative in many states (PLAN.md:21) is unstable. Report
+  the absolute gap in litres beside it (median, p90 per cell). The decision stays on the relative gap as fixed.
+
+### (c) 50 + 50 MPC days: classifier precision (MEASURED by `power.py mpc_days`; planning model, day SD of F_MPC - F_LF NOT MEASURED)
+95% half-width of G_MPC near 0.5 (S/LF 0.10, cv_seed 0.05, 16 policies, two-way bootstrap):
+
+| day SD of F_MPC - F_LF | 50 days | 100 days | 300 days | 50 vs 100 |
+|---|---|---|---|---|
+| 8.07 L (pre-C proxy) | 0.150 | 0.142 | 0.131 | x1.06 |
+| 16.1 L | 0.217 | 0.179 | 0.146 | x1.21 |
+| 32.3 L | 0.374 | 0.286 | 0.190 | x1.31 |
+| 40.7 L (as-built proxy with C, N1) | 0.463 | 0.348 | 0.222 | x1.33 |
+
+At 50 days, "certificate costly" (lower bound >= 0.5) needs a point estimate of about 0.65-0.96 and "policy poor" needs about
+0.04-0.35 or less. With the as-built day SD, the classifier is close to uninformative at 50 days. It is secondary (5.3), so this is
+acceptable, but it must be reported as such (W3).
+
+### N1 (new; AMBER): the Q3 power basis no longer holds with condition C
+The G1 power numbers used a paired day SD proxy of 8.07 L, measured before C existed. With the shield as built (P2 commit 04d84f7;
+`shield_action(use_c=True)`), the same proxy is **40.71 L** (MAD-based 38.26 L; without C 8.07 L, so C causes it).
+Q3 at 98.75%, 8 seeds, central assumptions (`power.py mpc_days`):
+
+| share of day variance shared across policies | 300 days | 600 days | 1000 days |
+|---|---|---|---|
+| all (worst case) | 0.06 | 0.18 | 0.26 |
+| half | 0.16 | 0.32 | 0.47 |
+| quarter | 0.29 | 0.52 | 0.68 |
+
+These are P(support | ΔG = -0.10). False refutation stays <= 0.013. PROTOCOL 4.4's "about 0.80 at 300 days" is therefore not
+supported by the as-built shield. The design still controls false refutation, so clause 3 remains a valid test. Support at
+ε <= 53 kW is now likely to read "inconclusive".
+
+The proxy is an LF-based stand-in. The RL contrast and the shared share are unknown. They can be measured before any scored run
+on DEV days only, with the pilot policy under both shields; no outcome is reported.
+
+Options, for the human (a new dated deviation, outcome-blind, before scored runs):
+- (i) Keep 300 days and state the lower power. PROTOCOL 5.6 already forbids adding seeds after results.
+- (ii) Raise the non-MPC days. Measured non-MPC evaluation cost is 23,137 cpu-s for 300 + 300 days (PLAN.md:40). Linear scaling
+  (arithmetic, not printed by a script) gives about +0.13 days wall for 600 + 600 and +0.31 days for 1000 + 1000, against
+  2.59 days with cuts and the 3-day cap. This needs new seed ranges (< 1,000,000 for evaluation; held-out extension defined
+  before G2).
+- (iii) Do (ii) after measuring the shared share on DEV days with the pilot policy.
+
+My recommendation is (iii) then (ii).
+
+### Required wording (Director to append as part of the deviation, PROTOCOL `## Deviations`)
+- **W1** Replace "a cell's MPC-class reading (classifier 5.3) is reported only if the median logged MIP gap in that cell is <= 5%
+  and its p90 <= 10%; otherwise the classifier reads "MPC inconclusive (gap)" for that cell" with: "the reading "certificate
+  costly" requires, in addition, that the median logged relative MIP gap over all MPC decisions of that cell and stage is <= 5%
+  and its p90 <= 10%; otherwise that reading is replaced by "MPC inconclusive (gap)". "Certificate cheap" and "policy poor" are
+  not gated (MPC suboptimality can only raise G_MPC). Decisions that end before the limit count with their final gap."
+- **W2** Add: "The absolute gap (L, objective units) is logged and reported (median, p90 per cell) beside the relative gap. The
+  development probe (results/pilot/mpc_incumbent_probe.json) showed median relative gaps at the limit of 36% (κ 1.2) and 15%
+  (κ 1.0), so "certificate costly" is expected to be unreadable at κ >= 1.0; this was known before any scored run."
+- **W3** Add: "With cut (4), every classifier quantity (G_R*, G_MPC, G_R* - G_MPC) is computed on the common MPC days (500-549;
+  held-out 1,000,000-1,000,049), paired by day, with 95% two-way bootstrap intervals. G_R* on all 300 days is reported separately
+  as in Q3. Planned 95% half-width of G_MPC at 50 days: 0.15-0.46 (analysis/POWER.md, deviation confirmation)."
+
+### Verdict
+**Confirmed with conditions** (statistician, 2026-12-08): cuts (1)-(5) confirmed and may apply. The gap values are confirmed;
+the scope must change to W1-W3 before any scored run. N1 is raised as AMBER for a human decision before scored runs. It does not
+block the cuts.
