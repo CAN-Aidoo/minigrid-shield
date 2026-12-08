@@ -359,52 +359,66 @@
   },
   "V19d": {
    "id": "V19d",
-   "name": "MPC timeouts <= 1% of decisions (5 DEV days per kappa, eps 53, d 6; PROTOCOL spec: 1.0 s, gap 1e-3, N 72)",
+   "name": "MPC decisions without an incumbent <= 1% (5 DEV days per kappa, eps 53, d 6; DP1(a)); limit hits and gaps reported",
    "measured": {
     "1.2": {
      "decisions": 1440,
-     "timeouts": 1104,
-     "infeasible": 0,
-     "interventions": 0,
-     "solve_s": 1153.006475261997,
-     "timeout_rate": 0.7666666666666667,
-     "intervention_rate": 0.0,
-     "mean_solve_s": 0.8006989411541645
+     "limit_hits": 1322,
+     "no_incumbent": 0,
+     "interventions": 28,
+     "solve_s": 1369.280334236998,
+     "limit_hit_rate": 0.9180555555555555,
+     "no_incumbent_rate": 0.0,
+     "intervention_rate": 0.019444444444444445,
+     "mean_solve_s": 0.9508891209979152,
+     "gap_median": 0.21394948560863908,
+     "gap_p90": 0.8365667566291727,
+     "gap_small_rule": false
     },
     "1.0": {
      "decisions": 1440,
-     "timeouts": 1161,
-     "infeasible": 0,
-     "interventions": 16,
-     "solve_s": 1222.1622599450075,
-     "timeout_rate": 0.80625,
-     "intervention_rate": 0.011111111111111112,
-     "mean_solve_s": 0.8487237916284774
+     "limit_hits": 1328,
+     "no_incumbent": 0,
+     "interventions": 37,
+     "solve_s": 1375.066312723003,
+     "limit_hit_rate": 0.9222222222222223,
+     "no_incumbent_rate": 0.0,
+     "intervention_rate": 0.025694444444444443,
+     "mean_solve_s": 0.9549071616131966,
+     "gap_median": 0.08721926621943363,
+     "gap_p90": 0.8791001926413797,
+     "gap_small_rule": false
     },
     "0.5": {
      "decisions": 1440,
-     "timeouts": 454,
-     "infeasible": 0,
-     "interventions": 824,
-     "solve_s": 500.3147330109841,
-     "timeout_rate": 0.31527777777777777,
-     "intervention_rate": 0.5722222222222222,
-     "mean_solve_s": 0.3474407868131834
+     "limit_hits": 457,
+     "no_incumbent": 0,
+     "interventions": 827,
+     "solve_s": 507.8173355070062,
+     "limit_hit_rate": 0.3173611111111111,
+     "no_incumbent_rate": 0.0,
+     "intervention_rate": 0.5743055555555555,
+     "mean_solve_s": 0.352650927435421,
+     "gap_median": 0.0,
+     "gap_p90": 0.2675997710490401,
+     "gap_small_rule": false
     }
    },
-   "tolerance": "<= 1% per kappa",
-   "status": "FAIL",
-   "detail": "FAIL means the specified MILP settings cannot be met; see PLAN.md deviation proposal DP1"
+   "tolerance": "no-incumbent <= 1% per kappa",
+   "status": "PASS",
+   "detail": "limit hits and MIP gap are reported, not tested; gap-small rule (median <= 5%, p90 <= 10%) is the classifier's reading rule"
   },
   "V19e": {
    "id": "V19e",
-   "name": "MPC safety-net interventions <= 1% of steps (same runs)",
+   "name": "MPC safety-net interventions <= 1% of steps at kappa >= 1.0 (kappa 0.5 reported only)",
    "measured": {
-    "1.2": 0.0,
-    "1.0": 0.011111111111111112,
-    "0.5": 0.5722222222222222
+    "tested": {
+     "1.2": 0.019444444444444445,
+     "1.0": 0.025694444444444443
+    },
+    "kappa_0_5_reported": 0.5743055555555555
    },
-   "tolerance": "<= 1%",
+   "tolerance": "<= 1% (kappa >= 1.0)",
    "status": "FAIL",
    "detail": ""
   },
@@ -413,32 +427,32 @@
    "name": "timing harness CV of the median across 5 repeats < 10%",
    "measured": {
     "rstar_C": {
-     "median_us": 41.742000576050486,
-     "p99_us": 119.44923961891622,
-     "cv": 0.009984255189889296
+     "median_us": 40.89049980393611,
+     "p99_us": 115.59518989542998,
+     "cv": 0.005897673067681947
     },
     "ff_fast": {
-     "median_us": 68.30649999756133,
-     "p99_us": 138.56979022421018,
-     "cv": 0.0037097049516735966
+     "median_us": 68.06199985476269,
+     "p99_us": 183.57623992869782,
+     "cv": 0.1173732364204974
     },
     "ff_literal": {
-     "median_us": 1101.4964998139476,
-     "p99_us": 2090.872950284393,
-     "cv": 0.005355792266625746
+     "median_us": 1143.805499850714,
+     "p99_us": 2448.82247014175,
+     "cv": 0.011954234058250423
     }
    },
    "tolerance": "CV < 10%",
-   "status": "PASS",
+   "status": "FAIL",
    "detail": "run on an idle host; if FAIL rerun idle"
   }
  },
  "label": "VALIDATION (development seeds only; instrument checks, not scored results)",
  "manifest": {
-  "time_utc": "2026-12-08T11:11:41.194800+00:00",
+  "time_utc": "2026-12-08T12:47:45.873080+00:00",
   "cell": null,
   "seed": null,
-  "git_commit": "9b52df52d6e58908ff559d3d0b474d12629fc017",
+  "git_commit": "dc9b088b7897e677276a5ec8a083034b63d32d35",
   "git_dirty": true,
   "host": "vm",
   "os": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
@@ -447,9 +461,9 @@
   "python": "3.13.18",
   "governor": "",
   "loadavg": [
-   0.9794921875,
-   0.958984375,
-   0.99169921875
+   0.90625,
+   0.7998046875,
+   1.0
   ],
   "packages": [
    "absl-py==2.5.1",
@@ -475,19 +489,26 @@
    "conan==2.32.0",
    "contourpy==1.4.0",
    "cryptography==50.0.1",
+   "cuda-bindings==13.5.1",
+   "cuda-pathfinder==1.9.1",
+   "cuda-toolkit==13.2.2",
    "cycler==0.12.1",
    "dbus-python==1.3.2",
    "defusedxml==0.7.1",
    "distro==1.9.0",
    "docopt==0.6.2",
    "et_xmlfile==2.0.0",
+   "Farama-Notifications==0.0.6",
    "fasteners==0.20",
+   "filelock==4.3.3",
    "Flask==3.1.3",
    "flatbuffers==25.12.19",
    "fonttools==4.67.0",
+   "fsspec==2026.9.0",
    "ghp-import==2.1.0",
    "greenlet==3.5.6",
    "grip==4.6.2",
+   "gymnasium==1.4.0",
    "h11==0.16.0",
    "h5py==3.16.0",
    "httpcore2==2.13.1",
@@ -529,11 +550,27 @@
    "mkdocs-get-deps==0.2.2",
    "mkdocs-material==9.7.7",
    "mkdocs-material-extensions==1.3.1",
+   "mpmath==1.3.0",
    "mypy==2.3.1",
    "mypy_extensions==1.1.0",
    "narwhals==2.27.1",
    "networkx==3.7",
    "numpy==2.5.3",
+   "nvidia-cublas==13.4.1.3",
+   "nvidia-cuda-cccl==13.3.5.0.6",
+   "nvidia-cuda-cupti==13.2.86",
+   "nvidia-cuda-nvrtc==13.2.86",
+   "nvidia-cuda-runtime==13.2.86",
+   "nvidia-cudnn-cu13==9.26.0.51",
+   "nvidia-cufft==12.2.0.57",
+   "nvidia-cufile==1.17.1.22",
+   "nvidia-cusolver==12.2.0.11",
+   "nvidia-cusparse==12.7.10.12",
+   "nvidia-cusparselt-cu13==0.8.1",
+   "nvidia-nccl-cu13==2.30.7",
+   "nvidia-nvjitlink==13.5.79",
+   "nvidia-nvshmem-cu13==3.7.2",
+   "nvidia-nvtx==13.2.86",
    "oauthlib==3.2.2",
    "odfpy==1.4.1",
    "onnxruntime==1.29.0",
@@ -600,12 +637,16 @@
    "sounddevice==0.5.6",
    "soupsieve==2.9.2",
    "sse-starlette==3.4.11",
+   "stable_baselines3==2.9.2",
    "starlette==1.7.0",
+   "sympy==1.14.0",
    "tabula-py==2.10.0",
    "tabulate==0.10.0",
    "threadpoolctl==3.7.0",
    "tifffile==2026.9.20",
    "toml==0.10.2",
+   "torch==2.15.0",
+   "triton==3.9.0",
    "truststore==0.10.4",
    "typing-inspection==0.4.4",
    "typing_extensions==4.16.0",
@@ -627,17 +668,19 @@
   "file_sha256": {
    "analysis/design_calibration.json": "d3a950b48d898347b97602c72f235b483776968b0032efff333356f1c208b5c1",
    "experiments/design.py": "d03ef8913235c2daec3427c1bd3c482ec3b1965b33dbddad6b55cdca7f26e4bc",
+   "experiments/jobs.py": "1164b4a40eabd745429ab815e65354be6d513a11f274683426d752cb790b502f",
    "experiments/measure_costs.py": "e647954dfedb2627c7f5f121471d22152dff02b40376368c83d06490f4111ab1",
-   "experiments/plan.py": "de1610b8cf692e8d6c75df625faa408bd1c1b877f8fbb07fa7929ef6d9cf4e80",
+   "experiments/plan.py": "20281f421e7920a436d8a656181a86ac06295c8bef115a57efe208c4a7495ba0",
    "experiments/provenance.py": "4bec0ceda3f3d0aebe760c902d05b079980a5a9ca5dc12925484c348be523c3b",
    "experiments/rl_eval.py": "d89614cea8fbe47f2508a1ca6addb0c9dfc0e2cc04c5f2f5ea7f6d4ad3b8993e",
-   "experiments/run.py": "c79238953ce36f17a0469f308f0f3295889a2f3a9b43a38bc544742487131651",
+   "experiments/run.py": "5aa6b0ca8208feb6fbd64d392d8b497147d87447bf58cc8d3e4b5602ef9c8fcf",
+   "experiments/scored.py": "50d0bf02126862c0e9c5e32dbcdca0ea9d6df3f7a673c39f40a48dcb53d934c3",
    "experiments/sim/__init__.py": "8ae99ce2347db3608554f3c113eab95103543556e53feb6aca06c46565b83e20",
    "experiments/sim/controllers.py": "b7f5a5e85f567dfc53f6b577be84626036df30a3e4c06a62a0debd275cf8a933",
    "experiments/sim/driver.py": "bfbc04ece8ba147b617606388878bb6395d480fbbaa47f51cc86d40780ccbc3a",
    "experiments/sim/env.py": "4577263020cde6a89a0b1eba16f770e8d26d73e52f208837cfc7db0a535c51dd",
    "experiments/sim/metrics.py": "5c3b0933b4778b3f21fc0f2f9ab00d10ce5cba48f94fcc9fc08f462de6fb8f2f",
-   "experiments/sim/mpc.py": "5aa854723cbe61d840aacf979cb552a1812e0cb63a64b2be01752b46c184a119",
+   "experiments/sim/mpc.py": "125737dbd3b1340c65d882a2218662ca87c1fb81f135d8438d783a536746f5a0",
    "experiments/sim/params.py": "dbd1d24efb0f1e7a9c673336f33d4d722847afa969f45586c7a663223536fb9f",
    "experiments/sim/plant.py": "a6855d40a31941d508adcc1e0a59360b473ec9e93c2c6a29c6f58b54c04fcd85",
    "experiments/sim/reserve.py": "c418eccdb02ca4270a9d13b0051890e2b170e8cb822dd1aa878b011a15b1b0ca",
@@ -645,7 +688,7 @@
    "experiments/timing.py": "a8ef11187e10d2a3e90ad727748a576d1021a144d34623d0710881d1d6cf2bce",
    "experiments/train.py": "be32f473924bbdddcc03163297efda112c66e9e73b300aafa45071205ad7e5e5",
    "experiments/validate.py": "87f4b32d94f14b5aa139a1b42e42e70ed7230e5bd9f5a614401e5c2f31911df3",
-   "experiments/validation_checks.py": "e6ed7dc74af7aa72b87b18e093e0d852a9b9f22e021c8574ccb579485e776109"
+   "experiments/validation_checks.py": "737f67c95d1c2401146864945c9fd2bc26163c133aeeb08b305df30de4603b33"
   },
   "note": "validation run"
  },

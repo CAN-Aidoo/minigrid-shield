@@ -1,0 +1,16 @@
+{
+ "decisions": 288,
+ "limit_hits": 98,
+ "no_incumbent": 0,
+ "interventions": 157,
+ "solve_s": 107.48956546500403,
+ "limit_hit_rate": 0.3402777777777778,
+ "no_incumbent_rate": 0.0,
+ "intervention_rate": 0.5451388888888888,
+ "mean_solve_s": 0.37322765786459733,
+ "gap_median": 0.0,
+ "gap_p90": 1.2574474180945245,
+ "abs_gap_median_L": 0.0,
+ "abs_gap_p90_L": 34.440087051031824,
+ "gap_small_rule": false
+}

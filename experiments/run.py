@@ -1,5 +1,5 @@
 """Run ONE cell end to end into results/pilot/ (DEVELOPMENT days only; labelled pilot, never a result). One JSON per job, each with
-a provenance manifest, so work survives a workspace replacement (commit results/pilot/<cell>/ per job). Jobs already on disk are skipped.
+a provenance manifest, so work survives a workspace replacement (commit results/pilot/<cell>/ per job). A job is done only with its .done marker (atomic write); finished jobs are skipped, unfinished ones re-run.
 Usage (torch venv):  /tmp/rlvenv/bin/python experiments/run.py [kappa eps_kw d] [--steps N] [--days N] [--mpc-days N]
 Defaults: kappa 1.2, eps 53, d 2, 60,000 training steps (pilot length, not the 1.5M of PROTOCOL), eval days 250-259 (spare DEV)."""
 import json, os, sys, time
@@ -18,23 +18,15 @@ CELL = f"k{KAPPA}_e{int(EPS)}_d{D}"; OUTD = os.path.join(ROOT, "results", "pilot
 p = design.cell_params(KAPPA, EPS, D)
 
 
-def done(name): return os.path.exists(os.path.join(OUTD, name + ".json"))
+from experiments.jobs import is_done, save_job, evaluate_rows
+def done(name): return is_done(OUTD, name)
 def save(name, obj):
-    obj = dict(label="PILOT - development data only, not a result", cell=dict(kappa=KAPPA, eps_kw=EPS, d=D), job=name, **obj)
-    obj["manifest"] = provenance.manifest(seed=obj.get("seed"), cell=obj["cell"]); json.dump(obj, open(os.path.join(OUTD, name + ".json"), "w"), indent=1, default=float)
-    print("wrote", name, flush=True)
+    save_job(OUTD, name, dict(cell=dict(kappa=KAPPA, eps_kw=EPS, d=D), **obj), seed=obj.get("seed"), cell=dict(kappa=KAPPA, eps_kw=EPS, d=D)); print("wrote", name, flush=True)
 
 
 def evaluate(name, make, modes=("ar1",), days=EVAL_DAYS, seed=None):
     if done(name): return
-    t0 = time.perf_counter(); rows = []
-    for mode in modes:
-        for s in days:
-            scn = make_scenario(p, s, error_mode=mode); cert, _ = certified_episode(p, scn, 0.8 * p.batt_kwh)
-            c = make(); r = run_episode(p, c, s, mode); uf = run_episode(p, FallbackController(), s, mode)["unserved_kwh"]
-            rows.append(dict(day=s, mode=mode, certified=bool(cert), A=max(0.0, r["unserved_kwh"] - uf), U=r["unserved_kwh"], U_F=uf, fuel=r["fuel_l"], fuel_adj=r["fuel_adj_l"],
-                             starts=r["starts"], interventions=r["interventions"], c_blocked=r["c_blocked"], cannot_certify=r["cannot_certify"], ctl_s=r["controller_time_s"]))
-            if hasattr(c, "stats"): rows[-1]["mpc"] = dict(c.stats)
+    t0 = time.perf_counter(); rows = evaluate_rows(p, make, [(m, list(days)) for m in modes])
     save(name, dict(seed=seed, wall_s=time.perf_counter() - t0, days=len(days), episodes=rows,
                     n_certified_with_A=int(sum(1 for r in rows if r["certified"] and r["A"] > TAU_A))))
 

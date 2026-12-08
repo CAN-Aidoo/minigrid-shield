@@ -3,7 +3,8 @@ start delay and minimum load) by HiGHS via scipy.optimize.milp, time limit 1.0 s
 ub = nhat + eps (the same bound as R*): battery dynamics with efficiencies and inverter limit, soc_min <= soc <= soc_max,
 unserved energy allowed with the reward's penalty (5 L/kWh), terminal soc_72 >= R*(ub[t+72:], rem_end). Objective: the RL reward
 over the horizon (fuel + 5 x unserved - 0.30 x terminal stored-energy change). The first action goes through the (R*, C) shield.
-Timeout or infeasible solve: the (R*, C)-shielded fallback action is applied (counted).
+DP1(a) (PROTOCOL Deviations 2026-12-08): at the time limit with a feasible incumbent the incumbent's first action is applied; the
+(R*, C)-shielded fallback is applied only when no incumbent exists (counted). The final relative MIP gap of every decision is logged.
 
 Variables per step k=0..N-1: g (generator kW), pd, pc (battery AC kW), uns (unserved kW), s (dump kW), u (generator commanded on,
 binary), y (start-up indicator), a (generator available; integral by construction); soc_0..soc_N.
@@ -23,11 +24,11 @@ class RobustMPC:
 
     def __init__(self, N=72, time_limit=1.0, gap=1e-3, relax=False, offset=0.0):
         self.offset = offset; self.N = N; self.time_limit = time_limit; self.gap = gap; self.relax = relax
-        self.stats = dict(solves=0, timeouts=0, infeasible=0, interventions=0, steps=0, solve_time_s=0.0, c_blocked=0)
+        self.stats = dict(solves=0, limit_hits=0, no_incumbent=0, interventions=0, steps=0, solve_time_s=0.0, c_blocked=0, gaps=[], abs_gaps=[])
         self.last_level = 0; self.last_plan = None; self.last_info = {}
 
     def reset(self, env):
-        self.stats = dict(solves=0, timeouts=0, infeasible=0, interventions=0, steps=0, solve_time_s=0.0, c_blocked=0)
+        self.stats = dict(solves=0, limit_hits=0, no_incumbent=0, interventions=0, steps=0, solve_time_s=0.0, c_blocked=0, gaps=[], abs_gaps=[])
         self.last_plan = None
 
     # ---- model
@@ -96,10 +97,15 @@ class RobustMPC:
         self.stats["steps"] += 1
         res, m, dt_s, Rs = self.solve(p, env.soc, env.gen_on, env.rem, ub_full)
         self.stats["solves"] += 1; self.stats["solve_time_s"] += dt_s
-        if res.status == 1 or res.x is None:
-            self.stats["timeouts" if res.status == 1 else "infeasible"] += 1
+        gap = getattr(res, "mip_gap", None)
+        self.stats["limit_hits"] += int(res.status == 1)
+        if res.x is None:                                   # DP1(a): fallback only when no incumbent exists
+            self.stats["no_incumbent"] += 1
             prop = FALLBACK_ACTION; self.last_plan = None
         else:
+            self.stats["gaps"].append(float(gap) if gap is not None and np.isfinite(gap) else float("nan"))
+            db = getattr(res, "mip_dual_bound", None)                    # W2: absolute gap in objective units (L)
+            self.stats["abs_gaps"].append(float(res.fun - db) if db is not None and np.isfinite(db) and res.fun is not None else float("nan"))
             x = res.x; idx = m["idx"]
             u0 = x[idx["iu"][0]] > 0.5
             g0 = x[idx["ig"][0]]
