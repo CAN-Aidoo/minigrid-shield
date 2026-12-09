@@ -1,0 +1,10 @@
+== RUN_SCORED 2026-12-09T05:29:59Z commit dae169b wall box 2400s
+torch 2.15.0+cu132 sb3 2.9.2
+validation_quick already passed for this code state
+P4b (held-out) jobs locked: 724 (G2 status: open); never run by this driver
+05:41:15 train_primary 1 0064_train_primary_PPOunshielded_k1.2_e0.0_d2_s18 trained
+05:41:16 train_primary 2 0063_train_primary_PPOunshielded_k1.2_e13.0_d6_s14 trained
+05:50:57 train_primary 3 0066_train_primary_PPOunshielded_k1.0_e0.0_d6_s18 trained
+05:51:03 train_primary 4 0065_train_primary_PPOunshielded_k1.2_e53.0_d6_s15 trained
+06:00:34 train_primary 5 0068_train_primary_PPOunshielded_k1.2_e0.0_d6_s13 trained
+06:00:40 train_primary 6 0067_train_primary_PPOunshielded_k0.5_e0.0_d6_s15 trained
