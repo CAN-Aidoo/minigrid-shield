@@ -9,3 +9,5 @@ pushed
 20:04:26 train_secondary 4 0251_train_secondary_PPOin-loopRSC_k1.2_e13.0_d6_s11 trained
 pushed
 20:07:05 eval_P3 5 0253_eval_P3_randompRstar_C_k0.5_e13.0_d2_s25 evaluated
+pushed
+time box reached after 2060s; re-run to resume
