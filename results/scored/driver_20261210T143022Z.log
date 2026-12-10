@@ -2,3 +2,33 @@
 torch 2.15.0+cu132 sb3 2.9.2
 validation_quick already passed for this code state
 P4b (held-out) jobs locked: 724 (G2 status: open); never run by this driver
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+WARNING: push not completed; results are committed locally
+14:46:52 train_secondary 1 0225_train_secondary_PPOin-loopRSC_k1.2_e13.0_d2_s15 trained
+14:47:59 train_secondary 2 0226_train_secondary_PPOin-loopRSC_k1.2_e53.0_d2_s12 trained
+15:01:17 train_secondary 3 0227_train_secondary_PPOin-loopRSC_k1.2_e13.0_d2_s14 trained
+15:02:31 train_secondary 4 0228_train_secondary_PPOin-loopRSC_k1.2_e13.0_d2_s13 trained
