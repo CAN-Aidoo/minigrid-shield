@@ -9,3 +9,5 @@ pushed
 11:00:17 train_secondary 4 0208_train_secondary_PPOin-loopRSC_k1.0_e0.0_d2_s14 trained
 11:09:56 train_secondary 5 0209_train_secondary_PPOin-loopRSC_k1.2_e53.0_d6_s14 trained
 11:10:14 train_secondary 6 0210_train_secondary_PPOin-loopRSC_k1.0_e53.0_d6_s15 trained
+pushed
+time box reached after 1814s; re-run to resume
