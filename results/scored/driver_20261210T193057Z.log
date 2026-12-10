@@ -2,3 +2,8 @@
 torch 2.15.0+cu132 sb3 2.9.2
 validation_quick already passed for this code state
 P4b (held-out) jobs locked: 724 (G2 status: open); never run by this driver
+pushed
+19:48:35 train_secondary 1 0250_train_secondary_PPOin-loopRSC_k1.0_e0.0_d2_s15 trained
+19:48:36 train_secondary 2 0249_train_secondary_PPOin-loopRSC_k1.2_e0.0_d2_s13 trained
+20:04:10 train_secondary 3 0252_train_secondary_PPOin-loopRSC_k1.0_e13.0_d2_s13 trained
+20:04:26 train_secondary 4 0251_train_secondary_PPOin-loopRSC_k1.2_e13.0_d6_s11 trained
