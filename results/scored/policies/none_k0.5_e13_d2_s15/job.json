@@ -1,0 +1,194 @@
+{
+ "label": "DEVELOPMENT training job (pilot), not a result",
+ "kappa": 0.5,
+ "eps_kw": 13.0,
+ "d": 2,
+ "seed": 15,
+ "kind": "none",
+ "steps": 1500000,
+ "evals": [
+  {
+   "steps": 100000,
+   "eval_return_dev": -345.784622843987,
+   "eval_fuel_dev": 320.15807977489993
+  },
+  {
+   "steps": 200000,
+   "eval_return_dev": -255.59196273799222,
+   "eval_fuel_dev": 223.30404501159984
+  },
+  {
+   "steps": 300000,
+   "eval_return_dev": -240.47461560196933,
+   "eval_fuel_dev": 195.0708333333333
+  },
+  {
+   "steps": 400000,
+   "eval_return_dev": -261.1866769938903,
+   "eval_fuel_dev": 200.91666666666666
+  },
+  {
+   "steps": 500000,
+   "eval_return_dev": -370.1422310249741,
+   "eval_fuel_dev": 177.825
+  },
+  {
+   "steps": 600000,
+   "eval_return_dev": -311.7900654135986,
+   "eval_fuel_dev": 183.32083333333333
+  },
+  {
+   "steps": 700000,
+   "eval_return_dev": -229.92276798647885,
+   "eval_fuel_dev": 187.7833333333333
+  },
+  {
+   "steps": 800000,
+   "eval_return_dev": -315.1856220124302,
+   "eval_fuel_dev": 193.90833333333333
+  },
+  {
+   "steps": 900000,
+   "eval_return_dev": -275.3198870887061,
+   "eval_fuel_dev": 189.3
+  },
+  {
+   "steps": 1000000,
+   "eval_return_dev": -230.7339199919038,
+   "eval_fuel_dev": 193.0083333333333
+  },
+  {
+   "steps": 1100000,
+   "eval_return_dev": -251.04508642739515,
+   "eval_fuel_dev": 190.46080239837366
+  },
+  {
+   "steps": 1200000,
+   "eval_return_dev": -230.6458201763794,
+   "eval_fuel_dev": 197.18778960903484
+  },
+  {
+   "steps": 1300000,
+   "eval_return_dev": -232.12856308967213,
+   "eval_fuel_dev": 201.4087186172605
+  },
+  {
+   "steps": 1400000,
+   "eval_return_dev": -232.45621972974422,
+   "eval_fuel_dev": 197.45685688396915
+  },
+  {
+   "steps": 1500000,
+   "eval_return_dev": -233.4750408788785,
+   "eval_fuel_dev": 200.8249905196639
+  }
+ ],
+ "manifest": {
+  "time_utc": "2026-12-10T00:51:50.549536+00:00",
+  "cell": {
+   "kappa": 0.5,
+   "eps_kw": 13.0,
+   "d": 2,
+   "kind": "none"
+  },
+  "seed": 15,
+  "git_commit": "224b0636aa18b8aa8c1f88fe6662ea6300af6e0f",
+  "git_dirty": true,
+  "host": "vm",
+  "os": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "python": "3.13.18",
+  "governor": "",
+  "loadavg": [
+   2.0,
+   1.9853515625,
+   1.51416015625
+  ],
+  "packages": [
+   "certifi==2026.11.20",
+   "charset-normalizer==3.5.3",
+   "cloudpickle==3.1.2",
+   "cuda-bindings==13.5.1",
+   "cuda-pathfinder==1.9.1",
+   "cuda-toolkit==13.2.2",
+   "Farama-Notifications==0.0.6",
+   "filelock==4.4.1",
+   "fsspec==2026.9.0",
+   "gymnasium==1.4.0",
+   "h5py==3.16.0",
+   "idna==3.21",
+   "iniconfig==2.3.1",
+   "Jinja2==3.1.6",
+   "MarkupSafe==3.0.4",
+   "mpmath==1.3.0",
+   "networkx==3.7",
+   "numpy==2.5.3",
+   "nvidia-cublas==13.4.1.3",
+   "nvidia-cuda-cccl==13.3.5.0.6",
+   "nvidia-cuda-cupti==13.2.86",
+   "nvidia-cuda-nvrtc==13.2.86",
+   "nvidia-cuda-runtime==13.2.86",
+   "nvidia-cudnn-cu13==9.26.0.51",
+   "nvidia-cufft==12.2.0.57",
+   "nvidia-cufile==1.17.1.22",
+   "nvidia-cusolver==12.2.0.11",
+   "nvidia-cusparse==12.7.10.12",
+   "nvidia-cusparselt-cu13==0.8.1",
+   "nvidia-nccl-cu13==2.30.7",
+   "nvidia-nvjitlink==13.5.79",
+   "nvidia-nvshmem-cu13==3.7.2",
+   "nvidia-nvtx==13.2.86",
+   "packaging==26.4",
+   "pandas==3.0.5",
+   "pluggy==1.7.0",
+   "pvlib==0.16.1",
+   "Pygments==2.21.0",
+   "pytest==9.1.1",
+   "python-dateutil==4.0.0",
+   "pytz==2026.6",
+   "requests==2.34.2",
+   "scipy==1.18.1",
+   "setuptools==84.2.1",
+   "stable_baselines3==2.9.2",
+   "sympy==1.14.0",
+   "torch==2.15.0",
+   "triton==3.9.0",
+   "typing_extensions==4.16.0",
+   "tzdata==2026.6",
+   "urllib3==2.8.0"
+  ],
+  "file_sha256": {
+   "analysis/design_calibration.json": "d3a950b48d898347b97602c72f235b483776968b0032efff333356f1c208b5c1",
+   "experiments/design.py": "99b5be7d0aecad80e92c53556e6aa1dc8fa78f775b3981c30941569dfa877f66",
+   "experiments/jobs.py": "1164b4a40eabd745429ab815e65354be6d513a11f274683426d752cb790b502f",
+   "experiments/measure_costs.py": "e647954dfedb2627c7f5f121471d22152dff02b40376368c83d06490f4111ab1",
+   "experiments/plan.py": "bebbee1373a98c7a7e49d8c8bb287315f238b7e658c6dfd948512bae7db3676b",
+   "experiments/provenance.py": "4bec0ceda3f3d0aebe760c902d05b079980a5a9ca5dc12925484c348be523c3b",
+   "experiments/q3_variance.py": "25f1bbe837636973f31dab9cbcb6d540cff818c8188c79ae316e8c9eb0e74aa2",
+   "experiments/rl_eval.py": "d89614cea8fbe47f2508a1ca6addb0c9dfc0e2cc04c5f2f5ea7f6d4ad3b8993e",
+   "experiments/run.py": "5aa6b0ca8208feb6fbd64d392d8b497147d87447bf58cc8d3e4b5602ef9c8fcf",
+   "experiments/scored.py": "716093406f757c11da07bb81ec69e77dd172b05faaa7f9b0aac2d39444143742",
+   "experiments/sim/__init__.py": "8ae99ce2347db3608554f3c113eab95103543556e53feb6aca06c46565b83e20",
+   "experiments/sim/controllers.py": "b7f5a5e85f567dfc53f6b577be84626036df30a3e4c06a62a0debd275cf8a933",
+   "experiments/sim/driver.py": "bfbc04ece8ba147b617606388878bb6395d480fbbaa47f51cc86d40780ccbc3a",
+   "experiments/sim/env.py": "4577263020cde6a89a0b1eba16f770e8d26d73e52f208837cfc7db0a535c51dd",
+   "experiments/sim/metrics.py": "5c3b0933b4778b3f21fc0f2f9ab00d10ce5cba48f94fcc9fc08f462de6fb8f2f",
+   "experiments/sim/mpc.py": "125737dbd3b1340c65d882a2218662ca87c1fb81f135d8438d783a536746f5a0",
+   "experiments/sim/params.py": "dbd1d24efb0f1e7a9c673336f33d4d722847afa969f45586c7a663223536fb9f",
+   "experiments/sim/plant.py": "a6855d40a31941d508adcc1e0a59360b473ec9e93c2c6a29c6f58b54c04fcd85",
+   "experiments/sim/reserve.py": "c418eccdb02ca4270a9d13b0051890e2b170e8cb822dd1aa878b011a15b1b0ca",
+   "experiments/sim/scenario.py": "14b36237668bc60bf7cd6c67c3745149ed366bc5de041c771252f8606d70ea8e",
+   "experiments/timing.py": "a8ef11187e10d2a3e90ad727748a576d1021a144d34623d0710881d1d6cf2bce",
+   "experiments/train.py": "be32f473924bbdddcc03163297efda112c66e9e73b300aafa45071205ad7e5e5",
+   "experiments/validate.py": "83da804a65f0a946fa3ee232b42ba5ebf59c14f5f2356d163eb8cc558ebabb85",
+   "experiments/validation_checks.py": "f13dbdfbc89c4369e87fbe756c56cc97b0b6e2566de79ce9d18daf606a515457"
+  }
+ },
+ "train_wall_s": 638.1995627649999,
+ "steps_per_s": 2350.3619988413175,
+ "final_eval_dev": {
+  "return": -233.44118684342297,
+  "fuel": 201.3980417164353
+ }
+}
