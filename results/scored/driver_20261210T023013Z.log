@@ -6,3 +6,30 @@ P4b (held-out) jobs locked: 724 (G2 status: open); never run by this driver
 02:44:34 train_primary 2 0166_train_primary_PPOunshielded_k0.5_e13.0_d2_s16 trained
 02:57:22 train_primary 3 0168_train_primary_PPOunshielded_k1.2_e13.0_d2_s11 trained
 02:57:41 train_primary 4 0167_train_primary_PPOunshielded_k1.2_e53.0_d2_s13 trained
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+WARNING: push not completed; results are committed locally
+time box reached after 1636s; re-run to resume
