@@ -35,3 +35,6 @@ pushed
 23:05:29 eval_P3 27 0329_eval_P3_RLpRstar_Cposthoc_k1.2_e92.0_d6_s18 evaluated
 23:06:35 eval_P3 28 0330_eval_P3_RL_k0.5_e0.0_d6_s16 evaluated
 23:08:08 eval_P3 29 0331_eval_P3_RLinloopRstar_C_k1.2_e13.0_d2_s14 evaluated
+pushed
+abandoned (no .done marker, will re-run): ['0263_eval_P3_robustMPCexploratorytime-limitedMILP_k1.0_e13.0_d2_s']
+time box reached after 2703s; re-run to resume
