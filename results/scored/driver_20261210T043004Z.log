@@ -1,0 +1,8 @@
+== RUN_SCORED 2026-12-10T04:30:04Z commit d327a14 wall box 2400s
+torch 2.15.0+cu132 sb3 2.9.2
+validation_quick already passed for this code state
+P4b (held-out) jobs locked: 724 (G2 status: open); never run by this driver
+04:48:23 train_primary 1 0175_train_primary_PPOunshielded_k1.2_e13.0_d2_s14 trained
+04:49:02 train_primary 2 0176_train_primary_PPOunshielded_k0.5_e13.0_d6_s16 trained
+05:03:35 train_primary 3 0177_train_primary_PPOunshielded_k0.5_e53.0_d2_s14 trained
+05:04:52 train_primary 4 0178_train_primary_PPOunshielded_k0.5_e92.0_d6_s17 trained
