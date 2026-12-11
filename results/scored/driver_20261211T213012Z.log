@@ -4,3 +4,6 @@ validation_quick already passed for this code state
 P4b (held-out) jobs locked: 724 (G2 status: open); never run by this driver
 pushed
 pushed
+pushed
+abandoned (no .done marker, will re-run): ['0263_eval_P3_robustMPCexploratorytime-limitedMILP_k1.0_e13.0_d2_s', '0338_eval_P3_robustMPCexploratorytime-limitedMILP_k0.5_e13.0_d2_s']
+timing benchmark deferred
