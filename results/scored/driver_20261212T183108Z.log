@@ -6,3 +6,6 @@ pushed
 pushed
 18:32:44 eval_P3 1 0392_eval_P3_F_k1.2_e0.0_d2_s evaluated
 18:34:36 eval_P3 2 0393_eval_P3_RLpRstar_Cposthoc_k1.2_e13.0_d6_s11 evaluated
+pushed
+abandoned (no .done marker, will re-run): ['0391_eval_P3_robustMPCexploratorytime-limitedMILP_k1.2_e13.0_d2_s', '0394_eval_P3_robustMPCexploratorytime-limitedMILP_k0.5_e0.0_d2_s']
+timing benchmark deferred
