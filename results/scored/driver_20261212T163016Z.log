@@ -136,3 +136,35 @@ WARNING: push not completed; results are committed locally
 17:00:17 eval_P3 28 0367_eval_P3_RLpRstar_Cposthoc_k0.5_e13.0_d6_s12 evaluated
 17:00:19 eval_P3 29 0366_eval_P3_randompRstar_C_k1.2_e13.0_d2_s23 evaluated
 17:02:13 eval_P3 30 0368_eval_P3_RLpRstar_Cposthoc_k1.0_e53.0_d6_s17 evaluated
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+WARNING: push not completed; results are committed locally
+17:03:30 eval_P3 31 0369_eval_P3_randompRstar_C_k0.5_e13.0_d2_s23 evaluated
+17:05:33 eval_P3 32 0370_eval_P3_RLpRstar_Cposthoc_k1.0_e92.0_d2_s16 evaluated
+17:06:41 eval_P3 33 0371_eval_P3_RLpffposthoc_k1.2_e13.0_d2_s18 evaluated
+17:07:29 eval_P3 34 0372_eval_P3_RLinloopRstar_C_k1.0_e53.0_d6_s11 evaluated
+17:08:02 eval_P3 35 0373_eval_P3_RL_k1.2_e92.0_d2_s15 evaluated
+17:09:18 eval_P3 36 0374_eval_P3_RLinloopRstar_C_k1.0_e0.0_d6_s12 evaluated
