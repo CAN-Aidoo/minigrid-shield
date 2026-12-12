@@ -21,3 +21,5 @@ pushed
 17:45:32 eval_P3 14 0388_eval_P3_RL_k0.5_e13.0_d6_s15 evaluated
 17:47:36 eval_P3 15 0390_eval_P3_RLpRstar_Cposthoc_k1.2_e0.0_d6_s15 evaluated
 17:48:07 eval_P3 16 0389_eval_P3_RLpffposthoc_k1.2_e0.0_d6_s14 evaluated
+pushed
+time box reached after 944s; re-run to resume
