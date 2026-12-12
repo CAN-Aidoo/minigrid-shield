@@ -168,3 +168,30 @@ WARNING: push not completed; results are committed locally
 17:07:29 eval_P3 34 0372_eval_P3_RLinloopRstar_C_k1.0_e53.0_d6_s11 evaluated
 17:08:02 eval_P3 35 0373_eval_P3_RL_k1.2_e92.0_d2_s15 evaluated
 17:09:18 eval_P3 36 0374_eval_P3_RLinloopRstar_C_k1.0_e0.0_d6_s12 evaluated
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+WARNING: push not completed; results are committed locally
+time box reached after 2334s; re-run to resume
