@@ -45,3 +45,5 @@ pushed
 22:15:41 eval_P3 36 0647_eval_P3_RLinloopRstar_C_k1.0_e13.0_d2_s11 evaluated
 22:16:40 eval_P3 37 0648_eval_P3_randompRstar_C_k0.5_e13.0_d6_s23 evaluated
 22:17:21 eval_P3 38 0649_eval_P3_RLpRstar_Cposthoc_k0.5_e13.0_d6_s11 evaluated
+pushed
+time box reached after 2219s; re-run to resume
