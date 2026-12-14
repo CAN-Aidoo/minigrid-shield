@@ -218,7 +218,7 @@
    "id": "V19a",
    "name": "MPC plans: worst-case soc >= soc_min and terminal soc >= R*",
    "measured": {
-    "max_violation_kwh": 0.0,
+    "max_violation_kwh": 1.4210854715202004e-14,
     "plans": 100
    },
    "tolerance": "1e-6 kWh",
@@ -353,21 +353,21 @@
  },
  "label": "VALIDATION (development seeds only; instrument checks, not scored results)",
  "manifest": {
-  "time_utc": "2026-12-14T10:40:03.553069+00:00",
+  "time_utc": "2026-12-14T12:36:40.715763+00:00",
   "cell": null,
   "seed": null,
-  "git_commit": "9b0d2dcd1ea3754b7c00778fc445d2b64534191c",
+  "git_commit": "357c9c8e83449661b54fcd5818eedacf1372048e",
   "git_dirty": true,
   "host": "vm",
   "os": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
   "machine": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "python": "3.13.18",
   "governor": "",
   "loadavg": [
    1.0,
-   0.81201171875,
-   0.41162109375
+   0.6923828125,
+   0.3173828125
   ],
   "packages": [
    "certifi==2026.11.20",
