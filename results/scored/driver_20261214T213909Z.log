@@ -25,3 +25,14 @@ pushed
 21:58:37 eval_P3 18 0630_eval_P3_RL_k1.0_e92.0_d6_s17 evaluated
 22:00:19 eval_P3 19 0631_eval_P3_RLpRstar_Cposthoc_k0.5_e53.0_d2_s14 evaluated
 22:01:42 eval_P3 20 0632_eval_P3_RLinloopRstar_C_k1.2_e13.0_d6_s11 evaluated
+pushed
+22:02:50 eval_P3 21 0633_eval_P3_RL_k0.5_e13.0_d2_s13 evaluated
+22:03:36 eval_P3 22 0624_eval_P3_robustMPCexploratorytime-limitedMILP_k0.5_e92.0_d6_s evaluated
+22:04:39 eval_P3 23 0634_eval_P3_RLpRstar_Cposthoc_k0.5_e0.0_d6_s16 evaluated
+22:05:31 eval_P3 24 0635_eval_P3_RLpRstar_Cposthoc_k0.5_e0.0_d2_s18 evaluated
+22:06:16 eval_P3 25 0636_eval_P3_RLinloopRstar_C_k1.2_e13.0_d2_s15 evaluated
+22:06:27 eval_P3 26 0638_eval_P3_F_k1.0_e92.0_d2_s evaluated
+22:07:13 eval_P3 27 0637_eval_P3_RLinloopRstar_C_k1.2_e53.0_d6_s11 evaluated
+22:08:07 eval_P3 28 0639_eval_P3_RLinloopRstar_C_k1.0_e0.0_d2_s12 evaluated
+22:08:29 eval_P3 29 0640_eval_P3_RL_k1.0_e0.0_d2_s17 evaluated
+22:09:41 eval_P3 30 0642_eval_P3_RL_k1.0_e0.0_d6_s16 evaluated
