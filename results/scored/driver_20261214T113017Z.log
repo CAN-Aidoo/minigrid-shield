@@ -28,3 +28,32 @@ See git-pull(1) for details.
 
     git pull <remote> <branch>
 WARNING: push not completed; results are committed locally
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+WARNING: push not completed; results are committed locally
+11:46:48 eval_P3 1 0407_eval_P3_robustMPCexploratorytime-limitedMILP_k1.0_e92.0_d2_s evaluated
+11:49:14 eval_P3 2 0413_eval_P3_randompRstar_C_k0.5_e92.0_d6_s23 evaluated
+11:50:25 eval_P3 3 0414_eval_P3_RL_k1.0_e92.0_d2_s11 evaluated
