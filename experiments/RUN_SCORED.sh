@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 WALL="${WALL:-3000}"; GRACE="${GRACE:-600}"; VENV="${VENV:-/tmp/rlvenv}"; PY="$VENV/bin/python"
-export COMMIT_TRAILER="${COMMIT_TRAILER:-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>}"
+export COMMIT_TRAILER="${COMMIT_TRAILER-}"   # no co-author trailer: commits are the author's own
 OUTDIR=results/scored; [ -n "${SCORED_DRYRUN:-}" ] && OUTDIR=results/pilot/scored_dryrun
 mkdir -p "$OUTDIR"; LOG="$OUTDIR/driver_$(date -u +%Y%m%dT%H%M%SZ).log"
 exec > >(tee -a "$LOG") 2>&1
