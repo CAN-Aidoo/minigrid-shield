@@ -24,3 +24,5 @@ pushed
 14:08:11 eval_P3 17 0446_eval_P3_RLpRstar_Cposthoc_k0.5_e0.0_d6_s12 evaluated
 14:10:11 eval_P3 18 0415_eval_P3_robustMPCexploratorytime-limitedMILP_k1.2_e53.0_d6_s evaluated
 14:10:30 eval_P3 19 0447_eval_P3_RLpRstar_Cposthoc_k1.2_e13.0_d2_s16 evaluated
+pushed
+time box reached after 2292s; re-run to resume
