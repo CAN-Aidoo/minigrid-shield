@@ -129,3 +129,31 @@ WARNING: push not completed; results are committed locally
 15:06:09 eval_P3 21 0469_eval_P3_RLpRstar_Cposthoc_k1.2_e53.0_d2_s14 evaluated
 15:07:27 eval_P3 22 0470_eval_P3_RL_k0.5_e92.0_d6_s13 evaluated
 15:09:28 eval_P3 23 0471_eval_P3_RLinloopRstar_C_k1.0_e13.0_d2_s14 evaluated
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+WARNING: push not completed; results are committed locally
+abandoned (no .done marker, will re-run): ['0462_eval_P3_robustMPCexploratorytime-limitedMILP_k0.5_e53.0_d2_s']
+time box reached after 2777s; re-run to resume
