@@ -71,3 +71,12 @@ Each extra day per stage costs about 111 cpu-s (0.00064 wall-days); the cap is r
 
 ## 6. Pilot cell
 `/tmp/rlvenv/bin/python experiments/run.py 1.2 53 2` ran end to end into `results/pilot/k1.2_e53_d2/` (60,000-step policies, DEV spare days 250-259, MPC on 3 days; wall about 15 min, of which MPC 596 s). A second cell (kappa 0.5, eps 13, d 6, 20,000 steps, 4 days, no MPC) exercised the undersized path (`results/pilot/k0.5_e13_d6/`). Both are pipeline checks, not results.
+
+## 5e. Execution fix, 2026-12-14 (Research Director; no PROTOCOL rule changed)
+MEASURED: from 2026-12-12 ~19:00 UTC to 2026-12-14 09:30 UTC no eval_P3 job finished. The two robust-MPC jobs at the head of the queue
+(20 days x ~288 decisions x up to ~0.95 s ~ 1.5 h each) never fit one 40-min session box + 5-min grace, were abandoned every session
+(no .done marker) and blocked both workers. Fix: evaluation jobs checkpoint per day (results/scored/partial/<job>.jsonl, committed with
+the session's results) and resume by day. Each day is an independent deterministic episode with a fresh controller, so resumed rows
+equal uninterrupted rows (tested: identical rows after a simulated kill with a torn last line; 57/57 tests pass). Scheduler estimate for
+MPC jobs lowered from 1,500 s to 300 s so they start; randomised job order unchanged. Quick validation re-runs automatically for this
+code state. Cost: about 38 hourly sessions without eval progress (time only; no result was affected or read).

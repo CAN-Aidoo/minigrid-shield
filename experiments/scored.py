@@ -81,9 +81,11 @@ def run_job(r):
         else: rows = jobs.evaluate_rows(p, lambda: KindShielded(GenOff(), "rstar"), [("ar1", days), ("worst", days)], err_bound_kw=26.0)
         jobs.save_job(OUT, name, dict(cell=dict(kappa=1.0, eps_kw=13, d=6), episodes=rows, n_A_gt_tau=int(sum(1 for x in rows if x["A"] > TAU_A))), label=label); return name, "stress"
     else: raise SystemExit("unknown controller " + ctl)
-    rows = jobs.evaluate_rows(p, make, nm)
+    ck = os.path.join(OUT, "partial", name + ".jsonl")                           # per-day checkpoint: a job longer than one session resumes by day
+    rows = jobs.evaluate_rows(p, make, nm, ckpt=ck)
     jobs.save_job(OUT, name, dict(cell=dict(kappa=k, eps_kw=e, d=d), seed=seed, wall_s=time.time() - t0, episodes=rows,
                                   n_certified_with_A=int(sum(1 for x in rows if x["certified"] and x["A"] > TAU_A))), label=label, seed=seed, cell=dict(kappa=k, eps_kw=e, d=d))
+    if os.path.exists(ck): os.remove(ck)                                          # job complete: the checkpoint is superseded by the job file
     return name, "evaluated"
 
 
@@ -116,7 +118,7 @@ def g2_status():
 EST = {"train_primary": 900, "train_secondary": 900, "eval_P3": 240}
 def est(r):
     if DRY: return 5
-    return 1500 if r["controller"].startswith("robust MPC") else (600 if r["controller"].startswith("stress") else EST.get(r["phase"], 300))
+    return 300 if r["controller"].startswith("robust MPC") else (600 if r["controller"].startswith("stress") else EST.get(r["phase"], 300))
 
 
 def guards(a):
