@@ -14,3 +14,5 @@ pushed
 04:52:16 eval_P3 8 0791_eval_P3_robustMPCexploratorytime-limitedMILP_k1.2_e13.0_d6_s evaluated
 04:53:50 eval_P3 9 0831_eval_P3_RLpRstar_Cposthoc_k0.5_e13.0_d6_s14 evaluated
 04:55:22 eval_P3 10 0832_eval_P3_RLpRstar_Cposthoc_k0.5_e53.0_d2_s15 evaluated
+pushed
+04:56:16 eval_P3 11 0833_eval_P3_RL_k0.5_e92.0_d6_s16 evaluated
