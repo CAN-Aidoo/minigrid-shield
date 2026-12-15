@@ -25,3 +25,14 @@ pushed
 00:50:22 eval_P3 18 0731_eval_P3_randompRstar_C_k1.2_e13.0_d6_s21 evaluated
 00:51:14 eval_P3 19 0733_eval_P3_RL_k1.0_e13.0_d6_s12 evaluated
 00:52:04 eval_P3 20 0732_eval_P3_randompRstar_C_k0.5_e53.0_d6_s24 evaluated
+pushed
+00:52:17 eval_P3 21 0735_eval_P3_LF_k1.2_e92.0_d2_s evaluated
+00:52:46 eval_P3 22 0734_eval_P3_RLpRstar_Cposthoc_k1.2_e53.0_d6_s15 evaluated
+00:54:29 eval_P3 23 0737_eval_P3_randompRstar_C_k1.0_e0.0_d6_s21 evaluated
+00:54:56 eval_P3 24 0736_eval_P3_stressRLpRstar_C8policies_k1.0_e13.0_d6_s11-18 stress
+00:56:02 eval_P3 25 0738_eval_P3_RLpRstar_Cposthoc_k1.2_e13.0_d6_s15 evaluated
+00:56:37 eval_P3 26 0739_eval_P3_randompRstar_C_k1.2_e13.0_d6_s25 evaluated
+00:57:26 eval_P3 27 0741_eval_P3_RL_k0.5_e92.0_d6_s15 evaluated
+00:57:52 eval_P3 28 0740_eval_P3_randompRstar_C_k1.0_e53.0_d2_s21 evaluated
+00:59:16 eval_P3 29 0743_eval_P3_RLpRstar_Cposthoc_k1.0_e53.0_d2_s15 evaluated
+00:59:20 eval_P3 30 0742_eval_P3_randompRstar_C_k1.0_e53.0_d6_s25 evaluated
