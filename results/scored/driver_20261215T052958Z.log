@@ -3,3 +3,10 @@ torch 2.15.0+cu132 sb3 2.9.2
 validation_quick already passed for this code state
 P4b (held-out) jobs locked: 724 (G2 status: open); never run by this driver
 pushed
+pushed
+06:04:00 eval_P3 1 0834_eval_P3_robustMPCexploratorytime-limitedMILP_k1.0_e92.0_d6_s evaluated
+06:05:07 eval_P3 2 0835_eval_P3_RL_k1.2_e92.0_d6_s13 evaluated
+06:06:12 eval_P3 3 0836_eval_P3_RL_k1.0_e0.0_d6_s11 evaluated
+06:07:53 eval_P3 4 0837_eval_P3_RLpRstar_Cposthoc_k0.5_e0.0_d6_s11 evaluated
+06:13:02 eval_P3 5 0830_eval_P3_robustMPCexploratorytime-limitedMILP_k1.0_e13.0_d6_s evaluated
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
