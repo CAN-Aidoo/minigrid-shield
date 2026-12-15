@@ -1,0 +1,32 @@
+% theory/proof.tex -- soundness and minimality of (R*, C) in the simulation model (theory-lead, 2026-12-15).
+% Full proof, assumptions, gaps and numerical checks: theory/proof.md, theory/check_proof.py. Paste after the definition
+% of C in Sec. III (uses \Rs, \cert, \eps, \pos, \TauA from main.tex). No hand-typed result numbers.
+\ifcsname proposition\endcsname\else\newtheorem{proposition}{Proposition}\fi
+\subsection{Soundness and minimality in the simulation model}\label{sec:proof}
+Let the generator be off at $t=0$, let $x_t$ be the true net load of a one-day episode of $T$ steps, and let
+$\nu_t=\pos{x_t-P_g\mathbb{1}[t\ge d]-P_{\mathrm{inv}}}$, a lower bound on any such controller's unserved power at step $t$.
+\begin{proposition}[Soundness]\label{prop:sound}
+Assume (i) $x_t\le u_t$ at every step, with one fixed bound sequence $u$; (ii) the window covers the episode, $H\ge T$;
+(iii) the recursion for $\Rs$ never clips at $s_{\max}$ at any step. Then for any inner policy the $\cert$-shielded controller
+coincides with $F$ until the shield first admits a candidate, and afterwards its unserved power at every step is at most
+$\nu_t$. Hence $A=0$ up to the implementation's tolerances (below $\TauA\kWh$ per day).
+\end{proposition}
+\begin{proposition}[Minimality]\label{prop:min}
+Under $x=u$ and a feasible window, starting $F$ from $\Rs-\delta$, $0<\delta\le\Rs-s_{\min}$, adds at least $\eta_d\delta$ of
+unserved energy compared with starting from $\Rs$.
+\end{proposition}
+\begin{IEEEproof}[Proof sketch]
+The plant step is monotone in net load. By induction over the window, $F$ keeps $s_k\ge r_k$ for every $x\le u$, so its
+battery always covers $\min(x_k-g^F_k,P_{\mathrm{inv}})$ and $F$ sheds only power-limited load.
+$\mathcal{C}$ keeps the invariant that every future step that the current fallback cannot reach with the generator, at or after
+$d$, has $u_k\le P_{\mathrm{inv}}$. At an admitted step the test on the current step and this invariant bound the unserved power
+by $\nu_t$. At a forced step the controller applies $F$, whose state was certified at the last admitted step over a window that,
+by (ii), covers the rest of the day; the invariant again turns $F$'s shortfall into $\nu_t$. Before the first admitted step the
+controller is $F$. Summing gives $U^{\mathrm{C}}\le U^{F}$ up to tolerance. For Proposition~\ref{prop:min}, the prefix attaining the maximum
+in~\eqref{eq:rstar} needs $\Rs-s_{\min}$ of net draw, and charging can only fall short of its credit, so a start $\delta$ lower
+leaves at least $\delta$ of stored energy, $\eta_d\delta$ delivered, unserved. The full proof and numerical checks on development days,
+including cases where removing the bound, the full-day window or $\mathcal{C}$ breaks the claim, are in
+\texttt{theory/proof.md}.
+\end{IEEEproof}
+Neither $s_0\ge\Rs_0$ nor $\mathcal{C}$ at $t=0$ is needed. The result concerns the discrete-time simulation model only; it
+excludes windows shorter than the episode, re-issued forecasts and errors outside $\eps$, and minimality is with respect to $F$.

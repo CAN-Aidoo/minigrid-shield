@@ -1,0 +1,140 @@
+{
+ "L0_plant_monotone_nonexpansive": {
+  "status": "PASS",
+  "samples": 50000,
+  "violations": {
+   "net_soc": 0,
+   "net_uns": 0,
+   "soc_mono": 0,
+   "soc_lip": 0,
+   "soc_uns": 0,
+   "served_lip": 0
+  },
+  "max_served_lip_excess": 5.400124791776761e-14
+ },
+ "L1_prefix_equals_recursion_when_feasible": {
+  "status": "PASS",
+  "windows": 4000,
+  "feasible": 3185,
+  "max_abs_diff_feasible": 1.3073986337985843e-12,
+  "recursion_above_prefix": 0,
+  "infeasible_windows_where_forms_differ": 791,
+  "synthetic_windows": 4000,
+  "synthetic_feasible": 4000,
+  "synthetic_feasible_mismatch": 0,
+  "synthetic_infeasible_forms_differ": 0
+ },
+ "L2_lemma1_fallback_sufficiency": {
+  "status": "PASS",
+  "feasible_windows": 1572,
+  "max_excess_kW": 1.1013412404281553e-12,
+  "invariant_soc_ge_r_violations": 0
+ },
+ "EF_L2_infeasible_window_full_battery": {
+  "status": "PASS (broke as expected)",
+  "infeasible_windows": 428,
+  "windows_with_energy_limited_shortfall_from_full_battery": 428
+ },
+ "L3_prop2_minimality_extra_unserved_ge_eta_d_delta": {
+  "status": "PASS",
+  "cuts_tested": 1566,
+  "min_ratio_extra_over_eta_d_delta": 0.9999999997489795,
+  "q2_decision_cuts": 386,
+  "q2_decision_survivors": 0
+ },
+ "L5_feasibility_and_value_monotone_in_window_and_rho": {
+  "status": "PASS",
+  "pairs": 2436,
+  "feasible_long_but_infeasible_short": 0,
+  "short_above_long": 0
+ },
+ "L6_nu_is_a_per_step_lower_bound_for_any_controller": {
+  "status": "PASS",
+  "episodes": 200,
+  "max_nu_minus_unserved": 0.0
+ },
+ "T1_theorem_per_step_and_A_on_episodes_satisfying_i_ii": {
+  "status": "PASS",
+  "episodes": 1500,
+  "cond_i_ii": 1141,
+  "certified": 1106,
+  "cert_without_iii": 35,
+  "cert_without_iv": 35,
+  "step_viol": 0,
+  "A_viol": 0,
+  "K_viol": 0,
+  "forced_steps": 333,
+  "c_blocked": 13121,
+  "max_step_excess_kW": 0.0,
+  "max_A_kWh": 0.0,
+  "eps_cells": 71,
+  "wall_s": 28.2
+ },
+ "T2_corollary_soc0_below_R0_still_A_zero": {
+  "status": "PASS",
+  "episodes": 600,
+  "below_R0": 445,
+  "A_viol": 0,
+  "forced_steps": 1978,
+  "prefix_mismatch": 0,
+  "max_A_kWh": 0.0,
+  "max_post_excess_kW": 0.0
+ },
+ "T3_excess_only_on_stale_forced_steps_any_H": {
+  "status": "PASS",
+  "episodes": 510,
+  "a_viol": 0,
+  "b_viol": 0,
+  "c_viol": 0,
+  "stale_steps": 1682,
+  "excess_on_stale_steps": 623,
+  "episodes_with_A_gt_tau": 24,
+  "A_gt_tau_without_stale_excess": 0
+ },
+ "T1b_official_metric_path_agrees": {
+  "status": "PASS",
+  "episodes": 40,
+  "U_mismatches": 0,
+  "certified": 23,
+  "max_A_certified_kWh": 0.0
+ },
+ "EF1_without_C_power_limited_shortfall": {
+  "status": "PASS (broke as expected)",
+  "certified": 80,
+  "A_gt_tau_without_C": 56,
+  "max_A_kWh": 29.97109452144416,
+  "A_gt_tau_with_C": 0
+ },
+ "EF2_errors_outside_eps": {
+  "status": "PASS (broke as expected)",
+  "episodes_ii_iii_iv": 115,
+  "A_gt_tau": 235,
+  "max_A_kWh": 129.59862219792817
+ },
+ "EF3_window_shorter_than_episode_H36": {
+  "status": "PASS (broke as expected)",
+  "certified_with_H36": 40,
+  "A_gt_tau": 30,
+  "max_A_kWh": 152.01908432498718
+ },
+ "EF4_two_day_episode_H288": {
+  "status": "NOT DEMONSTRATED",
+  "certified_2day": 80,
+  "A_gt_tau": 0,
+  "max_A_kWh": 0.0
+ },
+ "EF5_R_infeasible_on_some_step": {
+  "status": "NOT DEMONSTRATED",
+  "infeasible_episodes": 40,
+  "A_gt_tau": 0,
+  "max_A_kWh": 0.0
+ },
+ "_meta": {
+  "seeds": "development only: 0-199, 210-299",
+  "quick": false,
+  "wall_s": 103.6,
+  "rng_seed": 20261215,
+  "tol_kW": 1e-09,
+  "tau_A_kWh": 1e-06
+ }
+}
