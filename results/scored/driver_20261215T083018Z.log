@@ -25,3 +25,6 @@ pushed
 08:52:19 eval_P3 18 0931_eval_P3_RLinloopRstar_C_k1.2_e0.0_d6_s11 evaluated
 08:53:58 eval_P3 19 0932_eval_P3_RLpRstar_Cposthoc_k1.0_e13.0_d2_s15 evaluated
 08:55:03 eval_P3 20 0933_eval_P3_RL_k1.2_e92.0_d2_s13 evaluated
+pushed
+08:55:07 eval_P3 21 0934_eval_P3_Q2tightness_k1.2_e13.0_d2_s q2
+08:57:06 eval_P3 22 0935_eval_P3_RLpRstar_Cposthoc_k1.2_e0.0_d6_s14 evaluated
