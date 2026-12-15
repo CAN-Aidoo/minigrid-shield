@@ -10,3 +10,5 @@ pushed
 06:07:53 eval_P3 4 0837_eval_P3_RLpRstar_Cposthoc_k0.5_e0.0_d6_s11 evaluated
 06:13:02 eval_P3 5 0830_eval_P3_robustMPCexploratorytime-limitedMILP_k1.0_e13.0_d6_s evaluated
 HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+pushed
+time box reached after 2532s; re-run to resume
