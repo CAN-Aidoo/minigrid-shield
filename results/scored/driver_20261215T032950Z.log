@@ -14,3 +14,14 @@ pushed
 03:43:39 eval_P3 8 0801_eval_P3_RLpffposthoc_k1.2_e13.0_d6_s18 evaluated
 03:43:42 eval_P3 9 0802_eval_P3_Q2tightness_k1.0_e13.0_d6_s q2
 03:45:20 eval_P3 10 0803_eval_P3_RLpRstar_Cposthoc_k1.0_e13.0_d2_s14 evaluated
+pushed
+03:47:40 eval_P3 11 0804_eval_P3_RLpffposthoc_k1.2_e0.0_d2_s11 evaluated
+03:49:19 eval_P3 12 0805_eval_P3_RLpRstar_Cposthoc_k0.5_e13.0_d2_s17 evaluated
+03:49:22 eval_P3 13 0806_eval_P3_Q2tightness_k1.2_e92.0_d6_s q2
+03:50:21 eval_P3 14 0807_eval_P3_RL_k1.2_e13.0_d2_s16 evaluated
+03:51:52 eval_P3 15 0808_eval_P3_RLpRstar_Cposthoc_k1.0_e13.0_d2_s17 evaluated
+03:53:30 eval_P3 16 0809_eval_P3_RLpRstar_Cposthoc_k1.0_e53.0_d6_s11 evaluated
+03:55:04 eval_P3 17 0810_eval_P3_RLpRstar_Cposthoc_k0.5_e53.0_d2_s12 evaluated
+03:55:58 eval_P3 18 0811_eval_P3_RL_k0.5_e53.0_d6_s15 evaluated
+03:57:36 eval_P3 19 0812_eval_P3_randompRstar_C_k1.0_e13.0_d2_s25 evaluated
+03:58:32 eval_P3 20 0813_eval_P3_RL_k1.0_e0.0_d2_s15 evaluated
