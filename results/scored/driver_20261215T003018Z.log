@@ -47,3 +47,8 @@ pushed
 01:05:12 eval_P3 38 0750_eval_P3_RLpRstar_Cposthoc_k1.2_e0.0_d6_s16 evaluated
 01:05:26 eval_P3 39 0753_eval_P3_LF_k1.2_e53.0_d6_s evaluated
 01:06:00 eval_P3 40 0752_eval_P3_RL_k1.2_e92.0_d6_s15 evaluated
+pushed
+01:06:43 eval_P3 41 0754_eval_P3_RLinloopRstar_C_k1.2_e13.0_d2_s12 evaluated
+01:07:05 eval_P3 42 0755_eval_P3_RL_k1.0_e0.0_d2_s11 evaluated
+01:08:07 eval_P3 43 0757_eval_P3_RL_k1.2_e53.0_d6_s13 evaluated
+01:08:18 eval_P3 44 0756_eval_P3_RLpRstar_Cposthoc_k1.2_e92.0_d2_s15 evaluated
