@@ -36,3 +36,14 @@ pushed
 06:49:35 eval_P3 28 0866_eval_P3_RL_k1.2_e92.0_d6_s16 evaluated
 06:49:54 eval_P3 29 0863_eval_P3_RLpffposthoc_k1.2_e53.0_d2_s13 evaluated
 06:51:21 eval_P3 30 0867_eval_P3_RLpRstar_Cposthoc_k1.2_e0.0_d6_s12 evaluated
+pushed
+06:52:18 eval_P3 31 0868_eval_P3_RLpffposthoc_k1.2_e53.0_d6_s13 evaluated
+06:52:32 eval_P3 32 0870_eval_P3_LF_k1.0_e13.0_d6_s evaluated
+06:53:23 eval_P3 33 0869_eval_P3_randompRstar_C_k0.5_e53.0_d2_s23 evaluated
+06:54:01 eval_P3 34 0871_eval_P3_RLpRstar_Cposthoc_k0.5_e0.0_d2_s15 evaluated
+06:54:59 eval_P3 35 0873_eval_P3_RL_k0.5_e13.0_d6_s17 evaluated
+06:57:20 eval_P3 36 0874_eval_P3_RLpffposthoc_k1.2_e53.0_d2_s16 evaluated
+06:57:33 eval_P3 37 0875_eval_P3_LF_k1.2_e13.0_d6_s evaluated
+06:58:54 eval_P3 38 0876_eval_P3_RLinloopRstar_C_k1.0_e0.0_d6_s14 evaluated
+06:59:50 eval_P3 39 0877_eval_P3_RL_k1.2_e92.0_d2_s16 evaluated
+07:00:49 eval_P3 40 0878_eval_P3_RL_k0.5_e53.0_d6_s18 evaluated
