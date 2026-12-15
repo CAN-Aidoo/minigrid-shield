@@ -36,3 +36,5 @@ pushed
 08:06:08 eval_P3 28 0910_eval_P3_randompRstar_C_k1.0_e13.0_d6_s21 evaluated
 08:06:11 eval_P3 29 0911_eval_P3_Q2tightness_k1.0_e0.0_d6_s q2
 08:07:53 eval_P3 30 0912_eval_P3_RLpRstar_Cposthoc_k1.0_e0.0_d6_s14 evaluated
+pushed
+08:15:59 eval_P3 31 0872_eval_P3_robustMPCexploratorytime-limitedMILP_k1.2_e92.0_d6_s evaluated
