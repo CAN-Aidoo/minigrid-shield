@@ -3,3 +3,14 @@ torch 2.15.0+cu132 sb3 2.9.2
 validation_quick already passed for this code state
 P4b (held-out) jobs locked: 724 (G2 status: open); never run by this driver
 pushed
+pushed
+08:33:20 eval_P3 1 0913_eval_P3_randompRstar_C_k0.5_e0.0_d6_s25 evaluated
+08:33:26 eval_P3 2 0914_eval_P3_randompRstar_C_k0.5_e53.0_d6_s23 evaluated
+08:35:20 eval_P3 3 0915_eval_P3_RLpRstar_Cposthoc_k1.2_e13.0_d2_s15 evaluated
+08:36:00 eval_P3 4 0916_eval_P3_RLpffposthoc_k1.2_e53.0_d2_s17 evaluated
+08:36:28 eval_P3 5 0917_eval_P3_RL_k1.0_e13.0_d2_s16 evaluated
+08:38:23 eval_P3 6 0918_eval_P3_RLpffposthoc_k1.2_e53.0_d2_s14 evaluated
+08:40:44 eval_P3 7 0920_eval_P3_RLpffposthoc_k1.2_e92.0_d2_s11 evaluated
+08:41:43 eval_P3 8 0921_eval_P3_RL_k1.0_e13.0_d2_s12 evaluated
+08:41:53 eval_P3 9 0922_eval_P3_F_k0.5_e92.0_d6_s evaluated
+08:43:38 eval_P3 10 0923_eval_P3_RLpRstar_Cposthoc_k1.0_e13.0_d6_s18 evaluated
