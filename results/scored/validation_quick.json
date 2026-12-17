@@ -353,31 +353,31 @@
  },
  "label": "VALIDATION (development seeds only; instrument checks, not scored results)",
  "manifest": {
-  "time_utc": "2026-12-14T12:36:40.715763+00:00",
+  "time_utc": "2026-12-17T21:35:12.648351+00:00",
   "cell": null,
   "seed": null,
-  "git_commit": "357c9c8e83449661b54fcd5818eedacf1372048e",
+  "git_commit": "c095ee19e396970e5adc0ea96f11bef91b30d3cf",
   "git_dirty": true,
   "host": "vm",
-  "os": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "os": "Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39",
   "machine": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpu": "Intel(R) Xeon(R) Processor",
   "python": "3.13.18",
   "governor": "",
   "loadavg": [
-   1.0,
-   0.6923828125,
-   0.3173828125
+   0.99755859375,
+   0.65966796875,
+   0.2978515625
   ],
   "packages": [
    "certifi==2026.11.20",
    "charset-normalizer==3.5.3",
    "cloudpickle==3.1.2",
    "cuda-bindings==13.5.1",
-   "cuda-pathfinder==1.9.1",
+   "cuda-pathfinder==1.10.0",
    "cuda-toolkit==13.2.2",
    "Farama-Notifications==0.0.6",
-   "filelock==4.5.3",
+   "filelock==4.6.1",
    "fsspec==2026.9.0",
    "gymnasium==1.4.0",
    "h5py==3.16.0",
@@ -420,7 +420,7 @@
    "triton==3.9.0",
    "typing_extensions==4.16.0",
    "tzdata==2026.6",
-   "urllib3==2.8.0"
+   "urllib3==2.8.1"
   ],
   "file_sha256": {
    "analysis/design_calibration.json": "d3a950b48d898347b97602c72f235b483776968b0032efff333356f1c208b5c1",
@@ -432,7 +432,7 @@
    "experiments/q3_variance.py": "25f1bbe837636973f31dab9cbcb6d540cff818c8188c79ae316e8c9eb0e74aa2",
    "experiments/rl_eval.py": "d89614cea8fbe47f2508a1ca6addb0c9dfc0e2cc04c5f2f5ea7f6d4ad3b8993e",
    "experiments/run.py": "5aa6b0ca8208feb6fbd64d392d8b497147d87447bf58cc8d3e4b5602ef9c8fcf",
-   "experiments/scored.py": "85220a1c59fe67d7c86454f1e2fe0e197360d8a9a5ccd0fbdf5e71d6f0b86662",
+   "experiments/scored.py": "6aa9a39c8d6542477ce01a8cec40e106fef62930aaf041184dba3a3e9541b85e",
    "experiments/sim/__init__.py": "8ae99ce2347db3608554f3c113eab95103543556e53feb6aca06c46565b83e20",
    "experiments/sim/controllers.py": "b7f5a5e85f567dfc53f6b577be84626036df30a3e4c06a62a0debd275cf8a933",
    "experiments/sim/driver.py": "bfbc04ece8ba147b617606388878bb6395d480fbbaa47f51cc86d40780ccbc3a",
