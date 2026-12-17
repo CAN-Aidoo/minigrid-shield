@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One time-boxed session of the scored run, from a fresh clone, in a fresh container. Idempotent: finished jobs (json + matching .done) are skipped,
-# unfinished ones are redone, so schedule it repeatedly until the log prints "ALL DONE".
+# unfinished ones are redone, so schedule it repeatedly until the log prints "HELDOUT ALL DONE" (P3 prints "ALL DONE"; the held-out stage, results/scored_heldout/, runs after P3 and the timing benchmark, only while G2 is approved).
 #   bash experiments/RUN_SCORED.sh            (from anywhere inside the clone; override the box with WALL=seconds)
 # Environment: WALL (default 3000) scored.py time box; GRACE (default 600); VENV (default /tmp/rlvenv); SCORED_DRYRUN=1 for the DEV-day test.
 set -euo pipefail
@@ -11,8 +11,8 @@ OUTDIR=results/scored; [ -n "${SCORED_DRYRUN:-}" ] && OUTDIR=results/pilot/score
 mkdir -p "$OUTDIR"; LOG="$OUTDIR/driver_$(date -u +%Y%m%dT%H%M%SZ).log"
 exec > >(tee -a "$LOG") 2>&1
 echo "== RUN_SCORED $(date -u +%FT%TZ) commit $(git rev-parse --short HEAD) wall box ${WALL}s"
-git config user.email >/dev/null || git config user.email "canlabs-runner@users.noreply.github.com"
-git config user.name  >/dev/null || git config user.name "canlabs scored runner"
+git config user.email >/dev/null || { echo "REFUSING: git user.email/user.name not configured in this clone (set them to the committer before scheduling)"; exit 4; }
+git config user.name  >/dev/null || { echo "REFUSING: git user.name not configured"; exit 4; }
 # 1. environment (skipped when the pinned packages are already importable)
 if ! "$PY" -c "import numpy, scipy, pandas, pvlib, torch, stable_baselines3, gymnasium" 2>/dev/null; then
   python3 -m venv "$VENV"; "$VENV/bin/pip" install --quiet --upgrade pip; "$VENV/bin/pip" install --quiet -r experiments/requirements.txt

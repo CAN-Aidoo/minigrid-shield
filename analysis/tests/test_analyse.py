@@ -89,7 +89,14 @@ def test_incomplete_and_insufficient():
 
 
 def test_heldout_refused_while_g2_open():
-    assert not A.g2_approved()
+    _orig = A.g2_approved; A.g2_approved = lambda *a, **k: False      # simulate G2 open (the real gate is approved since 2026-12-17)
+    try:
+        _check_refused()
+    finally:
+        A.g2_approved = _orig
+
+
+def _check_refused():
     assert A.main(["--stage", "p4b", "--results", JOBS, "--heldout-results", JOBS, "--plan", PLAN, "--out", os.path.join(_TMP, "o3"),
                    "--numbers", os.path.join(_TMP, "o3", "n.tex"), "--results-md", os.path.join(_TMP, "o3", "R.md")]) == 3
     assert not os.path.exists(os.path.join(_TMP, "o3", "n.tex"))
