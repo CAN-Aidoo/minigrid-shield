@@ -12,3 +12,4 @@ Class: note · Limit: 12 instances, 4 concurrent
 | 2026-12-08 | P1 | research-director | charter-steward (general-purpose, opus) | 1 | G1 charter review |
 | 2026-12-15 | P3/P5 | research-director | paper-writer (general-purpose, opus) | 1 | blind IEEE L-CSS draft with numbers.tex macros |
 | 2026-12-15 | P5 | research-director | theory-lead (general-purpose, opus) | 1 | proof of (R*, C) soundness + numerical lemma checks |
+| 2026-12-17 | P4 | research-director | reproducibility auditor (general-purpose, opus) | 1 | G2 audit (fresh clone, byte-identical rebuild, job re-runs) |
