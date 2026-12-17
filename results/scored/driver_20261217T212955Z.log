@@ -30,3 +30,6 @@ P4b (held-out) jobs: 724; G2 status: approved -> run after all eval_P3 and the t
 pushed
 pushed
 pushed
+pushed
+abandoned (no .done marker, will re-run): ['0981_eval_P4b_LOCKED_until_G2_robustMPCexploratorytime-limitedMILP_k1.0_e13.0_d2_s', '0982_eval_P4b_LOCKED_until_G2_robustMPCexploratorytime-limitedMILP_k1.2_e92.0_d2_s']
+time box reached after 2703s; re-run to resume
