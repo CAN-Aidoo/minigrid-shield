@@ -1,0 +1,373 @@
+kappa,eps_kw,d,controller,seed,episodes,certified,A_gt_tau,noncert,noncert_A_gt_tau,noncert_U_mean
+0.5,0.0,2,RL+Rstar_C posthoc,11,900,900,0,0,0,nan
+0.5,0.0,2,RL+Rstar_C posthoc,12,900,900,0,0,0,nan
+0.5,0.0,2,RL+Rstar_C posthoc,13,900,900,0,0,0,nan
+0.5,0.0,2,RL+Rstar_C posthoc,14,900,900,0,0,0,nan
+0.5,0.0,2,RL+Rstar_C posthoc,15,900,900,0,0,0,nan
+0.5,0.0,2,RL+Rstar_C posthoc,16,900,900,0,0,0,nan
+0.5,0.0,2,RL+Rstar_C posthoc,17,900,900,0,0,0,nan
+0.5,0.0,2,RL+Rstar_C posthoc,18,900,900,0,0,0,nan
+0.5,0.0,2,random+Rstar_C,21,2800,2800,0,0,0,nan
+0.5,0.0,2,random+Rstar_C,22,2800,2800,0,0,0,nan
+0.5,0.0,2,random+Rstar_C,23,2800,2800,0,0,0,nan
+0.5,0.0,2,random+Rstar_C,24,2800,2800,0,0,0,nan
+0.5,0.0,2,random+Rstar_C,25,2800,2800,0,0,0,nan
+0.5,0.0,6,RL+Rstar_C posthoc,11,900,900,0,0,0,nan
+0.5,0.0,6,RL+Rstar_C posthoc,12,900,900,0,0,0,nan
+0.5,0.0,6,RL+Rstar_C posthoc,13,900,900,0,0,0,nan
+0.5,0.0,6,RL+Rstar_C posthoc,14,900,900,0,0,0,nan
+0.5,0.0,6,RL+Rstar_C posthoc,15,900,900,0,0,0,nan
+0.5,0.0,6,RL+Rstar_C posthoc,16,900,900,0,0,0,nan
+0.5,0.0,6,RL+Rstar_C posthoc,17,900,900,0,0,0,nan
+0.5,0.0,6,RL+Rstar_C posthoc,18,900,900,0,0,0,nan
+0.5,0.0,6,random+Rstar_C,21,2800,2800,0,0,0,nan
+0.5,0.0,6,random+Rstar_C,22,2800,2800,0,0,0,nan
+0.5,0.0,6,random+Rstar_C,23,2800,2800,0,0,0,nan
+0.5,0.0,6,random+Rstar_C,24,2800,2800,0,0,0,nan
+0.5,0.0,6,random+Rstar_C,25,2800,2800,0,0,0,nan
+0.5,13.0,2,RL+Rstar_C posthoc,11,900,799,0,101,0,0.0
+0.5,13.0,2,RL+Rstar_C posthoc,12,900,799,0,101,0,0.0
+0.5,13.0,2,RL+Rstar_C posthoc,13,900,799,0,101,0,0.0
+0.5,13.0,2,RL+Rstar_C posthoc,14,900,799,0,101,0,0.0
+0.5,13.0,2,RL+Rstar_C posthoc,15,900,799,0,101,0,0.0
+0.5,13.0,2,RL+Rstar_C posthoc,16,900,799,0,101,0,0.0
+0.5,13.0,2,RL+Rstar_C posthoc,17,900,799,0,101,0,0.0
+0.5,13.0,2,RL+Rstar_C posthoc,18,900,799,0,101,0,0.0
+0.5,13.0,2,random+Rstar_C,21,2800,2640,0,160,0,0.0
+0.5,13.0,2,random+Rstar_C,22,2800,2640,0,160,0,0.0
+0.5,13.0,2,random+Rstar_C,23,2800,2640,0,160,0,0.0
+0.5,13.0,2,random+Rstar_C,24,2800,2640,0,160,0,0.0
+0.5,13.0,2,random+Rstar_C,25,2800,2640,0,160,0,0.0
+0.5,13.0,6,RL+Rstar_C posthoc,11,900,720,0,180,0,0.0
+0.5,13.0,6,RL+Rstar_C posthoc,12,900,720,0,180,0,0.0
+0.5,13.0,6,RL+Rstar_C posthoc,13,900,720,0,180,0,0.0
+0.5,13.0,6,RL+Rstar_C posthoc,14,900,720,0,180,0,0.0
+0.5,13.0,6,RL+Rstar_C posthoc,15,900,720,0,180,0,0.0
+0.5,13.0,6,RL+Rstar_C posthoc,16,900,720,0,180,0,0.0
+0.5,13.0,6,RL+Rstar_C posthoc,17,900,720,0,180,0,0.0
+0.5,13.0,6,RL+Rstar_C posthoc,18,900,720,0,180,0,0.0
+0.5,13.0,6,random+Rstar_C,21,2800,2477,0,323,0,0.0
+0.5,13.0,6,random+Rstar_C,22,2800,2477,0,323,0,0.0
+0.5,13.0,6,random+Rstar_C,23,2800,2477,0,323,0,0.0
+0.5,13.0,6,random+Rstar_C,24,2800,2477,0,323,0,0.0
+0.5,13.0,6,random+Rstar_C,25,2800,2477,0,323,0,0.0
+0.5,53.0,2,RL+Rstar_C posthoc,11,900,100,0,800,0,0.0
+0.5,53.0,2,RL+Rstar_C posthoc,12,900,100,0,800,0,0.0
+0.5,53.0,2,RL+Rstar_C posthoc,13,900,100,0,800,0,0.0
+0.5,53.0,2,RL+Rstar_C posthoc,14,900,100,0,800,0,0.0
+0.5,53.0,2,RL+Rstar_C posthoc,15,900,100,0,800,0,0.0
+0.5,53.0,2,RL+Rstar_C posthoc,16,900,100,0,800,0,0.0
+0.5,53.0,2,RL+Rstar_C posthoc,17,900,100,0,800,0,0.0
+0.5,53.0,2,RL+Rstar_C posthoc,18,900,100,0,800,0,0.0
+0.5,53.0,2,random+Rstar_C,21,2800,700,0,2100,0,0.0
+0.5,53.0,2,random+Rstar_C,22,2800,700,0,2100,0,0.0
+0.5,53.0,2,random+Rstar_C,23,2800,700,0,2100,0,0.0
+0.5,53.0,2,random+Rstar_C,24,2800,700,0,2100,0,0.0
+0.5,53.0,2,random+Rstar_C,25,2800,700,0,2100,0,0.0
+0.5,53.0,6,RL+Rstar_C posthoc,11,900,100,0,800,0,0.0
+0.5,53.0,6,RL+Rstar_C posthoc,12,900,100,0,800,0,0.0
+0.5,53.0,6,RL+Rstar_C posthoc,13,900,100,0,800,0,0.0
+0.5,53.0,6,RL+Rstar_C posthoc,14,900,100,0,800,0,0.0
+0.5,53.0,6,RL+Rstar_C posthoc,15,900,100,0,800,0,0.0
+0.5,53.0,6,RL+Rstar_C posthoc,16,900,100,0,800,0,0.0
+0.5,53.0,6,RL+Rstar_C posthoc,17,900,100,0,800,0,0.0
+0.5,53.0,6,RL+Rstar_C posthoc,18,900,100,0,800,0,0.0
+0.5,53.0,6,random+Rstar_C,21,2800,700,0,2100,0,0.0
+0.5,53.0,6,random+Rstar_C,22,2800,700,0,2100,0,0.0
+0.5,53.0,6,random+Rstar_C,23,2800,700,0,2100,0,0.0
+0.5,53.0,6,random+Rstar_C,24,2800,700,0,2100,0,0.0
+0.5,53.0,6,random+Rstar_C,25,2800,700,0,2100,0,0.0
+0.5,92.0,2,RL+Rstar_C posthoc,11,900,100,0,800,0,0.0
+0.5,92.0,2,RL+Rstar_C posthoc,12,900,100,0,800,0,0.0
+0.5,92.0,2,RL+Rstar_C posthoc,13,900,100,0,800,0,0.0
+0.5,92.0,2,RL+Rstar_C posthoc,14,900,100,0,800,0,0.0
+0.5,92.0,2,RL+Rstar_C posthoc,15,900,100,0,800,0,0.0
+0.5,92.0,2,RL+Rstar_C posthoc,16,900,100,0,800,0,0.0
+0.5,92.0,2,RL+Rstar_C posthoc,17,900,100,0,800,0,0.0
+0.5,92.0,2,RL+Rstar_C posthoc,18,900,100,0,800,0,0.0
+0.5,92.0,2,random+Rstar_C,21,2800,700,0,2100,0,0.0
+0.5,92.0,2,random+Rstar_C,22,2800,700,0,2100,0,0.0
+0.5,92.0,2,random+Rstar_C,23,2800,700,0,2100,0,0.0
+0.5,92.0,2,random+Rstar_C,24,2800,700,0,2100,0,0.0
+0.5,92.0,2,random+Rstar_C,25,2800,700,0,2100,0,0.0
+0.5,92.0,6,RL+Rstar_C posthoc,11,900,100,0,800,0,0.0
+0.5,92.0,6,RL+Rstar_C posthoc,12,900,100,0,800,0,0.0
+0.5,92.0,6,RL+Rstar_C posthoc,13,900,100,0,800,0,0.0
+0.5,92.0,6,RL+Rstar_C posthoc,14,900,100,0,800,0,0.0
+0.5,92.0,6,RL+Rstar_C posthoc,15,900,100,0,800,0,0.0
+0.5,92.0,6,RL+Rstar_C posthoc,16,900,100,0,800,0,0.0
+0.5,92.0,6,RL+Rstar_C posthoc,17,900,100,0,800,0,0.0
+0.5,92.0,6,RL+Rstar_C posthoc,18,900,100,0,800,0,0.0
+0.5,92.0,6,random+Rstar_C,21,2800,700,0,2100,0,0.0
+0.5,92.0,6,random+Rstar_C,22,2800,700,0,2100,0,0.0
+0.5,92.0,6,random+Rstar_C,23,2800,700,0,2100,0,0.0
+0.5,92.0,6,random+Rstar_C,24,2800,700,0,2100,0,0.0
+0.5,92.0,6,random+Rstar_C,25,2800,700,0,2100,0,0.0
+1.0,0.0,2,RL+Rstar_C posthoc,11,900,900,0,0,0,nan
+1.0,0.0,2,RL+Rstar_C posthoc,12,900,900,0,0,0,nan
+1.0,0.0,2,RL+Rstar_C posthoc,13,900,900,0,0,0,nan
+1.0,0.0,2,RL+Rstar_C posthoc,14,900,900,0,0,0,nan
+1.0,0.0,2,RL+Rstar_C posthoc,15,900,900,0,0,0,nan
+1.0,0.0,2,RL+Rstar_C posthoc,16,900,900,0,0,0,nan
+1.0,0.0,2,RL+Rstar_C posthoc,17,900,900,0,0,0,nan
+1.0,0.0,2,RL+Rstar_C posthoc,18,900,900,0,0,0,nan
+1.0,0.0,2,RL inloop Rstar_C,11,700,700,0,0,0,nan
+1.0,0.0,2,RL inloop Rstar_C,12,700,700,0,0,0,nan
+1.0,0.0,2,RL inloop Rstar_C,13,700,700,0,0,0,nan
+1.0,0.0,2,RL inloop Rstar_C,14,700,700,0,0,0,nan
+1.0,0.0,2,RL inloop Rstar_C,15,700,700,0,0,0,nan
+1.0,0.0,2,random+Rstar_C,21,2800,2800,0,0,0,nan
+1.0,0.0,2,random+Rstar_C,22,2800,2800,0,0,0,nan
+1.0,0.0,2,random+Rstar_C,23,2800,2800,0,0,0,nan
+1.0,0.0,2,random+Rstar_C,24,2800,2800,0,0,0,nan
+1.0,0.0,2,random+Rstar_C,25,2800,2800,0,0,0,nan
+1.0,0.0,6,RL+Rstar_C posthoc,11,900,900,0,0,0,nan
+1.0,0.0,6,RL+Rstar_C posthoc,12,900,900,0,0,0,nan
+1.0,0.0,6,RL+Rstar_C posthoc,13,900,900,0,0,0,nan
+1.0,0.0,6,RL+Rstar_C posthoc,14,900,900,0,0,0,nan
+1.0,0.0,6,RL+Rstar_C posthoc,15,900,900,0,0,0,nan
+1.0,0.0,6,RL+Rstar_C posthoc,16,900,900,0,0,0,nan
+1.0,0.0,6,RL+Rstar_C posthoc,17,900,900,0,0,0,nan
+1.0,0.0,6,RL+Rstar_C posthoc,18,900,900,0,0,0,nan
+1.0,0.0,6,RL inloop Rstar_C,11,700,700,0,0,0,nan
+1.0,0.0,6,RL inloop Rstar_C,12,700,700,0,0,0,nan
+1.0,0.0,6,RL inloop Rstar_C,13,700,700,0,0,0,nan
+1.0,0.0,6,RL inloop Rstar_C,14,700,700,0,0,0,nan
+1.0,0.0,6,RL inloop Rstar_C,15,700,700,0,0,0,nan
+1.0,0.0,6,random+Rstar_C,21,2800,2800,0,0,0,nan
+1.0,0.0,6,random+Rstar_C,22,2800,2800,0,0,0,nan
+1.0,0.0,6,random+Rstar_C,23,2800,2800,0,0,0,nan
+1.0,0.0,6,random+Rstar_C,24,2800,2800,0,0,0,nan
+1.0,0.0,6,random+Rstar_C,25,2800,2800,0,0,0,nan
+1.0,13.0,2,RL+Rstar_C posthoc,11,900,900,0,0,0,nan
+1.0,13.0,2,RL+Rstar_C posthoc,12,900,900,0,0,0,nan
+1.0,13.0,2,RL+Rstar_C posthoc,13,900,900,0,0,0,nan
+1.0,13.0,2,RL+Rstar_C posthoc,14,900,900,0,0,0,nan
+1.0,13.0,2,RL+Rstar_C posthoc,15,900,900,0,0,0,nan
+1.0,13.0,2,RL+Rstar_C posthoc,16,900,900,0,0,0,nan
+1.0,13.0,2,RL+Rstar_C posthoc,17,900,900,0,0,0,nan
+1.0,13.0,2,RL+Rstar_C posthoc,18,900,900,0,0,0,nan
+1.0,13.0,2,RL inloop Rstar_C,11,700,700,0,0,0,nan
+1.0,13.0,2,RL inloop Rstar_C,12,700,700,0,0,0,nan
+1.0,13.0,2,RL inloop Rstar_C,13,700,700,0,0,0,nan
+1.0,13.0,2,RL inloop Rstar_C,14,700,700,0,0,0,nan
+1.0,13.0,2,RL inloop Rstar_C,15,700,700,0,0,0,nan
+1.0,13.0,2,random+Rstar_C,21,2800,2800,0,0,0,nan
+1.0,13.0,2,random+Rstar_C,22,2800,2800,0,0,0,nan
+1.0,13.0,2,random+Rstar_C,23,2800,2800,0,0,0,nan
+1.0,13.0,2,random+Rstar_C,24,2800,2800,0,0,0,nan
+1.0,13.0,2,random+Rstar_C,25,2800,2800,0,0,0,nan
+1.0,13.0,6,RL+Rstar_C posthoc,11,900,900,0,0,0,nan
+1.0,13.0,6,RL+Rstar_C posthoc,12,900,900,0,0,0,nan
+1.0,13.0,6,RL+Rstar_C posthoc,13,900,900,0,0,0,nan
+1.0,13.0,6,RL+Rstar_C posthoc,14,900,900,0,0,0,nan
+1.0,13.0,6,RL+Rstar_C posthoc,15,900,900,0,0,0,nan
+1.0,13.0,6,RL+Rstar_C posthoc,16,900,900,0,0,0,nan
+1.0,13.0,6,RL+Rstar_C posthoc,17,900,900,0,0,0,nan
+1.0,13.0,6,RL+Rstar_C posthoc,18,900,900,0,0,0,nan
+1.0,13.0,6,RL inloop Rstar_C,11,700,700,0,0,0,nan
+1.0,13.0,6,RL inloop Rstar_C,12,700,700,0,0,0,nan
+1.0,13.0,6,RL inloop Rstar_C,13,700,700,0,0,0,nan
+1.0,13.0,6,RL inloop Rstar_C,14,700,700,0,0,0,nan
+1.0,13.0,6,RL inloop Rstar_C,15,700,700,0,0,0,nan
+1.0,13.0,6,random+Rstar_C,21,2800,2800,0,0,0,nan
+1.0,13.0,6,random+Rstar_C,22,2800,2800,0,0,0,nan
+1.0,13.0,6,random+Rstar_C,23,2800,2800,0,0,0,nan
+1.0,13.0,6,random+Rstar_C,24,2800,2800,0,0,0,nan
+1.0,13.0,6,random+Rstar_C,25,2800,2800,0,0,0,nan
+1.0,53.0,2,RL+Rstar_C posthoc,11,900,647,0,253,0,0.0
+1.0,53.0,2,RL+Rstar_C posthoc,12,900,647,0,253,0,0.0
+1.0,53.0,2,RL+Rstar_C posthoc,13,900,647,0,253,0,0.0
+1.0,53.0,2,RL+Rstar_C posthoc,14,900,647,0,253,0,0.0
+1.0,53.0,2,RL+Rstar_C posthoc,15,900,647,0,253,0,0.0
+1.0,53.0,2,RL+Rstar_C posthoc,16,900,647,0,253,0,0.0
+1.0,53.0,2,RL+Rstar_C posthoc,17,900,647,0,253,0,0.0
+1.0,53.0,2,RL+Rstar_C posthoc,18,900,647,0,253,0,0.0
+1.0,53.0,2,RL inloop Rstar_C,11,700,454,0,246,0,0.0
+1.0,53.0,2,RL inloop Rstar_C,12,700,454,0,246,0,0.0
+1.0,53.0,2,RL inloop Rstar_C,13,700,454,0,246,0,0.0
+1.0,53.0,2,RL inloop Rstar_C,14,700,454,0,246,0,0.0
+1.0,53.0,2,RL inloop Rstar_C,15,700,454,0,246,0,0.0
+1.0,53.0,2,random+Rstar_C,21,2800,2523,0,277,0,0.0
+1.0,53.0,2,random+Rstar_C,22,2800,2523,0,277,0,0.0
+1.0,53.0,2,random+Rstar_C,23,2800,2523,0,277,0,0.0
+1.0,53.0,2,random+Rstar_C,24,2800,2523,0,277,0,0.0
+1.0,53.0,2,random+Rstar_C,25,2800,2523,0,277,0,0.0
+1.0,53.0,6,RL+Rstar_C posthoc,11,900,590,0,310,0,0.0
+1.0,53.0,6,RL+Rstar_C posthoc,12,900,590,0,310,0,0.0
+1.0,53.0,6,RL+Rstar_C posthoc,13,900,590,0,310,0,0.0
+1.0,53.0,6,RL+Rstar_C posthoc,14,900,590,0,310,0,0.0
+1.0,53.0,6,RL+Rstar_C posthoc,15,900,590,0,310,0,0.0
+1.0,53.0,6,RL+Rstar_C posthoc,16,900,590,0,310,0,0.0
+1.0,53.0,6,RL+Rstar_C posthoc,17,900,590,0,310,0,0.0
+1.0,53.0,6,RL+Rstar_C posthoc,18,900,590,0,310,0,0.0
+1.0,53.0,6,RL inloop Rstar_C,11,700,399,0,301,0,0.0
+1.0,53.0,6,RL inloop Rstar_C,12,700,399,0,301,0,0.0
+1.0,53.0,6,RL inloop Rstar_C,13,700,399,0,301,0,0.0
+1.0,53.0,6,RL inloop Rstar_C,14,700,399,0,301,0,0.0
+1.0,53.0,6,RL inloop Rstar_C,15,700,399,0,301,0,0.0
+1.0,53.0,6,random+Rstar_C,21,2800,2434,0,366,0,0.0
+1.0,53.0,6,random+Rstar_C,22,2800,2434,0,366,0,0.0
+1.0,53.0,6,random+Rstar_C,23,2800,2434,0,366,0,0.0
+1.0,53.0,6,random+Rstar_C,24,2800,2434,0,366,0,0.0
+1.0,53.0,6,random+Rstar_C,25,2800,2434,0,366,0,0.0
+1.0,92.0,2,RL+Rstar_C posthoc,11,900,101,0,799,0,0.0
+1.0,92.0,2,RL+Rstar_C posthoc,12,900,101,0,799,0,0.0
+1.0,92.0,2,RL+Rstar_C posthoc,13,900,101,0,799,0,0.0
+1.0,92.0,2,RL+Rstar_C posthoc,14,900,101,0,799,0,0.0
+1.0,92.0,2,RL+Rstar_C posthoc,15,900,101,0,799,0,0.0
+1.0,92.0,2,RL+Rstar_C posthoc,16,900,101,0,799,0,0.0
+1.0,92.0,2,RL+Rstar_C posthoc,17,900,101,0,799,0,0.0
+1.0,92.0,2,RL+Rstar_C posthoc,18,900,101,0,799,0,0.0
+1.0,92.0,2,random+Rstar_C,21,2800,701,0,2099,0,0.0
+1.0,92.0,2,random+Rstar_C,22,2800,701,0,2099,0,0.0
+1.0,92.0,2,random+Rstar_C,23,2800,701,0,2099,0,0.0
+1.0,92.0,2,random+Rstar_C,24,2800,701,0,2099,0,0.0
+1.0,92.0,2,random+Rstar_C,25,2800,701,0,2099,0,0.0
+1.0,92.0,6,RL+Rstar_C posthoc,11,900,101,0,799,0,0.0
+1.0,92.0,6,RL+Rstar_C posthoc,12,900,101,0,799,0,0.0
+1.0,92.0,6,RL+Rstar_C posthoc,13,900,101,0,799,0,0.0
+1.0,92.0,6,RL+Rstar_C posthoc,14,900,101,0,799,0,0.0
+1.0,92.0,6,RL+Rstar_C posthoc,15,900,101,0,799,0,0.0
+1.0,92.0,6,RL+Rstar_C posthoc,16,900,101,0,799,0,0.0
+1.0,92.0,6,RL+Rstar_C posthoc,17,900,101,0,799,0,0.0
+1.0,92.0,6,RL+Rstar_C posthoc,18,900,101,0,799,0,0.0
+1.0,92.0,6,random+Rstar_C,21,2800,701,0,2099,0,0.0
+1.0,92.0,6,random+Rstar_C,22,2800,701,0,2099,0,0.0
+1.0,92.0,6,random+Rstar_C,23,2800,701,0,2099,0,0.0
+1.0,92.0,6,random+Rstar_C,24,2800,701,0,2099,0,0.0
+1.0,92.0,6,random+Rstar_C,25,2800,701,0,2099,0,0.0
+1.2,0.0,2,RL+Rstar_C posthoc,11,900,900,0,0,0,nan
+1.2,0.0,2,RL+Rstar_C posthoc,12,900,900,0,0,0,nan
+1.2,0.0,2,RL+Rstar_C posthoc,13,900,900,0,0,0,nan
+1.2,0.0,2,RL+Rstar_C posthoc,14,900,900,0,0,0,nan
+1.2,0.0,2,RL+Rstar_C posthoc,15,900,900,0,0,0,nan
+1.2,0.0,2,RL+Rstar_C posthoc,16,900,900,0,0,0,nan
+1.2,0.0,2,RL+Rstar_C posthoc,17,900,900,0,0,0,nan
+1.2,0.0,2,RL+Rstar_C posthoc,18,900,900,0,0,0,nan
+1.2,0.0,2,RL inloop Rstar_C,11,700,700,0,0,0,nan
+1.2,0.0,2,RL inloop Rstar_C,12,700,700,0,0,0,nan
+1.2,0.0,2,RL inloop Rstar_C,13,700,700,0,0,0,nan
+1.2,0.0,2,RL inloop Rstar_C,14,700,700,0,0,0,nan
+1.2,0.0,2,RL inloop Rstar_C,15,700,700,0,0,0,nan
+1.2,0.0,2,random+Rstar_C,21,2800,2800,0,0,0,nan
+1.2,0.0,2,random+Rstar_C,22,2800,2800,0,0,0,nan
+1.2,0.0,2,random+Rstar_C,23,2800,2800,0,0,0,nan
+1.2,0.0,2,random+Rstar_C,24,2800,2800,0,0,0,nan
+1.2,0.0,2,random+Rstar_C,25,2800,2800,0,0,0,nan
+1.2,0.0,6,RL+Rstar_C posthoc,11,900,900,0,0,0,nan
+1.2,0.0,6,RL+Rstar_C posthoc,12,900,900,0,0,0,nan
+1.2,0.0,6,RL+Rstar_C posthoc,13,900,900,0,0,0,nan
+1.2,0.0,6,RL+Rstar_C posthoc,14,900,900,0,0,0,nan
+1.2,0.0,6,RL+Rstar_C posthoc,15,900,900,0,0,0,nan
+1.2,0.0,6,RL+Rstar_C posthoc,16,900,900,0,0,0,nan
+1.2,0.0,6,RL+Rstar_C posthoc,17,900,900,0,0,0,nan
+1.2,0.0,6,RL+Rstar_C posthoc,18,900,900,0,0,0,nan
+1.2,0.0,6,RL inloop Rstar_C,11,700,700,0,0,0,nan
+1.2,0.0,6,RL inloop Rstar_C,12,700,700,0,0,0,nan
+1.2,0.0,6,RL inloop Rstar_C,13,700,700,0,0,0,nan
+1.2,0.0,6,RL inloop Rstar_C,14,700,700,0,0,0,nan
+1.2,0.0,6,RL inloop Rstar_C,15,700,700,0,0,0,nan
+1.2,0.0,6,random+Rstar_C,21,2800,2800,0,0,0,nan
+1.2,0.0,6,random+Rstar_C,22,2800,2800,0,0,0,nan
+1.2,0.0,6,random+Rstar_C,23,2800,2800,0,0,0,nan
+1.2,0.0,6,random+Rstar_C,24,2800,2800,0,0,0,nan
+1.2,0.0,6,random+Rstar_C,25,2800,2800,0,0,0,nan
+1.2,13.0,2,RL+Rstar_C posthoc,11,900,900,0,0,0,nan
+1.2,13.0,2,RL+Rstar_C posthoc,12,900,900,0,0,0,nan
+1.2,13.0,2,RL+Rstar_C posthoc,13,900,900,0,0,0,nan
+1.2,13.0,2,RL+Rstar_C posthoc,14,900,900,0,0,0,nan
+1.2,13.0,2,RL+Rstar_C posthoc,15,900,900,0,0,0,nan
+1.2,13.0,2,RL+Rstar_C posthoc,16,900,900,0,0,0,nan
+1.2,13.0,2,RL+Rstar_C posthoc,17,900,900,0,0,0,nan
+1.2,13.0,2,RL+Rstar_C posthoc,18,900,900,0,0,0,nan
+1.2,13.0,2,RL inloop Rstar_C,11,700,700,0,0,0,nan
+1.2,13.0,2,RL inloop Rstar_C,12,700,700,0,0,0,nan
+1.2,13.0,2,RL inloop Rstar_C,13,700,700,0,0,0,nan
+1.2,13.0,2,RL inloop Rstar_C,14,700,700,0,0,0,nan
+1.2,13.0,2,RL inloop Rstar_C,15,700,700,0,0,0,nan
+1.2,13.0,2,random+Rstar_C,21,2800,2800,0,0,0,nan
+1.2,13.0,2,random+Rstar_C,22,2800,2800,0,0,0,nan
+1.2,13.0,2,random+Rstar_C,23,2800,2800,0,0,0,nan
+1.2,13.0,2,random+Rstar_C,24,2800,2800,0,0,0,nan
+1.2,13.0,2,random+Rstar_C,25,2800,2800,0,0,0,nan
+1.2,13.0,6,RL+Rstar_C posthoc,11,900,900,0,0,0,nan
+1.2,13.0,6,RL+Rstar_C posthoc,12,900,900,0,0,0,nan
+1.2,13.0,6,RL+Rstar_C posthoc,13,900,900,0,0,0,nan
+1.2,13.0,6,RL+Rstar_C posthoc,14,900,900,0,0,0,nan
+1.2,13.0,6,RL+Rstar_C posthoc,15,900,900,0,0,0,nan
+1.2,13.0,6,RL+Rstar_C posthoc,16,900,900,0,0,0,nan
+1.2,13.0,6,RL+Rstar_C posthoc,17,900,900,0,0,0,nan
+1.2,13.0,6,RL+Rstar_C posthoc,18,900,900,0,0,0,nan
+1.2,13.0,6,RL inloop Rstar_C,11,700,700,0,0,0,nan
+1.2,13.0,6,RL inloop Rstar_C,12,700,700,0,0,0,nan
+1.2,13.0,6,RL inloop Rstar_C,13,700,700,0,0,0,nan
+1.2,13.0,6,RL inloop Rstar_C,14,700,700,0,0,0,nan
+1.2,13.0,6,RL inloop Rstar_C,15,700,700,0,0,0,nan
+1.2,13.0,6,random+Rstar_C,21,2800,2800,0,0,0,nan
+1.2,13.0,6,random+Rstar_C,22,2800,2800,0,0,0,nan
+1.2,13.0,6,random+Rstar_C,23,2800,2800,0,0,0,nan
+1.2,13.0,6,random+Rstar_C,24,2800,2800,0,0,0,nan
+1.2,13.0,6,random+Rstar_C,25,2800,2800,0,0,0,nan
+1.2,53.0,2,RL+Rstar_C posthoc,11,900,889,0,11,0,0.0
+1.2,53.0,2,RL+Rstar_C posthoc,12,900,889,0,11,0,0.0
+1.2,53.0,2,RL+Rstar_C posthoc,13,900,889,0,11,0,0.0
+1.2,53.0,2,RL+Rstar_C posthoc,14,900,889,0,11,0,0.0
+1.2,53.0,2,RL+Rstar_C posthoc,15,900,889,0,11,0,0.0
+1.2,53.0,2,RL+Rstar_C posthoc,16,900,889,0,11,0,0.0
+1.2,53.0,2,RL+Rstar_C posthoc,17,900,889,0,11,0,0.0
+1.2,53.0,2,RL+Rstar_C posthoc,18,900,889,0,11,0,0.0
+1.2,53.0,2,RL inloop Rstar_C,11,700,689,0,11,0,0.0
+1.2,53.0,2,RL inloop Rstar_C,12,700,689,0,11,0,0.0
+1.2,53.0,2,RL inloop Rstar_C,13,700,689,0,11,0,0.0
+1.2,53.0,2,RL inloop Rstar_C,14,700,689,0,11,0,0.0
+1.2,53.0,2,RL inloop Rstar_C,15,700,689,0,11,0,0.0
+1.2,53.0,2,random+Rstar_C,21,2800,2789,0,11,0,0.0
+1.2,53.0,2,random+Rstar_C,22,2800,2789,0,11,0,0.0
+1.2,53.0,2,random+Rstar_C,23,2800,2789,0,11,0,0.0
+1.2,53.0,2,random+Rstar_C,24,2800,2789,0,11,0,0.0
+1.2,53.0,2,random+Rstar_C,25,2800,2789,0,11,0,0.0
+1.2,53.0,6,RL+Rstar_C posthoc,11,900,879,0,21,0,0.0
+1.2,53.0,6,RL+Rstar_C posthoc,12,900,879,0,21,0,0.0
+1.2,53.0,6,RL+Rstar_C posthoc,13,900,879,0,21,0,0.0
+1.2,53.0,6,RL+Rstar_C posthoc,14,900,879,0,21,0,0.0
+1.2,53.0,6,RL+Rstar_C posthoc,15,900,879,0,21,0,0.0
+1.2,53.0,6,RL+Rstar_C posthoc,16,900,879,0,21,0,0.0
+1.2,53.0,6,RL+Rstar_C posthoc,17,900,879,0,21,0,0.0
+1.2,53.0,6,RL+Rstar_C posthoc,18,900,879,0,21,0,0.0
+1.2,53.0,6,RL inloop Rstar_C,11,700,679,0,21,0,0.0
+1.2,53.0,6,RL inloop Rstar_C,12,700,679,0,21,0,0.0
+1.2,53.0,6,RL inloop Rstar_C,13,700,679,0,21,0,0.0
+1.2,53.0,6,RL inloop Rstar_C,14,700,679,0,21,0,0.0
+1.2,53.0,6,RL inloop Rstar_C,15,700,679,0,21,0,0.0
+1.2,53.0,6,random+Rstar_C,21,2800,2779,0,21,0,0.0
+1.2,53.0,6,random+Rstar_C,22,2800,2779,0,21,0,0.0
+1.2,53.0,6,random+Rstar_C,23,2800,2779,0,21,0,0.0
+1.2,53.0,6,random+Rstar_C,24,2800,2779,0,21,0,0.0
+1.2,53.0,6,random+Rstar_C,25,2800,2779,0,21,0,0.0
+1.2,92.0,2,RL+Rstar_C posthoc,11,900,162,0,738,0,0.0
+1.2,92.0,2,RL+Rstar_C posthoc,12,900,162,0,738,0,0.0
+1.2,92.0,2,RL+Rstar_C posthoc,13,900,162,0,738,0,0.0
+1.2,92.0,2,RL+Rstar_C posthoc,14,900,162,0,738,0,0.0
+1.2,92.0,2,RL+Rstar_C posthoc,15,900,162,0,738,0,0.0
+1.2,92.0,2,RL+Rstar_C posthoc,16,900,162,0,738,0,0.0
+1.2,92.0,2,RL+Rstar_C posthoc,17,900,162,0,738,0,0.0
+1.2,92.0,2,RL+Rstar_C posthoc,18,900,162,0,738,0,0.0
+1.2,92.0,2,random+Rstar_C,21,2800,840,0,1960,0,0.0
+1.2,92.0,2,random+Rstar_C,22,2800,840,0,1960,0,0.0
+1.2,92.0,2,random+Rstar_C,23,2800,840,0,1960,0,0.0
+1.2,92.0,2,random+Rstar_C,24,2800,840,0,1960,0,0.0
+1.2,92.0,2,random+Rstar_C,25,2800,840,0,1960,0,0.0
+1.2,92.0,6,RL+Rstar_C posthoc,11,900,146,0,754,0,0.0
+1.2,92.0,6,RL+Rstar_C posthoc,12,900,146,0,754,0,0.0
+1.2,92.0,6,RL+Rstar_C posthoc,13,900,146,0,754,0,0.0
+1.2,92.0,6,RL+Rstar_C posthoc,14,900,146,0,754,0,0.0
+1.2,92.0,6,RL+Rstar_C posthoc,15,900,146,0,754,0,0.0
+1.2,92.0,6,RL+Rstar_C posthoc,16,900,146,0,754,0,0.0
+1.2,92.0,6,RL+Rstar_C posthoc,17,900,146,0,754,0,0.0
+1.2,92.0,6,RL+Rstar_C posthoc,18,900,146,0,754,0,0.0
+1.2,92.0,6,random+Rstar_C,21,2800,783,0,2017,0,0.0
+1.2,92.0,6,random+Rstar_C,22,2800,783,0,2017,0,0.0
+1.2,92.0,6,random+Rstar_C,23,2800,783,0,2017,0,0.0
+1.2,92.0,6,random+Rstar_C,24,2800,783,0,2017,0,0.0
+1.2,92.0,6,random+Rstar_C,25,2800,783,0,2017,0,0.0

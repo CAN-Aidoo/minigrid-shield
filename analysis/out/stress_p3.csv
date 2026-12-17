@@ -1,0 +1,7 @@
+controller,mode,episodes,A_gt_tau,A_max,A_mean
+stress random+Rstar_C,ar1,500,325,12.6846848028,1.4969594046
+stress random+Rstar_C,worst,500,500,81.9936936827,36.0406263382
+stress genoff+Rstar_C,ar1,100,57,9.2687950714,1.1233562697
+stress genoff+Rstar_C,worst,100,100,63.3974905936,31.1475478552
+stress RL+Rstar_C (8 policies),ar1,800,7,4.4709829406,0.0210161461
+stress RL+Rstar_C (8 policies),worst,800,174,51.4258534397,2.864867931

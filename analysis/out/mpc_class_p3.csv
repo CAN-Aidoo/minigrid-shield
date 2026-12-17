@@ -1,0 +1,13 @@
+kappa,eps_kw,mpc_days,G_Rstar,G_Rstar_lo,G_Rstar_hi,G_MPC,G_MPC_lo,G_MPC_hi,diff_lo,diff_hi,gap_median,gap_p90,W1_gap_ok,cls,label
+1.2,0.0,20,nan,0.0581851622,inf,nan,-108.8039016541,inf,nan,nan,0.0185833759,0.8400662926,False,unclassified,"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+1.2,13.0,20,nan,0.1362358455,inf,nan,-71.4859198859,inf,nan,nan,0.0442047969,0.7845798746,False,unclassified,"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+1.2,53.0,20,nan,inf,inf,nan,inf,inf,nan,nan,0.0210880677,0.661895141,False,MPC inconclusive (gap),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+1.2,92.0,20,nan,inf,inf,nan,inf,inf,nan,nan,0.001747452,0.2064655924,False,MPC inconclusive (gap),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+1.0,0.0,20,nan,1.6077866562,inf,nan,-18.9330166658,inf,nan,nan,0.0152793343,0.8259381497,False,unclassified,"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+1.0,13.0,20,nan,inf,inf,nan,inf,inf,nan,nan,0.0407773845,0.702037965,False,MPC inconclusive (gap),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+1.0,53.0,20,nan,inf,inf,nan,inf,inf,nan,nan,0.0136030377,0.5759900502,False,MPC inconclusive (gap),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+1.0,92.0,20,nan,54.4761941447,inf,nan,65.0995579555,inf,nan,nan,0.0007186618,0.0759756488,True,certificate costly,"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+0.5,0.0,20,nan,inf,inf,nan,inf,inf,nan,nan,0.0146034243,0.3702560634,False,MPC inconclusive (gap),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+0.5,13.0,20,nan,inf,inf,nan,inf,inf,nan,nan,0.0175208227,0.5052964549,False,MPC inconclusive (gap),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+0.5,53.0,20,nan,inf,inf,nan,inf,inf,nan,nan,0.0,0.0284318864,True,certificate costly,"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+0.5,92.0,20,nan,inf,inf,nan,inf,inf,nan,nan,0.0,0.0007325478,True,certificate costly,"EXPLORATORY (DP3): time-limited MILP, reported not tested"
