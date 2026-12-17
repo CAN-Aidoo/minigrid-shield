@@ -35,8 +35,12 @@ def test_planted_effects_and_decisions():
     assert q3[(1.0, 13.0)]["decision"] == "descriptive" and q3[(0.5, 0.0)]["decision"].startswith("exploratory")
     assert abs(float(q3[(1.0, 0.0)]["dG"]) - (0.4 * 25 - 65) / 25) < 0.1        # ff = fallback F at kappa <= 1.0
     cx = rows(os.path.join(out, "q1_counterexamples_p3.csv"))
+    cls = rows(os.path.join(out, "mpc_class_p3.csv")); assert cls and all(not r["cls"].startswith("undefined") for r in cls)   # S > 0 in fixture
     assert len(cx) == 1 and cx[0]["controller"] == "random+Rstar_C" and cx[0]["mode"] == "worst" and float(cx[0]["kappa"]) == 1.0
     q2 = rows(os.path.join(out, "q2_p3.csv")); assert sum(int(r["survived"]) for r in q2) == 2
+    q2s = A.q2(A.Stage("p3", JOBS, list(csv.DictReader(open(PLAN)))))
+    assert not q2s["eps_invariant"] and q2s["testable"] == 24000                    # planted survivor at one eps only: no merge
+
     tex = open(os.path.join(out, "numbers.tex")).read()
     for m in ("\\QoneDecisionEval}{refuted}", "\\QtwoDecisionEval}{refuted}", "\\QthreeKHighERealDecisionEval}{refuted}",
               "\\QthreeOverall}{refuted at P3 (provisional; held-out confirmatory)}", "\\InputsCompleteEval}{complete}"):
@@ -118,8 +122,20 @@ def test_deterministic_outputs_and_figures():
         if os.path.isfile(os.path.join(o5, f)): assert filecmp.cmp(os.path.join(o5, f), os.path.join(o6, f), shallow=False), f
     import figures as F
     F.main(["--out-csv", o5, "--stage", "p3"]); F.main(["--out-csv", o6, "--stage", "p3"])
-    figs = sorted(os.listdir(os.path.join(o5, "fig"))); assert figs == ["fig_q1_p3.pdf", "fig_q2_p3.pdf", "fig_q3_p3.pdf", "fig_q5_p3.pdf", "fig_teaser.pdf"]
+    figs = sorted(os.listdir(os.path.join(o5, "fig"))); assert figs == ["fig_q1_p3.pdf", "fig_q2_p3.pdf", "fig_q3_p3.pdf", "fig_q3g_p3.pdf", "fig_q5_p3.pdf", "fig_teaser.pdf"]
+    fc = rows(os.path.join(o5, "fuel_curves_p3.csv")); assert {r["controller"] for r in fc} >= {"LF", "RL", "Rstar_posthoc", "ff_posthoc", "ff_equals_F", "MPC"}
+    assert all(float(r["level"]) == A.LEVEL_FAMILY for r in fc if r["kappa"] == "1.2")
     for f in figs: assert filecmp.cmp(os.path.join(o5, "fig", f), os.path.join(o6, "fig", f), shallow=False), f
+
+
+def test_q2_eps_invariant_states_counted_once():
+    import hashlib, json
+    jobs3 = os.path.join(_TMP, "jobs_q2"); shutil.copytree(JOBS, jobs3)
+    for f in glob.glob(os.path.join(jobs3, "*Q2tightness_k1.0_e0.0_d2_s.json")):
+        j = json.load(open(f)); j["broke_decision"] = j["testable"]; j["survived"] = []; json.dump(j, open(f, "w"))
+        open(f[:-5] + ".done", "w").write(hashlib.sha256(open(f, "rb").read()).hexdigest())
+    q = A.q2(A.Stage("p3", jobs3, list(csv.DictReader(open(PLAN)))))
+    assert q["eps_invariant"] and q["n_distinct_cells"] == 6 and q["testable"] == 6000 and q["testable_all_cells"] == 24000 and q["decision"] == "supported"
 
 
 if __name__ == "__main__":

@@ -88,8 +88,38 @@ def fig_q2(rows, d, stage):
     return save(fig, d, f"fig_q2_{stage}.pdf")
 
 
-def fig_q3(g, mpc, d, stage):
-    if not g: return None
+FC_STYLE = {"LF": ("LF (HOMER-style)", "#000000", "-", "o", True), "RL": ("RL unshielded", "#999999", "-", "v", True),
+            "Rstar_posthoc": ("RL + (R*, C) post hoc", C["Rstar_posthoc"], "-", "o", True), "ff_posthoc": ("RL + forecast-free post hoc", C["ff"], "-", "s", True),
+            "ff_equals_F": ("forecast-free = fallback F", C["ff"], ":", "s", True), "inloop_Rstar": ("RL (R*, C) in loop", C["inloop_Rstar"], "--", "^", True),
+            "MPC": ("robust MPC (exploratory, 20 days)", C["mpc"], "none", "D", False)}
+
+
+def fig_q3(fc, d, stage):
+    """What the frozen litre rule used: mean fuel-adjusted L/day per controller versus eps (top) and unserved energy U (bottom),
+    one column per kappa. Intervals: 98.75% at the kappa 1.2 family cells, 95% elsewhere (column fuel_lo/hi, U_lo/hi)."""
+    if not fc: return None
+    fig, axs = plt.subplots(2, 3, figsize=(COL * 2, 3.4), sharex=True, gridspec_kw=dict(height_ratios=[1.6, 1]))
+    for j, k in enumerate((1.2, 1.0, 0.5)):
+        for tag, (lab, col, ls, mk, filled) in FC_STYLE.items():
+            r = sorted([x for x in fc if x["kappa"] == k and x["controller"] == tag], key=lambda x: x["eps_kw"])
+            if not r: continue
+            e = np.array([x["eps_kw"] for x in r]) + {"MPC": 2.5, "RL": -2.5}.get(tag, 0.0)
+            for i, (y, lo, hi) in enumerate((("fuel", "fuel_lo", "fuel_hi"), ("U", "U_lo", "U_hi"))):
+                v = np.array([x[y] for x in r], float); err = np.vstack([v - [x[lo] for x in r], np.array([x[hi] for x in r], float) - v])
+                err = np.clip(np.nan_to_num(err, posinf=0, neginf=0), 0, None)
+                axs[i, j].errorbar(e, v, yerr=err, color=col, ls=ls, marker=mk, ms=2.8, lw=0.9, capsize=1.5,
+                                   mfc=col if filled else "white", label=lab if (i == 0 and j == 0) else None)
+        role = {1.2: "family, 98.75% CI", 1.0: "descriptive, 95% CI", 0.5: "exploratory, 95% CI"}[k]
+        axs[0, j].set_title(f"κ = {k} ({role})", fontsize=7); axs[1, j].set_xlabel("ε (kW)"); axs[1, j].set_xticks([0, 13, 53, 92])
+    axs[0, 0].set_ylabel("fuel, adjusted (L/day)"); axs[1, 0].set_ylabel("unserved U (kWh/day)")
+    fig.legend(*axs[0, 0].get_legend_handles_labels(), loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=4, fontsize=6, frameon=False)
+    fig.text(0.99, -0.01, f"Q3 ({stage}): fuel and unserved energy per controller; synthetic simulation", fontsize=5, ha="right", color=C["grey"])
+    return save(fig, d, f"fig_q3_{stage}.pdf")
+
+
+def fig_q3g(g, mpc, d, stage):
+    """Give-back G panel: drawn only if at least one G is defined (S > 0 somewhere)."""
+    if not g or not any(isinstance(x["G"], float) and math.isfinite(x["G"]) for x in g): return None
     fig, axs = plt.subplots(1, 3, figsize=(COL * 2, 2.0), sharey=False)
     for ax, k in zip(axs, (1.2, 1.0, 0.5)):
         for sh in ("Rstar_posthoc", "ff", "ff_equals_F", "inloop_Rstar"):
@@ -107,20 +137,24 @@ def fig_q3(g, mpc, d, stage):
         ax.set_xlabel("ε (kW)"); ax.set_xticks([0, 13, 53, 92])
     axs[0].set_ylabel("give-back G (95% CI)"); axs[0].legend(fontsize=5, frameon=False)
     fig.suptitle(f"Q3 fuel give-back versus forecast-error bound ({stage}); synthetic simulation", fontsize=7, y=1.07)
-    return save(fig, d, f"fig_q3_{stage}.pdf")
+    return save(fig, d, f"fig_q3g_{stage}.pdf")
 
 
 def fig_q5(rows, d, stage):
-    rows = [r for r in rows if str(r["contrast"]).startswith("b")]
+    """Q5 (descriptive): between-policy SD versus day SD of the per-policy daily litre contrasts, (a) R*C - unshielded and
+    (b) R*C - forecast-free, kappa 1.2, per eps and d; 95% two-way bootstrap intervals (pre-registered)."""
     if not rows: return None
-    rows = sorted(rows, key=lambda r: (r["eps_kw"], r["d"])); x = np.arange(len(rows))
-    fig, ax = plt.subplots(figsize=(COL, 1.8))
-    yp = np.array([r["sd_policy"] for r in rows]); yd = np.array([r["sd_day"] for r in rows])
-    ax.errorbar(x - 0.1, yp, yerr=[yp - [r["sd_policy_lo"] for r in rows], np.array([r["sd_policy_hi"] for r in rows]) - yp], fmt="o", ms=2.5, color=C["Rstar_posthoc"], capsize=1.5, label="between-policy SD")
-    ax.errorbar(x + 0.1, yd, yerr=[yd - [r["sd_day_lo"] for r in rows], np.array([r["sd_day_hi"] for r in rows]) - yd], fmt="s", ms=2.5, color=C["grey"], capsize=1.5, label="day SD")
-    ax.set_xticks(x); ax.set_xticklabels([f"{r['eps_kw']:.0f}/{int(r['d'])}" for r in rows], fontsize=6); ax.set_xlabel("ε (kW) / d, κ = 1.2")
-    ax.set_ylabel("SD of F_R*C − F_ff (L/day)"); ax.legend(fontsize=6, frameon=False)
-    ax.set_title(f"Q5 policy-to-policy variation (descriptive, {stage}); synthetic simulation", fontsize=7)
+    fig, axs = plt.subplots(1, 2, figsize=(COL * 2, 1.9), sharey=True)
+    for ax, (pre, title) in zip(axs, (("a", "(a) F_R*C − F_RL (unshielded)"), ("b", "(b) F_R*C − F_ff"))):
+        r = sorted([x for x in rows if str(x["contrast"]).startswith(pre)], key=lambda x: (x["eps_kw"], x["d"])); x = np.arange(len(r))
+        if not r: continue
+        for off, key, col, mk, lab in ((-0.12, "sd_policy", C["Rstar_posthoc"], "o", "between-policy SD"), (0.12, "sd_day", C["grey"], "s", "day SD")):
+            y = np.array([q[key] for q in r]); lo = np.array([q[key + "_lo"] for q in r]); hi = np.array([q[key + "_hi"] for q in r])
+            ax.errorbar(x + off, y, yerr=[np.clip(y - lo, 0, None), np.clip(hi - y, 0, None)], fmt=mk, ms=2.8, color=col, capsize=1.5, label=lab)
+        ax.set_xticks(x); ax.set_xticklabels([f"{q['eps_kw']:.0f}/{int(q['d'])}" for q in r], fontsize=6); ax.set_xlabel("ε (kW) / d, κ = 1.2")
+        ax.set_title(title, fontsize=7)
+    axs[0].set_ylabel("SD (L/day)"); axs[0].legend(fontsize=6, frameon=False)
+    fig.text(0.99, -0.02, f"Q5 policy-to-policy variation (descriptive, {stage}); synthetic simulation", fontsize=5, ha="right", color=C["grey"])
     return save(fig, d, f"fig_q5_{stage}.pdf")
 
 
@@ -129,7 +163,8 @@ def main(argv=None):
     ap.add_argument("--stage", default="p3"); ap.add_argument("--no-teaser", action="store_true")
     a = ap.parse_args(argv); fd = a.fig_dir or os.path.join(a.out_csv, "fig"); o = lambda n: os.path.join(a.out_csv, f"{n}_{a.stage}.csv")
     made = [] if a.no_teaser else [teaser(fd)]
-    made += [fig_q1(rd(o("q1")), fd, a.stage), fig_q2(rd(o("q2")), fd, a.stage), fig_q3(rd(o("g_curves")), rd(o("mpc_class")), fd, a.stage), fig_q5(rd(o("q5")), fd, a.stage)]
+    made += [fig_q1(rd(o("q1")), fd, a.stage), fig_q2(rd(o("q2")), fd, a.stage), fig_q3(rd(o("fuel_curves")), fd, a.stage), fig_q3g(rd(o("g_curves")), rd(o("mpc_class")), fd, a.stage),
+             fig_q5(rd(o("q5")), fd, a.stage)]
     print("figures:", [os.path.relpath(m, ROOT) for m in made if m]); return 0
 
 

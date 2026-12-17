@@ -271,12 +271,21 @@ def q2(st):
                         excluded_infeasible=j["excluded_infeasible"], excluded_floor=j["excluded_floor"],
                         broke_decision=j["broke_decision"], survived=surv, survived_listed=len(j.get("survived", [])),
                         broke_descriptive=j["broke_descriptive"], n_days=len(j.get("days", []))))
-    T = sum(r["testable"] for r in per); Sv = sum(r["survived"] for r in per)
+    # Error mode `worst` sets nhat = net - eps, so ub = nhat + eps = net: the replayed states do not depend on eps. Count each
+    # (kappa, d) once for totals and bounds (found on P3 data 2026-12-17; per-cell rows stay in the CSV). If the eps copies of a
+    # (kappa, d) ever differ, nothing is merged and the run says so.
+    keyf = ("testable", "excluded_infeasible", "excluded_floor", "broke_decision", "broke_descriptive", "n_states")
+    groups = {}
+    for r in per: groups.setdefault((r["kappa"], r["d"]), []).append(r)
+    identical = all(len({tuple(r[k] for k in keyf) for r in g}) == 1 for g in groups.values())
+    uniq = [g[0] for g in groups.values()] if identical else per
+    if not identical: print("analyse.py: Q2 eps copies differ; totals are NOT de-duplicated", file=sys.stderr)
+    T = sum(r["testable"] for r in uniq); Sv = sum(r["survived"] for r in per)      # any survivor anywhere refutes (zero tolerance)
     nd = max([r["n_days"] for r in per] or [0])
-    return dict(per=per, testable=T, survived=Sv, share=Sv / T if T else float("nan"), upper=cp_upper(Sv, T),
-                bound_day=zero_fail_bound(nd), n_days=nd,
-                excl_inf=sum(r["excluded_infeasible"] for r in per), excl_floor=sum(r["excluded_floor"] for r in per),
-                broke_desc=sum(r["broke_descriptive"] for r in per), decision="supported" if (T and Sv == 0) else ("refuted" if Sv else "no testable states"))
+    return dict(per=per, testable=T, testable_all_cells=sum(r["testable"] for r in per), eps_invariant=identical, n_distinct_cells=len(uniq),
+                survived=Sv, share=Sv / T if T else float("nan"), upper=cp_upper(Sv, T), bound_day=zero_fail_bound(nd), n_days=nd,
+                excl_inf=sum(r["excluded_infeasible"] for r in uniq), excl_floor=sum(r["excluded_floor"] for r in uniq),
+                broke_desc=sum(r["broke_descriptive"] for r in uniq), decision="supported" if (T and Sv == 0) else ("refuted" if Sv else "no testable states"))
 
 
 def stress(st):
@@ -309,9 +318,14 @@ def q5(st, B):
                     Xi = X[rng.integers(0, n, n)][:, rng.integers(0, N, N)]
                     p_, d_, _ = anova_two_way(Xi); bs[b] = (math.sqrt(p_), math.sqrt(d_))
                 lo, hi = np.quantile(bs, [0.025, 0.975], axis=0)
+                from scipy.stats import chi2                            # sensitivity (not pre-registered): MS_policy ~ chi2(n-1)
+                ms_r = N * ((X.mean(1) - X.mean()) ** 2).sum() / (n - 1)
+                c_lo = math.sqrt(max(0.0, (ms_r * (n - 1) / chi2.ppf(0.975, n - 1) - ve) / N))
+                c_hi = math.sqrt(max(0.0, (ms_r * (n - 1) / chi2.ppf(0.025, n - 1) - ve) / N))
                 out.append(dict(kappa=k, eps_kw=e, d=d, contrast=lab, n_policies=n, n_days=N, sd_policy=math.sqrt(vp),
                                 sd_policy_lo=float(lo[0]), sd_policy_hi=float(hi[0]), sd_day=math.sqrt(vd), sd_day_lo=float(lo[1]),
-                                sd_day_hi=float(hi[1]), sd_resid=math.sqrt(ve), LF_mean=lfm, sd_policy_share_LF=math.sqrt(vp) / lfm))
+                                sd_day_hi=float(hi[1]), sd_resid=math.sqrt(ve), LF_mean=lfm, sd_policy_share_LF=math.sqrt(vp) / lfm,
+                                sd_policy_chi2_lo=c_lo, sd_policy_chi2_hi=c_hi))
     return out
 
 
@@ -388,7 +402,8 @@ def g_curves(st, B):
             gaps = np.array(gaps, float); gm = float(np.nanmedian(gaps)) if np.isfinite(gaps).any() else float("nan")
             gp = float(np.nanpercentile(gaps, 90)) if np.isfinite(gaps).any() else float("nan")
             gap_ok = gm <= GAP_MED_MAX and gp <= GAP_P90_MAX
-            if rhi < 0.5: c = "certificate cheap"
+            if not float(Dn.mean()) > 0: c = "undefined (saving not positive)"      # G undefined: no class (bug fix 2026-12-17)
+            elif rhi < 0.5: c = "certificate cheap"
             elif mlo >= 0.5: c = "certificate costly" if gap_ok else "MPC inconclusive (gap)"
             elif rlo >= 0.5 and mhi < 0.5 and dlo > 0: c = "policy poor under the certificate"
             else: c = "unclassified"
@@ -397,6 +412,40 @@ def g_curves(st, B):
                             G_MPC_lo=mlo, G_MPC_hi=mhi, diff_lo=dlo, diff_hi=dhi, gap_median=gm, gap_p90=gp, W1_gap_ok=gap_ok, cls=c,
                             label="EXPLORATORY (DP3): time-limited MILP, reported not tested"))
     return out, cls
+
+
+FC_CTLS = [("LF", "LF", False), ("RL", "RL", True), ("Rstar_posthoc", "RL+Rstar_C posthoc", True), ("ff_posthoc", "RL+ff posthoc", True),
+           ("ff_equals_F", "F", False), ("inloop_Rstar", "RL inloop Rstar_C", True), ("MPC", MPC_NAME, False)]
+
+
+def fuel_curves(st, B):
+    """Descriptive companion to the Q3 litre rule (added 2026-12-17 after P3, no decision): mean fuel-adjusted litres/day and
+    unserved energy U (kWh/day) per controller and (kappa, eps), pooled over d. Learned controllers: two-way bootstrap over
+    units (d, seed) and days; deterministic controllers (LF, F, MPC): mean over d per day, day bootstrap. Interval level by
+    role: 98.75% at the kappa 1.2 family cells, 95% elsewhere. F is listed as 'ff_equals_F' only at kappa <= 1.0 (PROTOCOL 3.5)."""
+    out = []
+    for k in (1.2, 1.0, 0.5):
+        for e in (0.0, 13.0, 53.0, 92.0):
+            level = LEVEL_FAMILY if (k, e) in FAMILY else LEVEL_95
+            for tag, ctl, learned in FC_CTLS:
+                if tag == "ff_equals_F" and k == 1.2: continue
+                rows_f, rows_u, days = [], [], None
+                for d in (2, 6):
+                    jobs = st.get((k, e, d), ctl)
+                    for seed in sorted(jobs, key=lambda x: (x is None, x or 0)):
+                        f, u = ar1_by_day(jobs[seed]), ar1_by_day(jobs[seed], "U")
+                        days = set(f) if days is None else days & set(f); rows_f.append(f); rows_u.append(u)
+                if not rows_f: continue
+                days = sorted(days)
+                F = np.array([[m[j] for j in days] for m in rows_f]); U = np.array([[m[j] for j in days] for m in rows_u])
+                if not learned: F, U = F.mean(0, keepdims=True), U.mean(0, keepdims=True)
+                reps = two_way_means([F, U], B)
+                (flo, fhi), (ulo, uhi) = pct(reps[:, 0], level), pct(reps[:, 1], level)
+                out.append(dict(kappa=k, eps_kw=e, controller=tag, n_units=F.shape[0], n_days=len(days), level=level,
+                                fuel=float(F.mean()), fuel_lo=flo, fuel_hi=fhi, U=float(U.mean()), U_lo=ulo, U_hi=uhi,
+                                role="family" if (k, e) in FAMILY else ("descriptive" if (k, e) in K10_DESCRIPTIVE else "exploratory"),
+                                exploratory_controller=(tag == "MPC")))
+    return out
 
 
 def crossover(q3rows):
@@ -447,7 +496,7 @@ def analyse_stage(st, B, Bq5):
             c["role"] = "descriptive (kappa 1.0, 95%)" if (k, e) in K10_DESCRIPTIVE else "exploratory Q4 (95%)"; q3rows[(k, e)] = c
     g, cls = g_curves(st, B)
     sec, mpc = secondary(st, B)
-    return dict(q1=q1(st), q2=q2(st), q3=q3rows, q5=q5(st, Bq5), stress=stress(st), g=g, cls=cls, sec=sec, mpc=mpc,
+    return dict(q1=q1(st), q2=q2(st), q3=q3rows, q5=q5(st, Bq5), stress=stress(st), g=g, cls=cls, sec=sec, mpc=mpc, fc=fuel_curves(st, B),
                 cross=crossover(list(q3rows.values())), timing=st.timing)
 
 
@@ -464,7 +513,8 @@ def emit(N, res, tag, complete):
     N.add(f"QoneMpcCertEpisodes{S}", q["mpc_certified"], fmt="{:,}", note="exploratory: certified MPC episodes (DP3)")
     N.add(f"QoneMpcFailures{S}", q["mpc_fail"], fmt="{:,}", note="exploratory: certified MPC episodes with A > tau")
     q = res["q2"]
-    N.add(f"QtwoTestable{S}", q["testable"], fmt="{:,}", note="Q2 testable states"); N.add(f"QtwoSurvived{S}", q["survived"], fmt="{:,}", note="Q2 states that did not break at 1.05 E_step")
+    N.add(f"QtwoTestable{S}", q["testable"], fmt="{:,}", note="Q2 distinct testable states (eps-invariant copies counted once)")
+    N.add(f"QtwoDistinctCells{S}", q["n_distinct_cells"], fmt="{}", note="Q2 distinct (kappa, d) settings replayed"); N.add(f"QtwoSurvived{S}", q["survived"], fmt="{:,}", note="Q2 states that did not break at 1.05 E_step")
     N.add(f"QtwoUpper{S}", q["upper"], fmt="{:.1e}", note="Q2 exact 95% upper bound on the non-breaking share (descriptive, pseudo-replicated)")
     N.add(f"QtwoBoundDay{S}", q["bound_day"], fmt="{:.3f}", note="Q2 zero-failure bound per day (20 days)")
     N.add(f"QtwoExclInfeasible{S}", q["excl_inf"], fmt="{:,}", note="Q2 excluded: R* infeasible"); N.add(f"QtwoExclFloor{S}", q["excl_floor"], fmt="{:,}", note="Q2 excluded: floor")
@@ -473,8 +523,9 @@ def emit(N, res, tag, complete):
     for (k, e), c in sorted(res["q3"].items()):
         b = f"Qthree{KTAG[k]}{ETAG[e]}"
         N.add(f"{b}DeltaG{S}", fmtnum(c["dG"]) if np.isfinite(c["dG"]) else "undefined", note=f"Q3 DeltaG point ({c['role']}); undefined when S <= 0")
-        N.add(f"{b}DeltaGLo{S}", fmtnum(c["dG_lo"]), note=f"Q3 DeltaG lower bound at {c['level']:.4f}")
-        N.add(f"{b}DeltaGHi{S}", fmtnum(c["dG_hi"]), note=f"Q3 DeltaG upper bound at {c['level']:.4f}")
+        und = not np.isfinite(c["dG"])                       # S <= 0: ratio undefined, interval not reported (F2)
+        N.add(f"{b}DeltaGLo{S}", "undefined" if und else fmtnum(c["dG_lo"]), note=f"Q3 DeltaG lower bound at {c['level']:.4f}")
+        N.add(f"{b}DeltaGHi{S}", "undefined" if und else fmtnum(c["dG_hi"]), note=f"Q3 DeltaG upper bound at {c['level']:.4f}")
         N.add(f"{b}DeltaF{S}", c["dF"], fmt="{:.1f}", note="Q3 litre contrast F_R*C - F_ff (L/day, fuel-adjusted)")
         N.add(f"{b}DeltaFLo{S}", c["dF_lo"], fmt="{:.1f}", note="lower"); N.add(f"{b}DeltaFHi{S}", c["dF_hi"], fmt="{:.1f}", note="upper")
         N.add(f"{b}Saving{S}", c["S"], fmt="{:.1f}", note="S = F_LF - F_RL (L/day)"); N.add(f"{b}SavingLo{S}", c["S_lo"], fmt="{:.1f}", note="S lower bound (switch)")
@@ -485,6 +536,13 @@ def emit(N, res, tag, complete):
             N.add(f"{b}MDD{S}", c["MDD_L"], fmt="{:.1f}", note="minimum detectable litre difference, power 0.80, 98.75% (DP3 sizing)")
             N.add(f"{b}Rule{S}", c["rule"], note="ratio or litre rule (F2 switch)")
         N.add(f"{b}Decision{S}", c["decision"], note="Q3 decision / role")
+    ftag = {"LF": "Lf", "RL": "Rl", "Rstar_posthoc": "Rstar", "ff_posthoc": "Ff", "ff_equals_F": "Fallback", "inloop_Rstar": "Inloop", "MPC": "Mpc"}
+    for r in res["fc"]:
+        if (r["kappa"], r["eps_kw"]) not in FAMILY: continue
+        b = f"{ftag[r['controller']]}{KTAG[r['kappa']]}{ETAG[r['eps_kw']]}"
+        lab = " (exploratory controller)" if r["exploratory_controller"] else ""
+        N.add(f"Fuel{b}{S}", r["fuel"], fmt="{:.0f}", note=f"mean fuel-adjusted L/day{lab}; {r['level']:.4f} CI in fuel_curves csv")
+        N.add(f"Unserved{b}{S}", r["U"], fmt="{:.2f}", note=f"mean unserved energy kWh/day{lab}")
     for r in res["q5"]:
         b = f"Qfive{KTAG[r['kappa']]}{ETAG[r['eps_kw']]}{DTAG[r['d']]}{'Unsh' if r['contrast'].startswith('a') else 'Ff'}"
         N.add(f"{b}SdPolicy{S}", r["sd_policy"], fmt="{:.1f}", note=f"Q5 between-policy SD, {r['contrast']} (L/day, descriptive)")
@@ -517,9 +575,11 @@ def results_md(path, results, complete_by_stage, overall):
         L.append(f"## Stage {stg} ({'held-out' if stg == 'p4b' else 'evaluation'}) - inputs {'complete' if complete_by_stage[stg] else 'INCOMPLETE'}")
         q = res["q1"]; L.append(f"- Q1: {q['n_fail']} failures in {q['n_certified']} certified episodes over {q['n_days']} distinct days; "
                                 f"95% upper bound per day {q['bound_day']:.4f}; decision **{q['decision']}**. Counterexamples: {len(q['counterexamples'])} (analysis/out/q1_counterexamples_{stg}.csv). MPC (exploratory): {q['mpc_fail']} of {q['mpc_certified']}.")
-        q = res["q2"]; L.append(f"- Q2: {q['survived']} of {q['testable']} testable states did not break; upper bound {q['upper']:.2e}; decision **{q['decision']}**.")
+        q = res["q2"]; L.append(f"- Q2: {q['survived']} of {q['testable']} distinct testable states did not break ({q['n_distinct_cells']} distinct (kappa, d) settings; "
+                                f"eps-invariant: {q['eps_invariant']}; {q['testable_all_cells']} counting each eps copy); upper bound {q['upper']:.2e}; decision **{q['decision']}**.")
         for (k, e), c in sorted(res["q3"].items()):
-            L.append(f"- Q3 kappa {k} eps {e:g}: {c['role']}; DeltaG {fmtnum(c['dG'])} [{fmtnum(c['dG_lo'])}, {fmtnum(c['dG_hi'])}], "
+            dgs = f"{fmtnum(c['dG'])} [{fmtnum(c['dG_lo'])}, {fmtnum(c['dG_hi'])}]" if np.isfinite(c["dG"]) else "undefined (S <= 0)"
+            L.append(f"- Q3 kappa {k} eps {e:g}: {c['role']}; DeltaG {dgs}, "
                      f"DeltaF {c['dF']:.1f} L/day [{c['dF_lo']:.1f}, {c['dF_hi']:.1f}], S {c['S']:.1f} (lower {c['S_lo']:.1f}), t [{c['t_lo']:.1f}, {c['t_hi']:.1f}], "
                      f"MDD {c['MDD_L']:.1f} L/day; rule {c['rule'] or '-'}; **{c['decision']}**")
         L.append(f"- Q5 (descriptive): {len(res['q5'])} rows in analysis/out/q5_{stg}.csv. Stress cell: analysis/out/stress_{stg}.csv. MPC (exploratory): analysis/out/mpc_{stg}.csv, mpc_class_{stg}.csv.")
@@ -561,6 +621,7 @@ def main(argv=None):
         write_csv(os.path.join(a.out, f"q5_{stg}.csv"), res["q5"]); write_csv(os.path.join(a.out, f"stress_{stg}.csv"), res["stress"])
         write_csv(os.path.join(a.out, f"g_curves_{stg}.csv"), res["g"]); write_csv(os.path.join(a.out, f"mpc_class_{stg}.csv"), res["cls"])
         write_csv(os.path.join(a.out, f"secondary_{stg}.csv"), res["sec"]); write_csv(os.path.join(a.out, f"mpc_{stg}.csv"), res["mpc"])
+        write_csv(os.path.join(a.out, f"fuel_curves_{stg}.csv"), res["fc"])
     decs = {stg: {k: res["q3"][k]["decision"] for k in FAMILY if k in res["q3"]} for stg, res in results.items()}
     overall = q3_overall(decs)
     inputs = [os.path.relpath(a.results, ROOT) if os.path.isabs(a.results) and a.results.startswith(ROOT) else a.results, os.path.relpath(a.plan, ROOT) if a.plan.startswith(ROOT) else a.plan]
