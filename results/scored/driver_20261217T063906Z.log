@@ -30,3 +30,6 @@ pushed
 07:05:06 eval_P3 22 0957_eval_P3_RLpRstar_Cposthoc_k1.0_e0.0_d2_s12 evaluated
 07:06:18 eval_P3 23 0958_eval_P3_RLinloopRstar_C_k1.2_e0.0_d6_s14 evaluated
 07:07:12 eval_P3 24 0959_eval_P3_RL_k1.0_e92.0_d6_s12 evaluated
+pushed
+abandoned (no .done marker, will re-run): ['0954_eval_P3_robustMPCexploratorytime-limitedMILP_k0.5_e53.0_d6_s', '0960_eval_P3_robustMPCexploratorytime-limitedMILP_k0.5_e13.0_d6_s']
+timing benchmark deferred
