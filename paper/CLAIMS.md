@@ -1,18 +1,19 @@
-# Claims-to-evidence table (paper-writer; draft of 2026-12-15, pre-G2, no scored result read)
-Strength: SOURCED (lit/sources.csv row or gate file), DESIGN (PROTOCOL.md text), PENDING (macro from analysis/, not yet generated).
-| # | Claim (location in main.tex) | Evidence | Strength |
+# Claims-to-evidence table (paper-writer; revised 2026-12-17 on P3 analysis, commit ce71f45; held-out P4b not run)
+Strength: MEASURED (analysis/ output, macro in numbers.tex), SOURCED (lit/ or gate file), THEORY (theory/proof.md, self-checked,
+no independent re-derivation), PENDING (held-out, G2 not approved; or macro not yet emitted by analysis).
+| # | Claim (location) | Evidence | Strength |
 |---|---|---|---|
-| 1 | R* is a straightforward generalisation of Hussain Eq. (13) and of the sequent-peak rule, not a new formula (Intro bullet 1; Sec. III-B) | .lab/gates/G0_addendum_hussain.md; PROTOCOL.md:18-21; V8 PASS in results/validation.json | SOURCED |
-| 2 | Special case: no generator credit, eps 0, unit efficiency, n-step window, non-negative net critical load gives Eq. (13) (Sec. III-B) | G0_addendum_hussain.md "Verdict"; Hussain Eq. (12) defines NL >= 0 | SOURCED |
-| 3 | R* alone let avoidable shortfall through on [VfifteenFailDays]/[VfifteenDevDays] DEV days at P_inv [PinvLowKW] (Intro bullet 2; Sec. III-C) | PROTOCOL.md:22-26 (power.py shieldcheck, development data); macros PENDING | DESIGN/PENDING |
-| 4 | With C, V15 passes on all [VfifteenEpisodesC] episodes (Sec. III-C) | results/validation.json V15 PASS; PROTOCOL.md 6.2 (40 episodes) | PENDING macro |
-| 5 | No checked proof; soundness tested empirically (Sec. III-B, Limitations) | theory/ holds only checks/.gitkeep; G1 charter condition 6 | SOURCED |
-| 6 | Nekoei: rollout under historical extreme levels/rates, no forecasts, battery power limit and emergency SoC reserve, no separate inverter limit, no PV (Sec. II) | sources.csv row 2; threat_check.md; G0_charter.md condition 6; quote N1-a in G0_novelty.md | SOURCED |
-| 7 | Looney: iff boundary by definition, computed boundary conservative, offline with solver, hourly, excludes generator-start transients (Sec. II) | sources.csv row 32; G0_novelty.md L1-b, L1-e; landscape.md item 7 | SOURCED |
-| 8 | Eichelbeck 2022/CommonPower: reachability + projection, robust safeguards/MPC, no diesel fuel (Sec. II) | landscape.md item 3; G0_novelty.md E1 | SOURCED |
-| 9 | Load following is HOMER's default and common in deployed controllers (Intro) | sources.csv row 12 (Nair quote) | SOURCED |
-| 10 | Naive forecaster keeps whole days inside eps on [CovDayMinPct]-[CovDayMaxPct]% of calibration days (Sec. IV setup) | analysis/design_calibration.json coverage_on_calibration | PENDING macro |
-| 11 | Q3 low power; MDD [QthreeMDDLowL]/[QthreeMDDRealL] L/day; power to support at most [QthreePowerMax] (Sec. IV-C) | PROTOCOL.md Deviations (DP3 sizing); analysis/POWER.md | PENDING macro |
-| 12 | Q1-Q5 answers, Table I, abstract sentences | analysis/ outputs not yet generated | PENDING |
-| 13 | Instrument checks: all pass except V19e, V24; V25 not run (Sec. IV setup) | results/validation.json (read 2026-12-15) | SOURCED |
-| 14 | Dry run touched [DryRunJobs] evaluation-day jobs, outputs removed unread (Sec. IV-F) | .lab/ALERTS.md AMBER 2026-12-08 experiment-lead (resolved) | PENDING macro |
+| 1 | R* generalises Hussain Eq. (13) and the sequent-peak rule, not a new formula (Intro; III-B) | G0_addendum_hussain.md; V8 PASS | SOURCED |
+| 2 | R* alone let avoidable shortfall through at reduced P_inv (Intro; III-B) | PROTOCOL.md:22-26; theory/proof.md EF1 | SOURCED; macros PENDING (Vfifteen*, PinvLowKW) |
+| 3 | Soundness (Prop. 1) and minimality w.r.t. F (Prop. 2) in the simulation model, proof sketch (III-C) | theory/proof.md, proof.tex, check_proof_out.json | THEORY (author-checked, not independently re-derived) |
+| 4 | Q1: 0 of 401,912 certified episodes, 700 days, bound 0.0043/day; MPC 0 of 297 (IV-A, abstract) | analysis/out/q1_p3.csv; QoneFailuresEval etc. | MEASURED (evaluation); held-out PENDING |
+| 5 | Stress cell: A > tau_A outside the bound (IV-A) | analysis/out/stress_p3.csv | MEASURED |
+| 6 | Q2: 0 of 9,508 distinct testable states survived; eps-invariant, 6 (kappa, d) settings; all broke at descriptive cut (IV-B) | analysis/out/q2_p3.csv; ALERTS AMBER 2026-12-17 | MEASURED; held-out PENDING |
+| 7 | S <= 0 at every cell; G undefined; litre rule decided (IV-C, abstract) | analysis/out/q3_p3.csv; RESULTS.md | MEASURED |
+| 8 | Q3 supported at all four kappa 1.2 cells at P3 (provisional); Delta F -105.8 to -440.9 L/day (IV-C, Table I) | q3_p3.csv; QthreeOverall | MEASURED; held-out PENDING |
+| 9 | Fuel-vs-eps: near-free at eps 0-13, more than double at eps 92; LF cheap only by shedding (IV-C, abstract, conclusion) | fuel_curves_p3.csv; Fuel*/Unserved* macros (546 vs 258; LF 45.24 kWh/day) | MEASURED (point estimates) |
+| 10 | In-loop point estimates below LF at eps 0, 13 (IV-C) | fuel_curves_p3.csv (FuelInloop*) | MEASURED, descriptive, no test |
+| 11 | Q4: S <= 0 at kappa 0.5; Delta F range (IV-D) | q3_p3.csv | MEASURED, exploratory |
+| 12 | Q5 between-policy SDs; chi-square sensitivity upper limits above bootstrap (IV-E) | analysis/out/q5_p3.csv | MEASURED, descriptive; held-out PENDING |
+| 13 | MPC limit hits 54%, gap rule met in 10 cells, classifier undefined (IV-C) | mpc_p3.csv, mpc_class_p3.csv | MEASURED, exploratory |
+| 14 | Prior-work characterisations (II) | sources.csv rows 2, 3, 5, 32, 33; G0_charter cond. 6 | SOURCED |
