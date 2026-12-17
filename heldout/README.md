@@ -14,7 +14,7 @@ Defined in PROTOCOL.md section 3. Do not open, list or generate before gate G2 i
     the first 20 (1,000,000 to 1,000,019). Extra Q1 error modes (PROTOCOL.md section 3): random policies `uniform`, `bang`,
     `worst` on every day; RL + (R*, C) post hoc `worst` and `bang` on the first 100 days; robust MPC on the first 20 days.
   - 1,001,000 to 1,001,019 (20 days; moved by DP3 sizing from 1,000,300-1,000,319): Q2 adversarial confirmation (error mode `worst`, truth = nhat + eps).
-- These seeds are disjoint from every development, calibration and evaluation seed (all < 1,000; PROTOCOL.md section 3 table).
+- These seeds are disjoint from every development, calibration and evaluation seed (development, calibration and evaluation seeds are all < 3,000: evaluation 500-599, 800-999, 2000-2399; PROTOCOL.md section 3 table and Deviations).
   `make_scenario` refuses seeds >= 1,000,000 (`HELDOUT_SEED_MIN` in `params.py`), so nothing can be produced by accident.
 
 ## Rules
