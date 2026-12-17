@@ -27,3 +27,4 @@ V26   PASS     (   0.4s) premise: |e| <= eps + 1e-12 inside; stress cell errors 
 V17   PASS     (  47.6s) forecast-free shield: literal rollout vs backward recursion (kappa 1.2, d in {2,6})
 V20   PASS     (  75.8s) RL determinism: two 100k-step trainings, same seed, DEV-eval fuel on 5 days (200-204)
 P4b (held-out) jobs: 724; G2 status: approved -> run after all eval_P3 and the timing benchmark, into results/scored_heldout
+pushed
