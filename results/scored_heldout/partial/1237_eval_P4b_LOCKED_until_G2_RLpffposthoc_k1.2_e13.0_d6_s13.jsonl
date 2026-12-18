@@ -1,3 +1,0 @@
-{"day": 1000000, "mode": "ar1", "certified": true, "A": 0.0, "U": 0.0, "U_F": 0.0, "fuel": 592.2376950165268, "fuel_adj": 571.1850634375794, "starts": 1, "interventions": 202, "c_blocked": 92, "cannot_certify": 0, "ctl_s": 0.1864719389968741}
-{"day": 1000001, "mode": "ar1", "certified": true, "A": 0.0, "U": 0.0, "U_F": 0.0, "fuel": 593.5345105932571, "fuel_adj": 572.4818790143097, "starts": 1, "interventions": 204, "c_blocked": 76, "cannot_certify": 0, "ctl_s": 0.1864370999978746}
-{"day": 1000002, "mode": "ar1", "certified": true, "A": 0.0, "U": 0.0, "U_F": 0.0, "fuel": 590.0162449552223, "fuel_adj": 568.9636133762749, "starts": 1, "interventions": 204, "c_blocked": 73, "cannot_certify": 0, "ctl_s": 0.18272979399921496}

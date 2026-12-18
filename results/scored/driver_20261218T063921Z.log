@@ -126,3 +126,39 @@ WARNING: push not completed; results are committed locally
 06:57:31 eval_P4b_LOCKED_until_G2 18 1233_eval_P4b_LOCKED_until_G2_randompRstar_C_k1.2_e13.0_d2_s23 evaluated
 06:58:35 eval_P4b_LOCKED_until_G2 19 1236_eval_P4b_LOCKED_until_G2_RL_k1.2_e92.0_d6_s16 evaluated
 06:58:36 eval_P4b_LOCKED_until_G2 20 1235_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k0.5_e53.0_d6_s15 evaluated
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+WARNING: push not completed; results are committed locally
+07:00:51 eval_P4b_LOCKED_until_G2 21 1237_eval_P4b_LOCKED_until_G2_RLpffposthoc_k1.2_e13.0_d6_s13 evaluated
+07:00:54 eval_P4b_LOCKED_until_G2 22 1238_eval_P4b_LOCKED_until_G2_RL_k1.2_e92.0_d2_s15 evaluated
+07:01:07 eval_P4b_LOCKED_until_G2 23 1240_eval_P4b_LOCKED_until_G2_F_k0.5_e0.0_d2_s evaluated
+07:02:30 eval_P4b_LOCKED_until_G2 24 1241_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k0.5_e0.0_d2_s16 evaluated
+07:02:46 eval_P4b_LOCKED_until_G2 25 1239_eval_P4b_LOCKED_until_G2_randompRstar_C_k1.0_e92.0_d2_s24 evaluated
+07:03:35 eval_P4b_LOCKED_until_G2 26 1242_eval_P4b_LOCKED_until_G2_RL_k1.2_e13.0_d2_s13 evaluated
+07:03:49 eval_P4b_LOCKED_until_G2 27 1244_eval_P4b_LOCKED_until_G2_F_k1.2_e0.0_d6_s evaluated
+07:04:29 eval_P4b_LOCKED_until_G2 28 1243_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k0.5_e0.0_d2_s12 evaluated
+07:05:24 eval_P4b_LOCKED_until_G2 29 1245_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k0.5_e53.0_d2_s11 evaluated
+07:05:25 eval_P4b_LOCKED_until_G2 30 1246_eval_P4b_LOCKED_until_G2_RL_k0.5_e53.0_d2_s17 evaluated
