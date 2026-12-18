@@ -48,3 +48,7 @@ pushed
 04:56:52 eval_P4b_LOCKED_until_G2 38 1172_eval_P4b_LOCKED_until_G2_F_k1.2_e92.0_d6_s evaluated
 04:57:04 eval_P4b_LOCKED_until_G2 39 1170_eval_P4b_LOCKED_until_G2_randompRstar_C_k1.0_e13.0_d6_s23 evaluated
 04:58:32 eval_P4b_LOCKED_until_G2 40 1174_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.2_e53.0_d6_s17 evaluated
+pushed
+04:59:27 eval_P4b_LOCKED_until_G2 41 1175_eval_P4b_LOCKED_until_G2_RL_k1.0_e53.0_d6_s11 evaluated
+05:00:56 eval_P4b_LOCKED_until_G2 42 1176_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.2_e53.0_d2_s13 evaluated
+05:13:11 eval_P4b_LOCKED_until_G2 43 1177_eval_P4b_LOCKED_until_G2_robustMPCexploratorytime-limitedMILP_k0.5_e92.0_d2_s evaluated
