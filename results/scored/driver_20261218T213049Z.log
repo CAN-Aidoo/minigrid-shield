@@ -54,3 +54,39 @@ See git-pull(1) for details.
 
     git pull <remote> <branch>
 WARNING: push not completed; results are committed locally
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+WARNING: push not completed; results are committed locally
+21:37:14 eval_P4b_LOCKED_until_G2 1 1550_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.0_e92.0_d2_s18 evaluated
+21:38:37 eval_P4b_LOCKED_until_G2 2 1551_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k0.5_e53.0_d2_s18 evaluated
+21:39:30 eval_P4b_LOCKED_until_G2 3 1552_eval_P4b_LOCKED_until_G2_RL_k0.5_e0.0_d6_s17 evaluated
+21:39:33 eval_P4b_LOCKED_until_G2 4 1553_eval_P4b_LOCKED_until_G2_Q2tightness_k1.2_e13.0_d6_s q2
+21:41:43 eval_P4b_LOCKED_until_G2 5 1554_eval_P4b_LOCKED_until_G2_RLpffposthoc_k1.2_e92.0_d2_s14 evaluated
+21:43:38 eval_P4b_LOCKED_until_G2 6 1555_eval_P4b_LOCKED_until_G2_randompRstar_C_k0.5_e13.0_d6_s22 evaluated
+21:44:50 eval_P4b_LOCKED_until_G2 7 1556_eval_P4b_LOCKED_until_G2_RLinloopRstar_C_k1.2_e53.0_d6_s12 evaluated
+21:45:45 eval_P4b_LOCKED_until_G2 8 1557_eval_P4b_LOCKED_until_G2_RL_k1.2_e53.0_d2_s14 evaluated
+21:47:11 eval_P4b_LOCKED_until_G2 9 1558_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.0_e13.0_d2_s17 evaluated
+21:48:01 eval_P4b_LOCKED_until_G2 10 1559_eval_P4b_LOCKED_until_G2_RL_k0.5_e92.0_d6_s17 evaluated
