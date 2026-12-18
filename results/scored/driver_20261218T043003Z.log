@@ -52,3 +52,6 @@ pushed
 04:59:27 eval_P4b_LOCKED_until_G2 41 1175_eval_P4b_LOCKED_until_G2_RL_k1.0_e53.0_d6_s11 evaluated
 05:00:56 eval_P4b_LOCKED_until_G2 42 1176_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.2_e53.0_d2_s13 evaluated
 05:13:11 eval_P4b_LOCKED_until_G2 43 1177_eval_P4b_LOCKED_until_G2_robustMPCexploratorytime-limitedMILP_k0.5_e92.0_d2_s evaluated
+pushed
+abandoned (no .done marker, will re-run): ['1173_eval_P4b_LOCKED_until_G2_robustMPCexploratorytime-limitedMILP_k0.5_e53.0_d2_s']
+time box reached after 2702s; re-run to resume
