@@ -126,3 +126,37 @@ WARNING: push not completed; results are committed locally
 09:55:52 eval_P4b_LOCKED_until_G2 18 1316_eval_P4b_LOCKED_until_G2_Q2tightness_k1.0_e0.0_d6_s q2
 09:56:46 eval_P4b_LOCKED_until_G2 19 1317_eval_P4b_LOCKED_until_G2_RL_k1.0_e0.0_d2_s18 evaluated
 09:58:14 eval_P4b_LOCKED_until_G2 20 1318_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.2_e13.0_d6_s16 evaluated
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+WARNING: push not completed; results are committed locally
+10:01:09 eval_P4b_LOCKED_until_G2 21 1319_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.0_e53.0_d6_s14 evaluated
+10:03:27 eval_P4b_LOCKED_until_G2 22 1320_eval_P4b_LOCKED_until_G2_RLpffposthoc_k1.2_e13.0_d6_s14 evaluated
+10:03:40 eval_P4b_LOCKED_until_G2 23 1321_eval_P4b_LOCKED_until_G2_LF_k1.0_e0.0_d2_s evaluated
+10:03:43 eval_P4b_LOCKED_until_G2 24 1322_eval_P4b_LOCKED_until_G2_Q2tightness_k1.2_e92.0_d6_s q2
+10:03:51 eval_P4b_LOCKED_until_G2 25 1323_eval_P4b_LOCKED_until_G2_F_k0.5_e53.0_d6_s evaluated
+10:05:16 eval_P4b_LOCKED_until_G2 26 1324_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.0_e13.0_d2_s12 evaluated
+10:05:19 eval_P4b_LOCKED_until_G2 27 1325_eval_P4b_LOCKED_until_G2_Q2tightness_k1.2_e0.0_d6_s q2
+10:07:14 eval_P4b_LOCKED_until_G2 28 1326_eval_P4b_LOCKED_until_G2_randompRstar_C_k0.5_e53.0_d6_s24 evaluated
