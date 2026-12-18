@@ -54,3 +54,39 @@ See git-pull(1) for details.
 
     git pull <remote> <branch>
 WARNING: push not completed; results are committed locally
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+WARNING: push not completed; results are committed locally
+06:46:21 eval_P4b_LOCKED_until_G2 1 1218_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k0.5_e0.0_d6_s18 evaluated
+06:46:21 eval_P4b_LOCKED_until_G2 2 1217_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k0.5_e0.0_d2_s14 evaluated
+06:47:32 eval_P4b_LOCKED_until_G2 3 1220_eval_P4b_LOCKED_until_G2_RL_k1.0_e53.0_d2_s14 evaluated
+06:47:45 eval_P4b_LOCKED_until_G2 4 1219_eval_P4b_LOCKED_until_G2_RLinloopRstar_C_k1.2_e53.0_d2_s13 evaluated
+06:47:58 eval_P4b_LOCKED_until_G2 5 1222_eval_P4b_LOCKED_until_G2_F_k1.0_e13.0_d6_s evaluated
+06:48:26 eval_P4b_LOCKED_until_G2 6 1221_eval_P4b_LOCKED_until_G2_RL_k0.5_e92.0_d6_s11 evaluated
+06:48:40 eval_P4b_LOCKED_until_G2 7 1224_eval_P4b_LOCKED_until_G2_F_k1.2_e0.0_d2_s evaluated
+06:48:53 eval_P4b_LOCKED_until_G2 8 1225_eval_P4b_LOCKED_until_G2_F_k1.0_e0.0_d2_s evaluated
+06:49:34 eval_P4b_LOCKED_until_G2 9 1223_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.2_e92.0_d6_s11 evaluated
+06:50:34 eval_P4b_LOCKED_until_G2 10 1226_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k0.5_e92.0_d2_s18 evaluated
