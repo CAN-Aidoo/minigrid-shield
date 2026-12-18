@@ -90,3 +90,27 @@ WARNING: push not completed; results are committed locally
 20:05:31 eval_P4b_LOCKED_until_G2 8 1497_eval_P4b_LOCKED_until_G2_RLpffposthoc_k1.2_e92.0_d6_s16 evaluated
 20:06:52 eval_P4b_LOCKED_until_G2 9 1498_eval_P4b_LOCKED_until_G2_randompRstar_C_k0.5_e53.0_d6_s21 evaluated
 20:07:02 eval_P4b_LOCKED_until_G2 10 1499_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.2_e92.0_d2_s11 evaluated
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: fatal: unable to access 'https://github.com/CAN-Aidoo/minigrid-shield/': The requested URL returned error: 503
+WARNING: push not completed; results are committed locally
+20:08:45 eval_P4b_LOCKED_until_G2 11 1500_eval_P4b_LOCKED_until_G2_randompRstar_C_k1.2_e53.0_d6_s21 evaluated
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
