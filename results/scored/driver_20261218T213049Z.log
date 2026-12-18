@@ -126,3 +126,29 @@ WARNING: push not completed; results are committed locally
 22:03:01 eval_P4b_LOCKED_until_G2 18 1567_eval_P4b_LOCKED_until_G2_RLpffposthoc_k1.2_e0.0_d6_s13 evaluated
 22:04:46 eval_P4b_LOCKED_until_G2 19 1568_eval_P4b_LOCKED_until_G2_randompRstar_C_k1.0_e0.0_d6_s22 evaluated
 22:06:25 eval_P4b_LOCKED_until_G2 20 1569_eval_P4b_LOCKED_until_G2_randompRstar_C_k1.2_e0.0_d6_s25 evaluated
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+WARNING: push not completed; results are committed locally
