@@ -54,3 +54,39 @@ See git-pull(1) for details.
 
     git pull <remote> <branch>
 WARNING: push not completed; results are committed locally
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+WARNING: push not completed; results are committed locally
+15:45:53 eval_P4b_LOCKED_until_G2 1 1399_eval_P4b_LOCKED_until_G2_randompRstar_C_k1.2_e53.0_d6_s25 evaluated
+15:46:48 eval_P4b_LOCKED_until_G2 2 1400_eval_P4b_LOCKED_until_G2_RL_k0.5_e92.0_d2_s11 evaluated
+15:47:47 eval_P4b_LOCKED_until_G2 3 1401_eval_P4b_LOCKED_until_G2_RL_k1.0_e92.0_d6_s15 evaluated
+15:48:43 eval_P4b_LOCKED_until_G2 4 1402_eval_P4b_LOCKED_until_G2_RL_k0.5_e13.0_d2_s13 evaluated
+15:50:01 eval_P4b_LOCKED_until_G2 5 1403_eval_P4b_LOCKED_until_G2_RLinloopRstar_C_k1.0_e53.0_d2_s14 evaluated
+15:51:22 eval_P4b_LOCKED_until_G2 6 1404_eval_P4b_LOCKED_until_G2_RLinloopRstar_C_k1.0_e13.0_d2_s14 evaluated
+15:53:18 eval_P4b_LOCKED_until_G2 7 1405_eval_P4b_LOCKED_until_G2_randompRstar_C_k1.0_e53.0_d2_s23 evaluated
+15:55:17 eval_P4b_LOCKED_until_G2 8 1406_eval_P4b_LOCKED_until_G2_randompRstar_C_k0.5_e0.0_d6_s22 evaluated
+15:57:00 eval_P4b_LOCKED_until_G2 9 1407_eval_P4b_LOCKED_until_G2_randompRstar_C_k1.0_e13.0_d2_s22 evaluated
+16:01:08 eval_P4b_LOCKED_until_G2 10 1395_eval_P4b_LOCKED_until_G2_robustMPCexploratorytime-limitedMILP_k0.5_e13.0_d6_s evaluated
