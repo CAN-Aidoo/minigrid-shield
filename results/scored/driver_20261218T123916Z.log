@@ -4,3 +4,5 @@ validation_quick already passed for this code state
 P4b (held-out) jobs: 724; G2 status: approved -> run after all eval_P3 and the timing benchmark, into results/scored_heldout
 pushed
 pushed
+pushed
+13:21:57 eval_P4b_LOCKED_until_G2 1 1375_eval_P4b_LOCKED_until_G2_robustMPCexploratorytime-limitedMILP_k1.2_e13.0_d2_s evaluated
