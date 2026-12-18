@@ -26,3 +26,12 @@ pushed
 10:56:35 eval_P4b_LOCKED_until_G2 18 1344_eval_P4b_LOCKED_until_G2_RL_k1.2_e13.0_d2_s16 evaluated
 10:58:07 eval_P4b_LOCKED_until_G2 19 1345_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.0_e53.0_d6_s15 evaluated
 10:59:01 eval_P4b_LOCKED_until_G2 20 1346_eval_P4b_LOCKED_until_G2_RL_k1.0_e92.0_d2_s14 evaluated
+pushed
+11:01:01 eval_P4b_LOCKED_until_G2 21 1347_eval_P4b_LOCKED_until_G2_randompRstar_C_k1.0_e92.0_d2_s23 evaluated
+11:02:35 eval_P4b_LOCKED_until_G2 22 1348_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.2_e92.0_d6_s13 evaluated
+11:03:34 eval_P4b_LOCKED_until_G2 23 1349_eval_P4b_LOCKED_until_G2_RL_k1.2_e53.0_d2_s11 evaluated
+11:05:27 eval_P4b_LOCKED_until_G2 24 1350_eval_P4b_LOCKED_until_G2_randompRstar_C_k0.5_e13.0_d2_s25 evaluated
+11:06:55 eval_P4b_LOCKED_until_G2 25 1351_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.2_e53.0_d2_s11 evaluated
+11:06:55 eval_P4b_LOCKED_until_G2 26 1352_eval_P4b_LOCKED_until_G2_Q2tightness_k1.0_e0.0_d2_s q2
+11:08:24 eval_P4b_LOCKED_until_G2 27 1353_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k0.5_e53.0_d2_s13 evaluated
+11:14:20 eval_P4b_LOCKED_until_G2 28 1306_eval_P4b_LOCKED_until_G2_robustMPCexploratorytime-limitedMILP_k1.0_e13.0_d6_s evaluated
