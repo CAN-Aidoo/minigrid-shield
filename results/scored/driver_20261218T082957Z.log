@@ -15,3 +15,5 @@ HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
 HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
 HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
 HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+pushed
+time box reached after 2667s; re-run to resume
