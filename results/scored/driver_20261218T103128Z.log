@@ -35,3 +35,5 @@ pushed
 11:06:55 eval_P4b_LOCKED_until_G2 26 1352_eval_P4b_LOCKED_until_G2_Q2tightness_k1.0_e0.0_d2_s q2
 11:08:24 eval_P4b_LOCKED_until_G2 27 1353_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k0.5_e53.0_d2_s13 evaluated
 11:14:20 eval_P4b_LOCKED_until_G2 28 1306_eval_P4b_LOCKED_until_G2_robustMPCexploratorytime-limitedMILP_k1.0_e13.0_d6_s evaluated
+pushed
+time box reached after 2496s; re-run to resume
