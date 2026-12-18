@@ -54,3 +54,39 @@ See git-pull(1) for details.
 
     git pull <remote> <branch>
 WARNING: push not completed; results are committed locally
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+pull --rebase failed: You are not currently on a branch.
+Please specify which branch you want to rebase against.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+WARNING: push not completed; results are committed locally
+18:35:35 eval_P4b_LOCKED_until_G2 1 1479_eval_P4b_LOCKED_until_G2_LF_k1.0_e92.0_d2_s evaluated
+18:37:08 eval_P4b_LOCKED_until_G2 2 1480_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.0_e0.0_d6_s17 evaluated
+18:37:20 eval_P4b_LOCKED_until_G2 3 1481_eval_P4b_LOCKED_until_G2_LF_k1.0_e53.0_d2_s evaluated
+18:38:56 eval_P4b_LOCKED_until_G2 4 1482_eval_P4b_LOCKED_until_G2_randompRstar_C_k1.2_e0.0_d2_s21 evaluated
+18:39:51 eval_P4b_LOCKED_until_G2 5 1483_eval_P4b_LOCKED_until_G2_RL_k1.0_e13.0_d6_s11 evaluated
+18:41:28 eval_P4b_LOCKED_until_G2 6 1484_eval_P4b_LOCKED_until_G2_randompRstar_C_k1.0_e0.0_d6_s24 evaluated
+18:42:27 eval_P4b_LOCKED_until_G2 7 1485_eval_P4b_LOCKED_until_G2_RL_k1.2_e13.0_d2_s18 evaluated
+18:43:22 eval_P4b_LOCKED_until_G2 8 1486_eval_P4b_LOCKED_until_G2_RL_k0.5_e13.0_d6_s17 evaluated
+18:44:28 eval_P4b_LOCKED_until_G2 9 1487_eval_P4b_LOCKED_until_G2_RL_k0.5_e0.0_d6_s13 evaluated
+18:45:49 eval_P4b_LOCKED_until_G2 10 1488_eval_P4b_LOCKED_until_G2_RLinloopRstar_C_k1.2_e0.0_d6_s14 evaluated
