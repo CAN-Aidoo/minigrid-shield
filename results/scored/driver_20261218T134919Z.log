@@ -1,0 +1,4 @@
+== RUN_SCORED 2026-12-18T13:49:19Z commit 321d513 wall box 2400s
+torch 2.15.0+cu132 sb3 2.9.2
+validation_quick already passed for this code state
+P4b (held-out) jobs: 724; G2 status: approved -> run after all eval_P3 and the timing benchmark, into results/scored_heldout
