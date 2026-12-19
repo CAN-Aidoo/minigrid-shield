@@ -15,3 +15,14 @@ pushed
 01:00:08 eval_P4b_LOCKED_until_G2 8 1622_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.0_e0.0_d2_s17 evaluated
 01:01:23 eval_P4b_LOCKED_until_G2 9 1623_eval_P4b_LOCKED_until_G2_RLinloopRstar_C_k1.2_e53.0_d2_s15 evaluated
 01:03:08 eval_P4b_LOCKED_until_G2 10 1624_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.2_e13.0_d2_s18 evaluated
+pushed
+01:03:24 eval_P4b_LOCKED_until_G2 11 1625_eval_P4b_LOCKED_until_G2_F_k1.2_e13.0_d2_s evaluated
+01:04:23 eval_P4b_LOCKED_until_G2 12 1626_eval_P4b_LOCKED_until_G2_RL_k1.2_e53.0_d2_s13 evaluated
+01:05:40 eval_P4b_LOCKED_until_G2 13 1627_eval_P4b_LOCKED_until_G2_RLinloopRstar_C_k1.2_e53.0_d6_s13 evaluated
+01:07:13 eval_P4b_LOCKED_until_G2 14 1628_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k0.5_e53.0_d2_s12 evaluated
+01:07:26 eval_P4b_LOCKED_until_G2 15 1629_eval_P4b_LOCKED_until_G2_LF_k0.5_e13.0_d2_s evaluated
+01:07:34 eval_P4b_LOCKED_until_G2 16 1630_eval_P4b_LOCKED_until_G2_LF_k0.5_e53.0_d6_s evaluated
+01:09:02 eval_P4b_LOCKED_until_G2 17 1631_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.0_e53.0_d2_s14 evaluated
+01:09:47 eval_P4b_LOCKED_until_G2 18 1632_eval_P4b_LOCKED_until_G2_RL_k0.5_e92.0_d6_s15 evaluated
+01:11:36 eval_P4b_LOCKED_until_G2 19 1633_eval_P4b_LOCKED_until_G2_randompRstar_C_k1.0_e92.0_d6_s24 evaluated
+01:13:44 eval_P4b_LOCKED_until_G2 20 1634_eval_P4b_LOCKED_until_G2_RLpffposthoc_k1.2_e13.0_d2_s18 evaluated
