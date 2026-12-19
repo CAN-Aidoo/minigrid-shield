@@ -10,7 +10,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, ROOT)
-plt.rcParams.update({"font.size": 8, "font.family": "serif", "axes.linewidth": 0.6, "lines.linewidth": 1.0,
+plt.rcParams.update({"font.size": 9, "font.family": "serif", "axes.linewidth": 0.6, "lines.linewidth": 1.0,
                      "pdf.fonttype": 42, "savefig.bbox": "tight", "svg.hashsalt": "canlabs"})
 COL = 3.5                                     # IEEE column width (in)
 C = {"Rstar_posthoc": "#1f5fa8", "ff": "#b5462e", "ff_equals_F": "#b5462e", "inloop_Rstar": "#4b9b62", "mpc": "#7a5aa6", "grey": "#777777"}
@@ -51,8 +51,8 @@ def teaser(d):
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(COL, 2.6), sharex=True, gridspec_kw=dict(height_ratios=[2, 1]))
     a1.plot(h, soc, color="k", label="SoC (LF + (R*, C) shield)"); a1.plot(h, R, color=C["Rstar_posthoc"], ls="--", label="R* (forecast, ε = 53 kW)")
     a1.plot(h, Rff, color=C["ff"], ls=":", label="forecast-free reserve"); a1.axhline(p.soc_min, color=C["grey"], lw=0.5)
-    a1.set_ylabel("energy (kWh)"); a1.legend(fontsize=6, frameon=False, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2)
-    fig.text(0.99, 0.005, "synthetic development day; simulation only", fontsize=5, ha="right", color=C["grey"])
+    a1.set_ylabel("energy (kWh)"); a1.legend(fontsize=7, frameon=False, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2)
+    fig.text(0.99, -0.04, "synthetic development day; simulation only", fontsize=7, ha="right", va="top", color=C["grey"])
     a2.plot(h, g, color="#444444"); a2.set_ylabel("generator (kW)"); a2.set_xlabel("hour of day")
     return save(fig, d, "fig_teaser.pdf")
 
@@ -70,10 +70,10 @@ def fig_q1(rows, d, stage):
     ax.bar(x, [agg[k][0] for k in keys], color=C["Rstar_posthoc"], width=0.7, label="certified episodes")
     fails = [agg[k][1] for k in keys]
     for xi, f, k in zip(x, fails, keys):
-        if f: ax.text(xi, agg[k][0] * 1.02, f"×{int(f)}", color="red", ha="center", va="bottom", fontsize=6, zorder=5)
-    ax.set_xticks(x); ax.set_xticklabels([f"{k[0]:.1f}/{k[1]:.0f}/{int(k[2])}" for k in keys], rotation=90, fontsize=5)
+        if f: ax.text(xi, agg[k][0] * 1.02, f"×{int(f)}", color="red", ha="center", va="bottom", fontsize=7, zorder=5)
+    ax.set_xticks(x); ax.set_xticklabels([f"{k[0]:.1f}/{k[1]:.0f}/{int(k[2])}" for k in keys], rotation=90, fontsize=7)
     ax.set_ylabel("certified episodes"); ax.set_xlabel("cell κ / ε (kW) / d")
-    ax.set_title(f"Q1 soundness ({stage}): red marks = certified episodes with A > 1e-6 kWh; synthetic simulation", fontsize=7)
+    ax.set_title(f"Q1 soundness ({stage}): red marks = certified episodes with A > 10⁻⁶ kWh; synthetic simulation", fontsize=8)
     return save(fig, d, f"fig_q1_{stage}.pdf")
 
 
@@ -82,9 +82,9 @@ def fig_q2(rows, d, stage):
     rows = sorted(rows, key=lambda r: (-r["kappa"], r["eps_kw"], r["d"])); x = np.arange(len(rows))
     fig, ax = plt.subplots(figsize=(COL * 2, 1.8))
     ax.bar(x, [r["testable"] for r in rows], color="#cfd8e3", width=0.7, label="testable states")
-    ax.bar(x, [r["survived"] for r in rows], color="red", width=0.7, label="did not break at R* − 1.05 E_step")
-    ax.set_xticks(x); ax.set_xticklabels([_cell_label(r) for r in rows], rotation=90, fontsize=5); ax.set_ylabel("states")
-    ax.legend(fontsize=6, frameon=False); ax.set_title(f"Q2 tightness ({stage}); synthetic simulation", fontsize=7)
+    ax.bar(x, [r["survived"] for r in rows], color="red", width=0.7, label="did not break at R* − 1.05·E$_{\mathrm{step}}$")
+    ax.set_xticks(x); ax.set_xticklabels([_cell_label(r) for r in rows], rotation=90, fontsize=7); ax.set_ylabel("states")
+    ax.legend(fontsize=7, frameon=False); ax.set_title(f"Q2 tightness ({stage}); synthetic simulation", fontsize=8)
     return save(fig, d, f"fig_q2_{stage}.pdf")
 
 
@@ -110,10 +110,10 @@ def fig_q3(fc, d, stage):
                 axs[i, j].errorbar(e, v, yerr=err, color=col, ls=ls, marker=mk, ms=2.8, lw=0.9, capsize=1.5,
                                    mfc=col if filled else "white", label=lab if (i == 0 and j == 0) else None)
         role = {1.2: "family, 98.75% CI", 1.0: "descriptive, 95% CI", 0.5: "exploratory, 95% CI"}[k]
-        axs[0, j].set_title(f"κ = {k} ({role})", fontsize=7); axs[1, j].set_xlabel("ε (kW)"); axs[1, j].set_xticks([0, 13, 53, 92])
+        axs[0, j].set_title(f"κ = {k} ({role})", fontsize=8); axs[1, j].set_xlabel("ε (kW)"); axs[1, j].set_xticks([0, 13, 53, 92])
     axs[0, 0].set_ylabel("fuel, adjusted (L/day)"); axs[1, 0].set_ylabel("unserved U (kWh/day)")
-    fig.legend(*axs[0, 0].get_legend_handles_labels(), loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=4, fontsize=6, frameon=False)
-    fig.text(0.99, -0.01, f"Q3 ({stage}): fuel and unserved energy per controller; synthetic simulation", fontsize=5, ha="right", color=C["grey"])
+    fig.legend(*axs[0, 0].get_legend_handles_labels(), loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=4, fontsize=7, frameon=False)
+    fig.text(0.99, -0.01, f"Q3 ({stage}): fuel and unserved energy per controller; synthetic simulation", fontsize=7, ha="right", color=C["grey"])
     return save(fig, d, f"fig_q3_{stage}.pdf")
 
 
@@ -133,10 +133,10 @@ def fig_q3g(g, mpc, d, stage):
         m = sorted([x for x in mpc if x["kappa"] == k], key=lambda x: x["eps_kw"])
         if m: ax.plot([x["eps_kw"] for x in m], [x["G_MPC"] for x in m], "s", color=C["mpc"], ms=2.5, label="MPC (exploratory, 20 days)")
         ax.axhline(0, color=C["grey"], lw=0.4); ax.axhline(0.5, color=C["grey"], lw=0.4, ls=":")
-        ax.set_title(f"κ = {k}" + (" (exploratory)" if k == 0.5 else (" (descriptive)" if k == 1.0 else " (family)")), fontsize=7)
+        ax.set_title(f"κ = {k}" + (" (exploratory)" if k == 0.5 else (" (descriptive)" if k == 1.0 else " (family)")), fontsize=8)
         ax.set_xlabel("ε (kW)"); ax.set_xticks([0, 13, 53, 92])
-    axs[0].set_ylabel("give-back G (95% CI)"); axs[0].legend(fontsize=5, frameon=False)
-    fig.suptitle(f"Q3 fuel give-back versus forecast-error bound ({stage}); synthetic simulation", fontsize=7, y=1.07)
+    axs[0].set_ylabel("give-back G (95% CI)"); axs[0].legend(fontsize=7, frameon=False)
+    fig.suptitle(f"Q3 fuel give-back versus forecast-error bound ({stage}); synthetic simulation", fontsize=8, y=1.07)
     return save(fig, d, f"fig_q3g_{stage}.pdf")
 
 
@@ -151,10 +151,10 @@ def fig_q5(rows, d, stage):
         for off, key, col, mk, lab in ((-0.12, "sd_policy", C["Rstar_posthoc"], "o", "between-policy SD"), (0.12, "sd_day", C["grey"], "s", "day SD")):
             y = np.array([q[key] for q in r]); lo = np.array([q[key + "_lo"] for q in r]); hi = np.array([q[key + "_hi"] for q in r])
             ax.errorbar(x + off, y, yerr=[np.clip(y - lo, 0, None), np.clip(hi - y, 0, None)], fmt=mk, ms=2.8, color=col, capsize=1.5, label=lab)
-        ax.set_xticks(x); ax.set_xticklabels([f"{q['eps_kw']:.0f}/{int(q['d'])}" for q in r], fontsize=6); ax.set_xlabel("ε (kW) / d, κ = 1.2")
-        ax.set_title(title, fontsize=7)
-    axs[0].set_ylabel("SD (L/day)"); axs[0].legend(fontsize=6, frameon=False)
-    fig.text(0.99, -0.02, f"Q5 policy-to-policy variation (descriptive, {stage}); synthetic simulation", fontsize=5, ha="right", color=C["grey"])
+        ax.set_xticks(x); ax.set_xticklabels([f"{q['eps_kw']:.0f}/{int(q['d'])}" for q in r], fontsize=7); ax.set_xlabel("ε (kW) / d, κ = 1.2")
+        ax.set_title(title, fontsize=8)
+    axs[0].set_ylabel("SD (L/day)"); axs[0].legend(fontsize=7, frameon=False)
+    fig.text(0.99, -0.02, f"Q5 policy-to-policy variation (descriptive, {stage}); synthetic simulation", fontsize=7, ha="right", color=C["grey"])
     return save(fig, d, f"fig_q5_{stage}.pdf")
 
 
