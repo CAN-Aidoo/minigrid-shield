@@ -5,3 +5,8 @@ paper/*.log
 paper/*.bbl
 paper/*.blg
 paper/*.out
+paper/extended/*.aux
+paper/extended/*.log
+paper/extended/*.bbl
+paper/extended/*.blg
+paper/extended/*.out
