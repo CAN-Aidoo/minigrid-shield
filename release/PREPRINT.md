@@ -11,7 +11,7 @@ transferred without notice, after which this version may no longer be accessible
 - **arXiv comments field:** 16 pages; extended version of a letter submitted to IEEE Control Systems Letters; code and data: https://github.com/CAN-Aidoo/minigrid-shield
 - **Keywords:** safe reinforcement learning; shielding; microgrids; energy storage; diesel generator; forecast uncertainty; pre-registration
 - **Funding:** none. **Conflicts of interest:** none.
-- **Data and code availability:** https://github.com/CAN-Aidoo/minigrid-shield (Zenodo DOI to be added after archiving).
+- **Data and code availability:** https://github.com/CAN-Aidoo/minigrid-shield ; archived as version 1.0.0 at https://doi.org/10.5281/zenodo.25422336.
 - **Preregistration:** https://github.com/CAN-Aidoo/minigrid-shield/blob/1069edc/PROTOCOL.md
 - **AI disclosure:** as in the paper's Acknowledgment (Claude, Anthropic, used as a research assistant; the author takes full responsibility).
 - **Validation level:** simulation only, synthetic PV and load data.

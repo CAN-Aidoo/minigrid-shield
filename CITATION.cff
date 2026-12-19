@@ -12,4 +12,8 @@ date-released: "2026-12-19"
 license: MIT
 repository-code: "https://github.com/CAN-Aidoo/minigrid-shield"
 keywords: [microgrid, safe reinforcement learning, shielding, battery reserve, diesel generator, pre-registration]
-# doi: added when the release is archived on Zenodo
+doi: "10.5281/zenodo.25422336"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25422336"
+    description: "Zenodo archive of version 1.0.0 (code and data)"

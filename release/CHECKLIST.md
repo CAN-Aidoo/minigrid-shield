@@ -22,4 +22,4 @@ Prepared 2026-12-19 (P7, after G3). "OK" = evidence checked in the repository; "
 | Outside expert reader's comments addressed | `release/OUTSIDE_READER.md` (to be created when the author names a reader) | OPEN (HUMAN_STEPS b) |
 | Venue not predatory | `.lab/gates/venue.md` (IEEE CSS society journal; re-screen 2026-12-19) | OK |
 | Live check of the L-CSS author page | venue re-screen used stored copies only | OPEN (HUMAN_STEPS e) |
-| Zenodo DOI and preprint DOI inserted | README, CITATION.cff, papers: after `/lab-release finalise` | OPEN (HUMAN_STEPS c, d, f) |
+| Zenodo DOI and preprint DOI inserted | Zenodo version DOI 10.5281/zenodo.25422336 (v1.0.0, record verified 2026-12-19) in README, CITATION.cff, both papers, CV/portfolio entries; preprint identifier still to come | Zenodo DONE; preprint OPEN |

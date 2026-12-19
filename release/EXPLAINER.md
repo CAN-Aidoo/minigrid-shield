@@ -33,4 +33,4 @@ message is that, under a safety guarantee, forecast quality is what decides the 
 
 **Where to read more.** The 6-page letter (`paper/main.pdf`), the 16-page extended version (`paper/extended/main_ext.pdf`), the
 frozen protocol (https://github.com/CAN-Aidoo/minigrid-shield/blob/1069edc/PROTOCOL.md) and the code
-(https://github.com/CAN-Aidoo/minigrid-shield). Preprint and archive DOIs will be added when they exist.
+(https://github.com/CAN-Aidoo/minigrid-shield). The code and data are archived at https://doi.org/10.5281/zenodo.25422336; the preprint link will be added when it is posted.

@@ -5,7 +5,7 @@
 
 **Image:** `assets/banner.png`
 
-**Links:** GitHub https://github.com/CAN-Aidoo/minigrid-shield · preprint: <arXiv id or TechRxiv DOI, when posted> · code DOI: <Zenodo DOI, when archived>
+**Links:** GitHub https://github.com/CAN-Aidoo/minigrid-shield · preprint: <arXiv id or TechRxiv DOI, when posted> · code DOI: https://doi.org/10.5281/zenodo.25422336
 
 **Skills shown:** control-oriented safety certificates (closed-form reserves, invariants, proofs); reinforcement learning (PPO, Stable-Baselines3); mixed-integer MPC (HiGHS); power-system simulation (PV, battery, diesel, pvlib); pre-registration, two-stage held-out evaluation and bootstrap statistics; reproducible pipelines (`make all`, provenance manifests).
 
