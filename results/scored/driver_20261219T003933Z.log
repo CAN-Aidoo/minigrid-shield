@@ -4,3 +4,14 @@ validation_quick already passed for this code state
 P4b (held-out) jobs: 724; G2 status: approved -> run after all eval_P3 and the timing benchmark, into results/scored_heldout
 pushed
 pushed
+pushed
+00:50:23 eval_P4b_LOCKED_until_G2 1 1615_eval_P4b_LOCKED_until_G2_robustMPCexploratorytime-limitedMILP_k0.5_e53.0_d6_s evaluated
+00:51:22 eval_P4b_LOCKED_until_G2 2 1616_eval_P4b_LOCKED_until_G2_RL_k1.0_e92.0_d6_s18 evaluated
+00:53:34 eval_P4b_LOCKED_until_G2 3 1617_eval_P4b_LOCKED_until_G2_RLpffposthoc_k1.2_e13.0_d2_s16 evaluated
+00:54:35 eval_P4b_LOCKED_until_G2 4 1618_eval_P4b_LOCKED_until_G2_RL_k1.2_e53.0_d6_s11 evaluated
+00:55:26 eval_P4b_LOCKED_until_G2 5 1619_eval_P4b_LOCKED_until_G2_RL_k0.5_e53.0_d2_s16 evaluated
+00:57:13 eval_P4b_LOCKED_until_G2 6 1620_eval_P4b_LOCKED_until_G2_randompRstar_C_k0.5_e0.0_d6_s21 evaluated
+00:58:36 eval_P4b_LOCKED_until_G2 7 1621_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.0_e53.0_d2_s18 evaluated
+01:00:08 eval_P4b_LOCKED_until_G2 8 1622_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.0_e0.0_d2_s17 evaluated
+01:01:23 eval_P4b_LOCKED_until_G2 9 1623_eval_P4b_LOCKED_until_G2_RLinloopRstar_C_k1.2_e53.0_d2_s15 evaluated
+01:03:08 eval_P4b_LOCKED_until_G2 10 1624_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k1.2_e13.0_d2_s18 evaluated
