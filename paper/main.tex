@@ -14,6 +14,12 @@
 \usetikzlibrary{positioning,arrows.meta}
 \usepackage{cite}
 \usepackage{xurl}
+\usepackage{siunitx}
+\sisetup{exponent-product=\times}
+\makeatletter
+% \eqor{a}{b}{text if equal}{text if different}: compares the expanded macro values (no number typed here)
+\newcommand{\eqor}[4]{\protected@edef\eq@a{#1}\protected@edef\eq@b{#2}\ifx\eq@a\eq@b#3\else#4\fi}
+\makeatother
 \usepackage[hidelinks]{hyperref}
 \input{numbers}             % generated; defines every value used below
 
@@ -126,7 +132,7 @@ battery as needed within $P_{\mathrm{inv}}$, and leaves PV uncurtailed. The \emp
 unserved energy $U^{\mathrm{C}}$ is $A=\pos{U^{\mathrm{C}}-U^{F}}$, with $F$ run from the same initial state on the same day.
 
 \subsection{The reserve \texorpdfstring{$\Rs$}{R*} and the condition \texorpdfstring{$\mathcal{C}$}{C}}\label{sec:C}
-Let $\rho$ be the steps until the fallback's generator is available ($\rho=d$ if off), $D_k=u_k-P_g\mathbb{1}[k\ge\rho]$, and
+Let $\rho$ be the steps until the fallback's generator is available ($\rho=d$ if off), $D_k=u_k-P_g\mathbf{1}[k\ge\rho]$, and
 $c_k=\min(D_k,P_{\mathrm{inv}})\Delta t/\eta_d$ if $D_k>0$, else $c_k=-\min(-D_k,P_{\mathrm{inv}})\eta_c\Delta t$. The reserve is
 \begin{equation}\label{eq:rstar}
 \Rs(\rho)=s_{\min}+\max_{0\le j\le H}\textstyle\sum_{k=0}^{j-1}c_k ,
@@ -142,7 +148,7 @@ the generator is available, no stored energy serves the excess. In development, 
 \VfifteenMaxKWh\kWh). For a candidate whose next state leaves the fallback's generator unavailable for $m$ steps, with the
 fallback commanded now available from $\rho_0$, $\mathcal{C}$ requires
 \begin{equation}\label{eq:C}
-\pos{u_j-P_{\mathrm{inv}}}\le\pos{u_j-P_{\mathrm{inv}}-P_g\mathbb{1}[j\ge\rho_0]},\ \ 1\le j\le m,
+\pos{u_j-P_{\mathrm{inv}}}\le\pos{u_j-P_{\mathrm{inv}}-P_g\mathbf{1}[j\ge\rho_0]},\ \ 1\le j\le m,
 \end{equation}
 an $O(d)$ test: the candidate may not create a power-limited shortfall that starting the generator now would avoid. The shield
 tries the policy's action, then the action with the battery allowance raised, with the generator commanded on, and finally
@@ -150,17 +156,17 @@ exactly $F$; it applies the first candidate whose worst-case next state satisfie
 now, and satisfies~\eqref{eq:C} (Fig.~\ref{fig:pipeline}).
 
 \begin{figure}[t]\centering
-\begin{tikzpicture}[font=\scriptsize, node distance=2.5mm and 3mm,
-  box/.style={draw, rounded corners=1pt, align=center, inner sep=2pt, minimum height=6mm},
-  arr/.style={-{Latex[length=1.6mm]}}]
-\node[box] (fc) {forecast\\$u=\hat n+\eps$};
-\node[box, right=of fc] (cert) {$\Rs$ (\ref{eq:rstar}), $O(H)$\\$\mathcal{C}$ (\ref{eq:C}), $O(d)$};
-\node[box, right=of cert] (lad) {ladder: policy,\\battery, gen.\ on, $F$};
-\node[box, above=of lad] (pol) {learned policy};
-\node[box, right=of lad] (pl) {synthetic\\plant};
-\node[below=of lad, inner sep=1pt] (st) {state $(s,\rho)$};
-\draw[arr] (fc) -- (cert); \draw[arr] (pol) -- (lad); \draw[arr] (cert) -- (lad); \draw[arr] (lad) -- (pl);
-\draw (pl.south) |- (st.east); \draw[arr] (st.west) -| (cert.south);
+\begin{tikzpicture}[font=\footnotesize, node distance=4mm and 6mm,
+  box/.style={draw, rounded corners=1pt, align=center, inner sep=3pt, minimum height=8mm, text width=29mm},
+  arr/.style={-{Latex[length=2mm]}}]
+\node[box] (fc) {forecast $\hat n$, bound\\$u=\hat n+\eps$};
+\node[box, right=of fc] (pol) {learned policy\\(any inner controller)};
+\node[box, below=of fc] (cert) {$\Rs$ (\ref{eq:rstar}): $O(H)$\\$\mathcal{C}$ (\ref{eq:C}): $O(d)$};
+\node[box, below=of pol] (lad) {candidate ladder:\\policy, battery, gen.\ on, $F$};
+\node[box, below=of lad] (pl) {synthetic plant};
+\node[box, below=of cert, draw=none] (st) {state $(s,\rho)$};
+\draw[arr] (fc) -- (cert); \draw[arr] (pol) -- (lad); \draw[arr] (cert) -- node[above]{test} (lad);
+\draw[arr] (lad) -- node[right]{first admitted} (pl); \draw[arr] (pl) -- (st); \draw[arr] (st) -- (cert);
 \end{tikzpicture}
 \caption{Pipeline of the $\cert$ shield. The forecast-free comparator replaces $u$ by historical level and rate bounds and $\Rs$
 by a rollout of $F$.}\label{fig:pipeline}
@@ -169,7 +175,7 @@ by a rollout of $F$.}\label{fig:pipeline}
 \subsection{Soundness and minimality in the simulation model}\label{sec:proof}
 \emph{Notation.} The state is $z_t=(s_t,o_t,q_t)$: stored energy, generator commanded on, remaining start steps. The fallback's
 availability offset is $\rho(z)=q$ if $o$, else $d$; $g^F(z)=P_g$ if $F$'s generator delivers at the current step, else $0$. The
-true net load is $x_t$, the unserved power $\mathrm{un}_t$, and $\nu_t=\pos{x_t-P_g\mathbb{1}[t\ge d]-P_{\mathrm{inv}}}$. The
+true net load is $x_t$, the unserved power $\mathrm{un}_t$, and $\nu_t=\pos{x_t-P_g\mathbf{1}[t\ge d]-P_{\mathrm{inv}}}$. The
 shield's tests carry a numerical margin $\tau_0$ (kW for power, kWh for energy). A candidate $b$ is \emph{admitted} at $t$ if,
 under $x_t=u_t$, its next energy is at least $\Rs(u_{t+1:t+H},\rho(z_{t+1}))-\tau_0$, its unserved power is at most
 $\pos{u_t-g^F(z_t)-P_{\mathrm{inv}}}+\tau_0$, and~\eqref{eq:C} holds; if no candidate is admitted the step is \emph{forced}.
@@ -197,7 +203,7 @@ from $\bar s$ is $\eta_d$ times the extra energy removed.
 \end{prf}
 \begin{lemma}[Fallback sufficiency]\label{lem:F}
 Let the window $(u_k)_{k<L}$ with offset $\rho$ be feasible, let $F$ start from $s_0$ with that offset, and let
-$g^F_k=P_g\mathbb{1}[k\ge\rho]$. If $x_k\le u_k$ and $s_0\ge r_0$, then $s_k\ge r_k$ and
+$g^F_k=P_g\mathbf{1}[k\ge\rho]$. If $x_k\le u_k$ and $s_0\ge r_0$, then $s_k\ge r_k$ and
 $\mathrm{un}_k=\pos{x_k-g^F_k-P_{\mathrm{inv}}}$ for all $k<L$. If only $s_0\ge r_0-\delta$, the total excess
 $\sum_k(\mathrm{un}_k-\pos{x_k-g^F_k-P_{\mathrm{inv}}})\Delta t$ is at most $\eta_d\delta$.
 \end{lemma}
@@ -282,10 +288,10 @@ every step, $s_0\ge\Rs_0$ and $\mathcal{C}$ holds at $t=0$ (the last two are not
 certified episode of any $\cert$-shielded controller (post-hoc and in-loop policies, random inner policies under four error
 modes, MPC) has $A>\TauA\kWh$ at either stage.
 \textbf{No certified episode exceeded $\TauA\kWh$: \QoneFailuresEval{} of \QoneCertEpisodesEval{} (evaluation) and
-\QoneFailuresHeld{} of \QoneCertEpisodesHeld{} (held-out), over \QoneCertDaysEval{} and \QoneCertDaysHeld{} distinct days; decision
+\QoneFailuresHeld{} of \QoneCertEpisodesHeld{} (held-out), over \eqor{\QoneCertDaysEval}{\QoneCertDaysHeld}{\QoneCertDaysEval{} distinct days per stage}{\QoneCertDaysEval{} and \QoneCertDaysHeld{} distinct days}; decision
 \QoneDecisionEval{} at both stages (exact one-sided \ConfLevel\,\% upper bound \QoneBoundDayEval{} per day per stage,
-\QoneBoundDayPooled{} pooled).} The MPC had \QoneMpcFailuresEval{} and \QoneMpcFailuresHeld{} failures in
-\QoneMpcCertEpisodesEval{} and \QoneMpcCertEpisodesHeld{} certified episodes. Q1 checks that the code implements Proposition~\ref{prop:sound}. In a separate stress cell outside Q1 (evaluation days,
+\QoneBoundDayPooled{} pooled).} The MPC had \QoneMpcFailuresEval{} failures in \QoneMpcCertEpisodesEval{}
+certified episodes (evaluation) and \QoneMpcFailuresHeld{} in \QoneMpcCertEpisodesHeld{} (held-out). Q1 checks that the code implements Proposition~\ref{prop:sound}. In a separate stress cell outside Q1 (evaluation days,
 errors up to twice the bound), \StressRlWorstFailEval{} of \StressRlWorstEpisodesEval{} worst-case shielded episodes had
 $A>\TauA\kWh$: the certificate is conditional on the bound.
 
@@ -298,7 +304,7 @@ series, so the bound equals the true net load at every $\eps$: the test is $\eps
 distinct $(\kappa,d)$ settings, not a range of forecast errors.
 \textbf{\QtwoSurvivedEval{} of \QtwoTestableEval{} (evaluation) and \QtwoSurvivedHeld{} of \QtwoTestableHeld{} (held-out)
 distinct testable states survived; decision \QtwoDecisionEval{} at both stages (exact \ConfLevel\,\% upper bounds
-\QtwoUpperEval{} and \QtwoUpperHeld).} \QtwoExclFloorEval{} and \QtwoExclFloorHeld{} states were excluded because the cut would
+\num{\QtwoUpperEval}{} and \num{\QtwoUpperHeld}).} \QtwoExclFloorEval{} and \QtwoExclFloorHeld{} states were excluded because the cut would
 fall below $s_{\min}$. Every testable state also broke at the much smaller pre-registered descriptive cut, as
 Proposition~\ref{prop:min} predicts.
 
@@ -322,8 +328,8 @@ lower bound and a paired $t$-interval are above zero and the estimate exceeds \M
 \emph{The policies saved no fuel.} $S\le 0$ at every cell and stage: the unshielded PPO policies used as much or more simulated fuel
 than LF (Table~\ref{tab:q3}), so $G$ is undefined and the give-back question cannot be answered in its pre-registered ratio form.
 The frozen litre rule decided every cell. \textbf{Q3 overall: \QthreeOverall{} at both stages; at all four cells $\cert$ burned
-less simulated fuel than the forecast-free shield, with $\Delta\mathcal{F}$ from \QthreeKHighERealDeltaFEval{} to
-\QthreeKHighELowDeltaFEval\Lpd{} (evaluation) and \QthreeKHighERealDeltaFHeld{} to \QthreeKHighELowDeltaFHeld\Lpd{} (held-out).}
+less simulated fuel than the forecast-free shield, with $\Delta\mathcal{F}$ from \ensuremath{\QthreeKHighERealDeltaFEval}{} to
+\ensuremath{\QthreeKHighELowDeltaFEval}\Lpd{} (evaluation) and \ensuremath{\QthreeKHighERealDeltaFHeld}{} to \ensuremath{\QthreeKHighELowDeltaFHeld}\Lpd{} (held-out).}
 Neither shield shed load. This does not show that certified learning saves fuel against LF.
 
 \emph{Fuel versus forecast error} (Fig.~\ref{fig:q3}, $\kappa=\KappaHigh$, evaluation; held-out in parentheses). At
@@ -348,8 +354,8 @@ compared. The observed differences exceed the pre-registered minimum detectable 
 \FuelLfKHighEZeroEval, \FuelLfKHighELowEval{} and \FuelLfKHighEMidEval\Lpd: below LF at the two smallest bounds and above it at the
 third (secondary, not tested; not trained at \DesignEpsReal\kW). At
 $\kappa=\KappaOne$ forecast-free certification is impossible in this simulation, and $\Delta\mathcal{F}$ is
-\QthreeKOneEZeroDeltaFEval{} to \QthreeKOneEMidDeltaFEval\Lpd{} for $\eps\le\DesignEpsMid\kW$ (descriptive; held-out
-\QthreeKOneEZeroDeltaFHeld{} to \QthreeKOneEMidDeltaFHeld). The exploratory MPC (\NDaysMPC{} unpaired days per stage) hit its time limit on \MpcLimitHitRateEval{} of decisions; its
+\ensuremath{\QthreeKOneEZeroDeltaFEval}{} to \ensuremath{\QthreeKOneEMidDeltaFEval}\Lpd{} for $\eps\le\DesignEpsMid\kW$ (descriptive; held-out
+\ensuremath{\QthreeKOneEZeroDeltaFHeld}{} to \ensuremath{\QthreeKOneEMidDeltaFHeld}). The exploratory MPC (\NDaysMPC{} unpaired days per stage) hit its time limit on \MpcLimitHitRateEval{} of decisions; its
 classifier is undefined with $G$. Per decision, $\cert$ took
 \TimingRstarCMedianUsEval\,$\mu$s median (p99 \TimingRstarCPninetynineUsEval\,$\mu$s) and the literal forecast-free rollout
 \TimingFfLiteralMedianUsEval\,$\mu$s.
@@ -359,26 +365,26 @@ classifier is undefined with $G$. Per decision, $\cert$ took
 \BonfLevel\,\% bound; $\Delta\mathcal{F}=\mathcal{F}_{\cert}-\mathcal{F}_{\mathrm{ff}}$ with \BonfLevel\,\% bootstrap and paired-$t$
 intervals; minimum detectable difference; decision by the litre rule.}\label{tab:q3}
 \scriptsize\setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}rlrrrrl@{}}
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}rlrrrrl@{}}
 \toprule
 $\eps$ & & $S$ [lo] & $\Delta\mathcal{F}$ [bootstrap] & paired $t$ & MDD & Dec.\\
 \midrule
-\DesignEpsZero & E & \QthreeKHighEZeroSavingEval{} [\QthreeKHighEZeroSavingLoEval] & \QthreeKHighEZeroDeltaFEval{} [\QthreeKHighEZeroDeltaFLoEval, \QthreeKHighEZeroDeltaFHiEval] & [\QthreeKHighEZeroTLoEval, \QthreeKHighEZeroTHiEval] & \QthreeKHighEZeroMDDEval & \QthreeKHighEZeroDecisionEval\\
-               & H & \QthreeKHighEZeroSavingHeld{} [\QthreeKHighEZeroSavingLoHeld] & \QthreeKHighEZeroDeltaFHeld{} [\QthreeKHighEZeroDeltaFLoHeld, \QthreeKHighEZeroDeltaFHiHeld] & [\QthreeKHighEZeroTLoHeld, \QthreeKHighEZeroTHiHeld] & \QthreeKHighEZeroMDDHeld & \QthreeKHighEZeroDecisionHeld\\
-\DesignEpsLow  & E & \QthreeKHighELowSavingEval{} [\QthreeKHighELowSavingLoEval] & \QthreeKHighELowDeltaFEval{} [\QthreeKHighELowDeltaFLoEval, \QthreeKHighELowDeltaFHiEval] & [\QthreeKHighELowTLoEval, \QthreeKHighELowTHiEval] & \QthreeKHighELowMDDEval & \QthreeKHighELowDecisionEval\\
-               & H & \QthreeKHighELowSavingHeld{} [\QthreeKHighELowSavingLoHeld] & \QthreeKHighELowDeltaFHeld{} [\QthreeKHighELowDeltaFLoHeld, \QthreeKHighELowDeltaFHiHeld] & [\QthreeKHighELowTLoHeld, \QthreeKHighELowTHiHeld] & \QthreeKHighELowMDDHeld & \QthreeKHighELowDecisionHeld\\
-\DesignEpsMid  & E & \QthreeKHighEMidSavingEval{} [\QthreeKHighEMidSavingLoEval] & \QthreeKHighEMidDeltaFEval{} [\QthreeKHighEMidDeltaFLoEval, \QthreeKHighEMidDeltaFHiEval] & [\QthreeKHighEMidTLoEval, \QthreeKHighEMidTHiEval] & \QthreeKHighEMidMDDEval & \QthreeKHighEMidDecisionEval\\
-               & H & \QthreeKHighEMidSavingHeld{} [\QthreeKHighEMidSavingLoHeld] & \QthreeKHighEMidDeltaFHeld{} [\QthreeKHighEMidDeltaFLoHeld, \QthreeKHighEMidDeltaFHiHeld] & [\QthreeKHighEMidTLoHeld, \QthreeKHighEMidTHiHeld] & \QthreeKHighEMidMDDHeld & \QthreeKHighEMidDecisionHeld\\
-\DesignEpsReal & E & \QthreeKHighERealSavingEval{} [\QthreeKHighERealSavingLoEval] & \QthreeKHighERealDeltaFEval{} [\QthreeKHighERealDeltaFLoEval, \QthreeKHighERealDeltaFHiEval] & [\QthreeKHighERealTLoEval, \QthreeKHighERealTHiEval] & \QthreeKHighERealMDDEval & \QthreeKHighERealDecisionEval\\
-               & H & \QthreeKHighERealSavingHeld{} [\QthreeKHighERealSavingLoHeld] & \QthreeKHighERealDeltaFHeld{} [\QthreeKHighERealDeltaFLoHeld, \QthreeKHighERealDeltaFHiHeld] & [\QthreeKHighERealTLoHeld, \QthreeKHighERealTHiHeld] & \QthreeKHighERealMDDHeld & \QthreeKHighERealDecisionHeld\\
+\DesignEpsZero & E & \ensuremath{\QthreeKHighEZeroSavingEval}{} [\ensuremath{\QthreeKHighEZeroSavingLoEval}] & \ensuremath{\QthreeKHighEZeroDeltaFEval}{} [\ensuremath{\QthreeKHighEZeroDeltaFLoEval}, \ensuremath{\QthreeKHighEZeroDeltaFHiEval}] & [\ensuremath{\QthreeKHighEZeroTLoEval}, \ensuremath{\QthreeKHighEZeroTHiEval}] & \QthreeKHighEZeroMDDEval & \QthreeKHighEZeroDecisionEval\\
+               & H & \ensuremath{\QthreeKHighEZeroSavingHeld}{} [\ensuremath{\QthreeKHighEZeroSavingLoHeld}] & \ensuremath{\QthreeKHighEZeroDeltaFHeld}{} [\ensuremath{\QthreeKHighEZeroDeltaFLoHeld}, \ensuremath{\QthreeKHighEZeroDeltaFHiHeld}] & [\ensuremath{\QthreeKHighEZeroTLoHeld}, \ensuremath{\QthreeKHighEZeroTHiHeld}] & \QthreeKHighEZeroMDDHeld & \QthreeKHighEZeroDecisionHeld\\
+\DesignEpsLow  & E & \ensuremath{\QthreeKHighELowSavingEval}{} [\ensuremath{\QthreeKHighELowSavingLoEval}] & \ensuremath{\QthreeKHighELowDeltaFEval}{} [\ensuremath{\QthreeKHighELowDeltaFLoEval}, \ensuremath{\QthreeKHighELowDeltaFHiEval}] & [\ensuremath{\QthreeKHighELowTLoEval}, \ensuremath{\QthreeKHighELowTHiEval}] & \QthreeKHighELowMDDEval & \QthreeKHighELowDecisionEval\\
+               & H & \ensuremath{\QthreeKHighELowSavingHeld}{} [\ensuremath{\QthreeKHighELowSavingLoHeld}] & \ensuremath{\QthreeKHighELowDeltaFHeld}{} [\ensuremath{\QthreeKHighELowDeltaFLoHeld}, \ensuremath{\QthreeKHighELowDeltaFHiHeld}] & [\ensuremath{\QthreeKHighELowTLoHeld}, \ensuremath{\QthreeKHighELowTHiHeld}] & \QthreeKHighELowMDDHeld & \QthreeKHighELowDecisionHeld\\
+\DesignEpsMid  & E & \ensuremath{\QthreeKHighEMidSavingEval}{} [\ensuremath{\QthreeKHighEMidSavingLoEval}] & \ensuremath{\QthreeKHighEMidDeltaFEval}{} [\ensuremath{\QthreeKHighEMidDeltaFLoEval}, \ensuremath{\QthreeKHighEMidDeltaFHiEval}] & [\ensuremath{\QthreeKHighEMidTLoEval}, \ensuremath{\QthreeKHighEMidTHiEval}] & \QthreeKHighEMidMDDEval & \QthreeKHighEMidDecisionEval\\
+               & H & \ensuremath{\QthreeKHighEMidSavingHeld}{} [\ensuremath{\QthreeKHighEMidSavingLoHeld}] & \ensuremath{\QthreeKHighEMidDeltaFHeld}{} [\ensuremath{\QthreeKHighEMidDeltaFLoHeld}, \ensuremath{\QthreeKHighEMidDeltaFHiHeld}] & [\ensuremath{\QthreeKHighEMidTLoHeld}, \ensuremath{\QthreeKHighEMidTHiHeld}] & \QthreeKHighEMidMDDHeld & \QthreeKHighEMidDecisionHeld\\
+\DesignEpsReal & E & \ensuremath{\QthreeKHighERealSavingEval}{} [\ensuremath{\QthreeKHighERealSavingLoEval}] & \ensuremath{\QthreeKHighERealDeltaFEval}{} [\ensuremath{\QthreeKHighERealDeltaFLoEval}, \ensuremath{\QthreeKHighERealDeltaFHiEval}] & [\ensuremath{\QthreeKHighERealTLoEval}, \ensuremath{\QthreeKHighERealTHiEval}] & \QthreeKHighERealMDDEval & \QthreeKHighERealDecisionEval\\
+               & H & \ensuremath{\QthreeKHighERealSavingHeld}{} [\ensuremath{\QthreeKHighERealSavingLoHeld}] & \ensuremath{\QthreeKHighERealDeltaFHeld}{} [\ensuremath{\QthreeKHighERealDeltaFLoHeld}, \ensuremath{\QthreeKHighERealDeltaFHiHeld}] & [\ensuremath{\QthreeKHighERealTLoHeld}, \ensuremath{\QthreeKHighERealTHiHeld}] & \QthreeKHighERealMDDHeld & \QthreeKHighERealDecisionHeld\\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \subsection{Q4 (exploratory): an undersized generator}\label{sec:q4}
-At $\kappa=\DesignKappaU$ the policies again saved no fuel ($S$ \QthreeKHalfEZeroSavingEval{} to \QthreeKHalfERealSavingEval\Lpd),
-so give-back across $\kappa$ is undefined; $\Delta\mathcal{F}$ was \QthreeKHalfEZeroDeltaFEval{} to
-\QthreeKHalfERealDeltaFEval\Lpd{} (held-out \QthreeKHalfEZeroDeltaFHeld{} to \QthreeKHalfERealDeltaFHeld).
+At $\kappa=\DesignKappaU$ the policies again saved no fuel ($S$ \ensuremath{\QthreeKHalfEZeroSavingEval}{} to \ensuremath{\QthreeKHalfERealSavingEval}\Lpd),
+so give-back across $\kappa$ is undefined; $\Delta\mathcal{F}$ was \ensuremath{\QthreeKHalfEZeroDeltaFEval}{} to
+\ensuremath{\QthreeKHalfERealDeltaFEval}\Lpd{} (held-out \ensuremath{\QthreeKHalfEZeroDeltaFHeld}{} to \ensuremath{\QthreeKHalfERealDeltaFHeld}).
 
 \subsection{Q5 (descriptive): does the cost depend on the policy?}\label{sec:q5}
 \textbf{The between-policy SD of the cost relative to the unshielded policy is small at small $\eps$
@@ -420,7 +426,7 @@ free with good forecasts, more than double the policies' fuel at the error of a 
 actually beats the rule, and a site study with measured data are the next steps before any claim about real minigrids.
 
 \section*{Data and Code Availability}
-Code (MIT) and synthetic data (CC BY 4.0) are at \url{https://github.com/CAN-Aidoo/minigrid-shield}; \texttt{make all}
+Code (MIT) and synthetic data (CC BY 4.0) are at\\\url{https://github.com/CAN-Aidoo/minigrid-shield}; \texttt{make all}
 regenerates every number. The archival DOI will be added at release.
 
 \section*{Acknowledgment}

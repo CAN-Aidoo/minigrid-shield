@@ -10,6 +10,12 @@
 \usetikzlibrary{positioning,arrows.meta}
 \usepackage{cite}
 \usepackage{xurl}
+\usepackage{siunitx}
+\sisetup{exponent-product=\times}
+\makeatletter
+% \eqor{a}{b}{text if equal}{text if different}: compares the expanded macro values (no number typed here)
+\newcommand{\eqor}[4]{\protected@edef\eq@a{#1}\protected@edef\eq@b{#2}\ifx\eq@a\eq@b#3\else#4\fi}
+\makeatother
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{../figs/}{../../analysis/out/fig/}}
 \input{../numbers}
@@ -30,6 +36,7 @@
 \newtheorem{corollary}{Corollary}
 \newtheorem{assumption}{Assumption}
 
+\raggedbottom
 \begin{document}
 \title{A Closed-Form Reserve Certificate for Learned Minigrid Dispatch: Sound in Simulation, Costly at Realistic Forecast
 Error\\{\large Extended version}}
@@ -105,7 +112,7 @@ measures what it costs against a forecast-free shield as the forecast error grow
 
 \emph{This paper.} We ask, in synthetic simulation and under a protocol frozen before any scored run (commit
 \texttt{\PreregCommit}\footnote{A history rewrite changed commit hashes only; the frozen protocol is byte-identical under the
-original and the current hash (repository file \texttt{.lab/gates/PROVENANCE.md}).}), five pre-registered questions: is the
+original and the current hash (repository file \path{.lab/gates/PROVENANCE.md}).}), five pre-registered questions: is the
 certificate sound (Q1), is it tight (Q2), what does it cost against a forecast-free shield (Q3), what happens with an undersized
 generator (Q4, exploratory), and how much does the cost depend on the policy (Q5, descriptive). Our contributions are:
 \begin{itemize}
@@ -178,7 +185,7 @@ Our comparator is a documented adaptation of load following (Sec.~\ref{sec:lf}),
 
 \begin{table*}[t]\centering
 \caption{Closest prior work and this paper (from the opened sources; see the text for exact wording).}\label{tab:prior}
-\scriptsize\setlength{\tabcolsep}{3pt}
+\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}p{0.13\textwidth}p{0.14\textwidth}p{0.19\textwidth}p{0.11\textwidth}p{0.08\textwidth}p{0.1\textwidth}p{0.09\textwidth}@{}}
 \toprule
 Work & Setting & Certificate mechanism & Uses forecasts in certificate & Learned policy & Generator start delay & Fuel metric\\
@@ -245,7 +252,7 @@ shield, $N_{\max}=\DesignNmax\kW$ and $r_{\max}=\DesignRmax\kW$ per step.
 
 \begin{table}[t]\centering
 \caption{Plant and design parameters (all synthetic or assumed; full list in Appendix~\ref{app:params}).}\label{tab:params}
-\scriptsize
+\footnotesize
 \begin{tabular}{@{}p{0.45\columnwidth}p{0.5\columnwidth}@{}}
 \toprule
 Quantity & Value\\
@@ -278,7 +285,7 @@ $\tau_A=\TauA\kWh$. $A$ measures load that full generation plus battery would ha
 
 \subsection{The reserve \texorpdfstring{$\Rs$}{R*}}\label{sec:rstar}
 Let $\rho$ be the number of steps until the fallback's generator is available ($\rho=q$ if on, $\rho=d$ if off). Over a window of
-$H$ steps starting at the current step, the worst-case deficit is $D_k=u_k-P_g\mathbb{1}[k\ge\rho]$, and its effect on stored energy is
+$H$ steps starting at the current step, the worst-case deficit is $D_k=u_k-P_g\mathbf{1}[k\ge\rho]$, and its effect on stored energy is
 \begin{equation}\label{eq:ck}
 c_k=\begin{cases}\min(D_k,\Pinv)\,\Delta t/\eta_d, & D_k>0,\\ -\min(-D_k,\Pinv)\,\eta_c\Delta t, & D_k\le0.\end{cases}
 \end{equation}
@@ -294,7 +301,7 @@ $s_{\max}$ and the day is flagged infeasible. On a feasible window \eqref{eq:rec
 \end{equation}
 (Lemma~\ref{lem:prefix}). Both forms are $O(H)$ and have no fitted parameter.
 
-\emph{Relation to the $n$-interval cut.} Take no generator credit ($P_g\mathbb{1}[\cdot]\equiv0$), no forecast error ($\eps=0$),
+\emph{Relation to the $n$-interval cut.} Take no generator credit ($P_g\mathbf{1}[\cdot]\equiv0$), no forecast error ($\eps=0$),
 unit efficiencies, a window of $n$ steps and a non-negative per-step deficit, as for the net critical load of
 \cite[Eq.~(12)]{hussain2018proactive}. Then every $c_k\ge0$, the partial sums in \eqref{eq:rstar} are non-decreasing, the maximum is
 attained by the full sum, and $\Rs=s_{\min}+\sum_{k<n}\hat n_k\Delta t$, which is the cut of \cite[Eq.~(13)]{hussain2018proactive}
@@ -313,7 +320,7 @@ $\cert$. For a candidate action whose next state leaves the fallback's generator
 $m=d$ if the candidate leaves the generator off, since the fallback from the next state is then commanded one step later), and with
 the fallback commanded now available from step $\rho_0=\rho(z_t)$, $\mathcal{C}$ requires
 \begin{equation}\label{eq:C}
-\pos{u_j-\Pinv}\le\pos{u_j-\Pinv-P_g\mathbb{1}[j\ge\rho_0]},\ \ 1\le j\le m .
+\pos{u_j-\Pinv}\le\pos{u_j-\Pinv-P_g\mathbf{1}[j\ge\rho_0]},\ \ 1\le j\le m .
 \end{equation}
 The left side is the power-limited shortfall of the candidate's path, the right side that of the fallback commanded now; the
 candidate may not create one that starting the generator now would avoid. $\mathcal{C}$ is an $O(d)$ test. With $\mathcal{C}$, the
@@ -329,17 +336,17 @@ applied; if none is admitted the step is \emph{forced} and $F$ is applied. Fig.~
 reads only the forecast array, never the truth.
 
 \begin{figure}[t]\centering
-\begin{tikzpicture}[font=\scriptsize, node distance=2.5mm and 3mm,
-  box/.style={draw, rounded corners=1pt, align=center, inner sep=2pt, minimum height=6mm},
-  arr/.style={-{Latex[length=1.6mm]}}]
-\node[box] (fc) {forecast\\$u=\hat n+\eps$};
-\node[box, right=of fc] (cert) {$\Rs$ (\ref{eq:rec}), $O(H)$\\$\mathcal{C}$ (\ref{eq:C}), $O(d)$};
-\node[box, right=of cert] (lad) {ladder: policy,\\battery, gen.\ on, $F$};
-\node[box, above=of lad] (pol) {learned policy};
-\node[box, right=of lad] (pl) {synthetic\\plant};
-\node[below=of lad, inner sep=1pt] (st) {state $(s,o,q)$};
-\draw[arr] (fc) -- (cert); \draw[arr] (pol) -- (lad); \draw[arr] (cert) -- (lad); \draw[arr] (lad) -- (pl);
-\draw (pl.south) |- (st.east); \draw[arr] (st.west) -| (cert.south);
+\begin{tikzpicture}[font=\footnotesize, node distance=4mm and 6mm,
+  box/.style={draw, rounded corners=1pt, align=center, inner sep=3pt, minimum height=8mm, text width=29mm},
+  arr/.style={-{Latex[length=2mm]}}]
+\node[box] (fc) {forecast $\hat n$, bound\\$u=\hat n+\eps$};
+\node[box, right=of fc] (pol) {learned policy\\(any inner controller)};
+\node[box, below=of fc] (cert) {$\Rs$ (\ref{eq:rec}): $O(H)$\\$\mathcal{C}$ (\ref{eq:C}): $O(d)$};
+\node[box, below=of pol] (lad) {candidate ladder:\\policy, battery, gen.\ on, $F$};
+\node[box, below=of lad] (pl) {synthetic plant};
+\node[box, below=of cert, draw=none] (st) {state $(s,o,q)$};
+\draw[arr] (fc) -- (cert); \draw[arr] (pol) -- (lad); \draw[arr] (cert) -- node[above]{test} (lad);
+\draw[arr] (lad) -- node[right]{first admitted} (pl); \draw[arr] (pl) -- (st); \draw[arr] (st) -- (cert);
 \end{tikzpicture}
 \caption{Pipeline of the $\cert$ shield. The forecast-free comparator replaces $u$ by historical level and rate bounds and the
 reserve test by a rollout of $F$.}\label{fig:pipeline}
@@ -391,7 +398,7 @@ a time-limited MILP and not a certified optimum; it is reported as exploratory.
 %=====================================================================================================================
 \section{Theory}\label{sec:theory}
 \subsection{Assumptions}
-Let $\nu_t=\pos{x_t-P_g\mathbb{1}[t\ge d]-\Pinv}$. The results use the following assumptions; each is tied to the code or to the
+Let $\nu_t=\pos{x_t-P_g\mathbf{1}[t\ge d]-\Pinv}$. The results use the following assumptions; each is tied to the code or to the
 certified-episode definition of Q1.
 \begin{assumption}[A1, bound]\label{as:bound}
 $x_t\le u_t$ for every step of the episode. Only this half of $|e_t|\le\eps$ is used.
@@ -446,7 +453,7 @@ uses the recursion and the feasibility flag.
 
 \begin{lemma}[Fallback sufficiency]\label{lem:F}
 Let a window $(u_k)_{k<L}$ with offset $\rho$ be feasible, let $F$ start at step $0$ from energy $s_0$ and a generator state with that
-offset, and let $g^F_k=P_g\mathbb{1}[k\ge\rho]$. For every $x$ with $x_k\le u_k$: if $s_0\ge r_0$ then $s_k\ge r_k$ and
+offset, and let $g^F_k=P_g\mathbf{1}[k\ge\rho]$. For every $x$ with $x_k\le u_k$: if $s_0\ge r_0$ then $s_k\ge r_k$ and
 $\un_k=\pos{x_k-g^F_k-\Pinv}$ for every $k<L$. If only $s_0\ge r_0-\delta$ with $\delta>0$, the total excess
 $\sum_k\big(\un_k-\pos{x_k-g^F_k-\Pinv}\big)\Delta t$ is at most $\eta_d\delta$.
 \end{lemma}
@@ -568,13 +575,13 @@ The results concern the algorithm as specified in the discrete-time simulation m
 episode: with a short receding window a stale forced step can occur and counterexamples exist. They do not cover forecasts re-issued
 every step (A2 is essential to the induction), errors outside $\eps$, or behaviour inside a step. Minimality is with respect to $F$.
 Q1 and Q2 check the implementation; they are not independent evidence of the mathematics. A written proof, numerical checks of each
-lemma, and an independent review are in the repository (\texttt{theory/}).
+lemma, and an independent review are in the repository (\path{theory/}).
 
 %=====================================================================================================================
 \section{Experimental Protocol}\label{sec:protocol}
 \subsection{Pre-registration and gates}
 The research question, hypotheses, decision rules, sample sizes, analysis code paths and validation checks were written in
-\texttt{PROTOCOL.md} and committed before any scored run (commit \texttt{\PreregCommit}). Work proceeded through human-approved gates:
+\path{PROTOCOL.md} and committed before any scored run (commit \texttt{\PreregCommit}). Work proceeded through human-approved gates:
 the question and novelty review; the frozen protocol; the opening of the held-out stage after the evaluation-stage results were
 analysed; and the manuscript. After the freeze the protocol is append-only: changes are dated deviations (Table~\ref{tab:dev}). The
 held-out days were generated once, after the evaluation-stage gate, by the frozen scenario generator; their seeds were refused by the
@@ -627,7 +634,7 @@ sets: development days for training and validation; calibration days for $\eps$ 
 held-out days. Appendix~\ref{app:jobs} gives the job counts.
 
 \subsection{Power and sample size}
-The statistician's analysis (\texttt{analysis/POWER.md}) sized the study twice. The first plan assumed independent day noise per policy;
+The statistician's analysis (\path{analysis/POWER.md}) sized the study twice. The first plan assumed independent day noise per policy;
 an independent review showed that, with shared evaluation days and the two-way bootstrap, the plan was much weaker than assumed, and
 the day count was raised. After condition $\mathcal C$ was added, a development-only measurement showed that the Q3 contrast is
 dominated by policy-by-shield variance rather than day variance, so that no affordable number of days or seeds reached the planned
@@ -669,12 +676,12 @@ outputs added for Q3, and chi-square sensitivity columns for Q5; MPC limit-hit a
 
 \subsection{Validation checks}
 Before any scored run the simulator, the reserve, $\mathcal C$, the shields and the MPC passed the instrument checks in
-Table~\ref{tab:val}; measured values and tolerances are in \texttt{results/validation.json} and \texttt{experiments/sim/VALIDATION.md}.
+Table~\ref{tab:val}; measured values and tolerances are in \path{results/validation.json} and \path{experiments/sim/VALIDATION.md}.
 
 \begin{table}[t]\centering
 \caption{Instrument checks before scored runs (status from \texttt{results/validation.json}).}\label{tab:val}
-\scriptsize
-\begin{tabular}{@{}lp{0.5\columnwidth}p{0.3\columnwidth}@{}}
+\footnotesize
+\begin{tabular}{@{}lp{0.62\columnwidth}l@{}}
 \toprule
 ID & Check & Status\\
 \midrule
@@ -696,16 +703,18 @@ V17 & forecast-free literal rollout = fast form & pass\\
 V18 & bound constants equal calibration & pass\\
 V19a--c & MPC plans feasible; hand case; MILP $\ge$ LP & pass\\
 V19d & MPC decisions without incumbent & pass\\
-V19e & MPC safety-net edit rate & \textbf{fail} (MPC made exploratory)\\
+V19e & MPC safety-net edit rate & \textbf{fail}$^{a}$\\
 V20 & RL training determinism & pass\\
 V21 & LF conformance & pass\\
 V22 & day sets disjoint & pass\\
 V23 & fuel adjustment & pass\\
-V24 & timing repeatability & \textbf{fail} in the record (host noise); passed when rerun on an idle host\\
-V25 & hourly cross-check with pymgrid & not run (optional)\\
+V24 & timing repeatability & \textbf{fail}$^{b}$\\
+V25 & hourly cross-check with pymgrid & not run$^{c}$\\
 V26 & premise: errors inside $\eps$; stress outside & pass\\
 \bottomrule
-\end{tabular}
+\end{tabular}\\[2pt]
+\parbox{\columnwidth}{\raggedright $^{a}$The MPC was made exploratory (deviation DP3). $^{b}$Host noise on a shared host; the check
+passed when rerun on an idle host. $^{c}$Optional, non-blocking.}
 \end{table}
 
 \subsection{Compute and reproducibility}
@@ -719,20 +728,21 @@ analysis and figures and regenerates every number in this paper; the numbers fil
 \subsection{Q1: soundness of the implementation}
 \textbf{No certified episode exceeded $\tau_A$ at either stage.} At the evaluation stage, \QoneFailuresEval{} of
 \QoneCertEpisodesEval{} certified episodes over \QoneCertDaysEval{} distinct days had $A>\tau_A$; at the held-out stage,
-\QoneFailuresHeld{} of \QoneCertEpisodesHeld{} over \QoneCertDaysHeld{} days. The decision is \QoneDecisionEval{} at the evaluation stage and
-\QoneDecisionHeld{} at the held-out stage. The exact one-sided \ConfLevel\,\% upper bound on the failure probability per distinct day is
+\QoneFailuresHeld{} of \QoneCertEpisodesHeld{} over \QoneCertDaysHeld{} days. The decision is \eqor{\QoneDecisionEval}{\QoneDecisionHeld}{\QoneDecisionEval{} at both stages}{\QoneDecisionEval{} at
+the evaluation stage and \QoneDecisionHeld{} at the held-out stage}. The exact one-sided \ConfLevel\,\% upper bound on the failure probability per distinct day is
 \QoneBoundDayEval{} (evaluation) and \QoneBoundDayHeld{} (held-out), \QoneBoundDayPooled{} pooled; per episode it is
-\QoneBoundEpisodeEval{} and per cell-day \QoneBoundCellDayEval{} (descriptive; episodes and cells on one day share the scenario). The MPC
-had \QoneMpcFailuresEval{} and \QoneMpcFailuresHeld{} failures in \QoneMpcCertEpisodesEval{} and \QoneMpcCertEpisodesHeld{} certified
-episodes. The largest avoidable shortfall over certified shielded episodes was \QoneMaxACertEval\kWh{} and \QoneMaxACertHeld\kWh. $\mathcal C$,
+\num{\QoneBoundEpisodeEval}{} and per cell-day \num{\QoneBoundCellDayEval}{} (descriptive; episodes and cells on one day share the scenario). The MPC
+had \QoneMpcFailuresEval{} failures in \QoneMpcCertEpisodesEval{} certified episodes (evaluation) and \QoneMpcFailuresHeld{} in
+\QoneMpcCertEpisodesHeld{} (held-out). The largest avoidable shortfall over certified shielded episodes was \QoneMaxACertEval\kWh{} at the
+evaluation stage and \QoneMaxACertHeld\kWh{} at the held-out stage. $\mathcal C$,
 not $\Rs$, blocked an action at \CBlockedTotalEval{} steps (evaluation) and \CBlockedTotalHeld{} (held-out); the fallback could not certify
 at \CannotCertifyTotalEval{} and \CannotCertifyTotalHeld{} forced steps. Fig.~\ref{fig:q1} shows the certified episodes per cell. These
 bounds describe the size of the search; Q1 checks the code against Proposition~\ref{prop:sound}.
 
-\begin{figure*}[t]\centering
+\begin{figure*}[!t]\centering
 \includegraphics[width=\textwidth]{fig_q1_p3.pdf}\\[6pt]
 \includegraphics[width=\textwidth]{fig_q1_p4b.pdf}
-\caption{Q1, synthetic simulation: certified episodes per $(\kappa,\eps,d)$ cell, evaluation (left) and held-out (right). Red marks would
+\caption{Q1, synthetic simulation: certified episodes per $(\kappa,\eps,d)$ cell, evaluation (top) and held-out (bottom). Red marks would
 indicate certified episodes with $A>\tau_A$; there are none.}\label{fig:q1}
 \end{figure*}
 
@@ -759,8 +769,7 @@ PPO policies & worst & \StressRlWorstEpisodesEval & \StressRlWorstFailEval & \St
 
 \subsection{Q2: tightness}
 \textbf{No testable state survived at either stage.} \QtwoSurvivedEval{} of \QtwoTestableEval{} distinct testable states (evaluation) and
-\QtwoSurvivedHeld{} of \QtwoTestableHeld{} (held-out) survived the cut of \DeltaFactor{} step energies; decisions \QtwoDecisionEval{} and
-\QtwoDecisionHeld{}; exact \ConfLevel\,\% upper bounds on the surviving share \QtwoUpperEval{} and \QtwoUpperHeld. \QtwoExclFloorEval{} and
+\QtwoSurvivedHeld{} of \QtwoTestableHeld{} (held-out) survived the cut of \DeltaFactor{} step energies; decision \eqor{\QtwoDecisionEval}{\QtwoDecisionHeld}{\QtwoDecisionEval{} at both stages}{\QtwoDecisionEval{} (evaluation) and \QtwoDecisionHeld{} (held-out)}; exact \ConfLevel\,\% upper bounds on the surviving share \num{\QtwoUpperEval}{} and \num{\QtwoUpperHeld}. \QtwoExclFloorEval{} and
 \QtwoExclFloorHeld{} states were excluded because the cut would fall below $s_{\min}$, and \QtwoExclInfeasibleEval{} and
 \QtwoExclInfeasibleHeld{} because $\Rs$ was clipped. All \QtwoBrokeDescriptiveEval{} and \QtwoBrokeDescriptiveHeld{} testable states also
 broke at the much smaller pre-registered descriptive cut, as Proposition~\ref{prop:min} predicts. In this replay the forecast is set $\eps$
@@ -768,43 +777,43 @@ below the true series, so the bound equals the true net load at every $\eps$; th
 \QtwoDistinctCellsEval{} distinct $(\kappa,d)$ settings, not a range of forecast errors. Fig.~\ref{fig:q2} shows the states per cell; the
 four $\eps$ columns of each $(\kappa,d)$ are identical copies.
 
-\begin{figure*}[t]\centering
+\begin{figure*}[!t]\centering
 \includegraphics[width=\textwidth]{fig_q2_p3.pdf}\\[6pt]
 \includegraphics[width=\textwidth]{fig_q2_p4b.pdf}
-\caption{Q2, synthetic simulation: testable states per cell, evaluation (left) and held-out (right). The replay is $\eps$-invariant, so the
+\caption{Q2, synthetic simulation: testable states per cell, evaluation (top) and held-out (bottom). The replay is $\eps$-invariant, so the
 four $\eps$ entries of each $(\kappa,d)$ are copies of one set of states; no state survived.}\label{fig:q2}
 \end{figure*}
 
 \subsection{Q3: what the certificate costs}
 \textbf{The policies saved no fuel, so the frozen litre rule decided Q3, and $\cert$ burned less simulated fuel than the forecast-free shield in
 all four family cells at both stages (Q3 overall: \QthreeOverall).} The saving $S$ was not positive in any cell at either stage
-(Tables~\ref{tab:q3fam}--\ref{tab:q3other}): the unshielded PPO policies used as much or more simulated fuel than LF. The give-back ratio $G$ is
+(Tables~\ref{tab:q3fam}, \ref{tab:q3other} and~\ref{tab:q3half}): the unshielded PPO policies used as much or more simulated fuel than LF. The give-back ratio $G$ is
 therefore undefined, and the cost of certification cannot be expressed as a share of a learned saving. Under the litre rule
-$\Delta\mathcal F$ ranged from \QthreeKHighERealDeltaFEval{} to \QthreeKHighELowDeltaFEval\Lpd{} (evaluation) and from
-\QthreeKHighERealDeltaFHeld{} to \QthreeKHighELowDeltaFHeld\Lpd{} (held-out); every bootstrap and paired-$t$ interval lies below zero, and
+$\Delta\mathcal F$ ranged from \ensuremath{\QthreeKHighERealDeltaFEval}{} to \ensuremath{\QthreeKHighELowDeltaFEval}\Lpd{} (evaluation) and from
+\ensuremath{\QthreeKHighERealDeltaFHeld}{} to \ensuremath{\QthreeKHighELowDeltaFHeld}\Lpd{} (held-out); every bootstrap and paired-$t$ interval lies below zero, and
 every difference exceeds its MDD.
 
 %%GEN:TAB_Q3FAM (expanded from macro names by a script; no values typed)
-\begin{table}[t]\centering
+\begin{table*}[t]\centering
 \caption{Q3 family, $\kappa=\KappaHigh$, synthetic simulation (L/day), evaluation (E) and held-out (H): saving $S$ with lower
 \BonfLevel\,\% bound; $\Delta\mathcal F=\mathcal F_{\cert}-\mathcal F_{\mathrm{ff}}$ with \BonfLevel\,\% bootstrap and paired-$t$ intervals;
 minimum detectable difference; decision by the litre rule.}\label{tab:q3fam}
-\scriptsize\setlength{\tabcolsep}{2pt}
+\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}rlrrrrl@{}}
 \toprule
 $\eps$ & & $S$ [lo] & $\Delta\mathcal F$ [bootstrap] & paired $t$ & MDD & Dec.\\
 \midrule
-\DesignEpsZero & E & \QthreeKHighEZeroSavingEval{} [\QthreeKHighEZeroSavingLoEval] & \QthreeKHighEZeroDeltaFEval{} [\QthreeKHighEZeroDeltaFLoEval, \QthreeKHighEZeroDeltaFHiEval] & [\QthreeKHighEZeroTLoEval, \QthreeKHighEZeroTHiEval] & \QthreeKHighEZeroMDDEval & \QthreeKHighEZeroDecisionEval\\
- & H & \QthreeKHighEZeroSavingHeld{} [\QthreeKHighEZeroSavingLoHeld] & \QthreeKHighEZeroDeltaFHeld{} [\QthreeKHighEZeroDeltaFLoHeld, \QthreeKHighEZeroDeltaFHiHeld] & [\QthreeKHighEZeroTLoHeld, \QthreeKHighEZeroTHiHeld] & \QthreeKHighEZeroMDDHeld & \QthreeKHighEZeroDecisionHeld\\
-\DesignEpsLow & E & \QthreeKHighELowSavingEval{} [\QthreeKHighELowSavingLoEval] & \QthreeKHighELowDeltaFEval{} [\QthreeKHighELowDeltaFLoEval, \QthreeKHighELowDeltaFHiEval] & [\QthreeKHighELowTLoEval, \QthreeKHighELowTHiEval] & \QthreeKHighELowMDDEval & \QthreeKHighELowDecisionEval\\
- & H & \QthreeKHighELowSavingHeld{} [\QthreeKHighELowSavingLoHeld] & \QthreeKHighELowDeltaFHeld{} [\QthreeKHighELowDeltaFLoHeld, \QthreeKHighELowDeltaFHiHeld] & [\QthreeKHighELowTLoHeld, \QthreeKHighELowTHiHeld] & \QthreeKHighELowMDDHeld & \QthreeKHighELowDecisionHeld\\
-\DesignEpsMid & E & \QthreeKHighEMidSavingEval{} [\QthreeKHighEMidSavingLoEval] & \QthreeKHighEMidDeltaFEval{} [\QthreeKHighEMidDeltaFLoEval, \QthreeKHighEMidDeltaFHiEval] & [\QthreeKHighEMidTLoEval, \QthreeKHighEMidTHiEval] & \QthreeKHighEMidMDDEval & \QthreeKHighEMidDecisionEval\\
- & H & \QthreeKHighEMidSavingHeld{} [\QthreeKHighEMidSavingLoHeld] & \QthreeKHighEMidDeltaFHeld{} [\QthreeKHighEMidDeltaFLoHeld, \QthreeKHighEMidDeltaFHiHeld] & [\QthreeKHighEMidTLoHeld, \QthreeKHighEMidTHiHeld] & \QthreeKHighEMidMDDHeld & \QthreeKHighEMidDecisionHeld\\
-\DesignEpsReal & E & \QthreeKHighERealSavingEval{} [\QthreeKHighERealSavingLoEval] & \QthreeKHighERealDeltaFEval{} [\QthreeKHighERealDeltaFLoEval, \QthreeKHighERealDeltaFHiEval] & [\QthreeKHighERealTLoEval, \QthreeKHighERealTHiEval] & \QthreeKHighERealMDDEval & \QthreeKHighERealDecisionEval\\
- & H & \QthreeKHighERealSavingHeld{} [\QthreeKHighERealSavingLoHeld] & \QthreeKHighERealDeltaFHeld{} [\QthreeKHighERealDeltaFLoHeld, \QthreeKHighERealDeltaFHiHeld] & [\QthreeKHighERealTLoHeld, \QthreeKHighERealTHiHeld] & \QthreeKHighERealMDDHeld & \QthreeKHighERealDecisionHeld\\
+\DesignEpsZero & E & \ensuremath{\QthreeKHighEZeroSavingEval}{} [\ensuremath{\QthreeKHighEZeroSavingLoEval}] & \ensuremath{\QthreeKHighEZeroDeltaFEval}{} [\ensuremath{\QthreeKHighEZeroDeltaFLoEval}, \ensuremath{\QthreeKHighEZeroDeltaFHiEval}] & [\ensuremath{\QthreeKHighEZeroTLoEval}, \ensuremath{\QthreeKHighEZeroTHiEval}] & \QthreeKHighEZeroMDDEval & \QthreeKHighEZeroDecisionEval\\
+ & H & \ensuremath{\QthreeKHighEZeroSavingHeld}{} [\ensuremath{\QthreeKHighEZeroSavingLoHeld}] & \ensuremath{\QthreeKHighEZeroDeltaFHeld}{} [\ensuremath{\QthreeKHighEZeroDeltaFLoHeld}, \ensuremath{\QthreeKHighEZeroDeltaFHiHeld}] & [\ensuremath{\QthreeKHighEZeroTLoHeld}, \ensuremath{\QthreeKHighEZeroTHiHeld}] & \QthreeKHighEZeroMDDHeld & \QthreeKHighEZeroDecisionHeld\\
+\DesignEpsLow & E & \ensuremath{\QthreeKHighELowSavingEval}{} [\ensuremath{\QthreeKHighELowSavingLoEval}] & \ensuremath{\QthreeKHighELowDeltaFEval}{} [\ensuremath{\QthreeKHighELowDeltaFLoEval}, \ensuremath{\QthreeKHighELowDeltaFHiEval}] & [\ensuremath{\QthreeKHighELowTLoEval}, \ensuremath{\QthreeKHighELowTHiEval}] & \QthreeKHighELowMDDEval & \QthreeKHighELowDecisionEval\\
+ & H & \ensuremath{\QthreeKHighELowSavingHeld}{} [\ensuremath{\QthreeKHighELowSavingLoHeld}] & \ensuremath{\QthreeKHighELowDeltaFHeld}{} [\ensuremath{\QthreeKHighELowDeltaFLoHeld}, \ensuremath{\QthreeKHighELowDeltaFHiHeld}] & [\ensuremath{\QthreeKHighELowTLoHeld}, \ensuremath{\QthreeKHighELowTHiHeld}] & \QthreeKHighELowMDDHeld & \QthreeKHighELowDecisionHeld\\
+\DesignEpsMid & E & \ensuremath{\QthreeKHighEMidSavingEval}{} [\ensuremath{\QthreeKHighEMidSavingLoEval}] & \ensuremath{\QthreeKHighEMidDeltaFEval}{} [\ensuremath{\QthreeKHighEMidDeltaFLoEval}, \ensuremath{\QthreeKHighEMidDeltaFHiEval}] & [\ensuremath{\QthreeKHighEMidTLoEval}, \ensuremath{\QthreeKHighEMidTHiEval}] & \QthreeKHighEMidMDDEval & \QthreeKHighEMidDecisionEval\\
+ & H & \ensuremath{\QthreeKHighEMidSavingHeld}{} [\ensuremath{\QthreeKHighEMidSavingLoHeld}] & \ensuremath{\QthreeKHighEMidDeltaFHeld}{} [\ensuremath{\QthreeKHighEMidDeltaFLoHeld}, \ensuremath{\QthreeKHighEMidDeltaFHiHeld}] & [\ensuremath{\QthreeKHighEMidTLoHeld}, \ensuremath{\QthreeKHighEMidTHiHeld}] & \QthreeKHighEMidMDDHeld & \QthreeKHighEMidDecisionHeld\\
+\DesignEpsReal & E & \ensuremath{\QthreeKHighERealSavingEval}{} [\ensuremath{\QthreeKHighERealSavingLoEval}] & \ensuremath{\QthreeKHighERealDeltaFEval}{} [\ensuremath{\QthreeKHighERealDeltaFLoEval}, \ensuremath{\QthreeKHighERealDeltaFHiEval}] & [\ensuremath{\QthreeKHighERealTLoEval}, \ensuremath{\QthreeKHighERealTHiEval}] & \QthreeKHighERealMDDEval & \QthreeKHighERealDecisionEval\\
+ & H & \ensuremath{\QthreeKHighERealSavingHeld}{} [\ensuremath{\QthreeKHighERealSavingLoHeld}] & \ensuremath{\QthreeKHighERealDeltaFHeld}{} [\ensuremath{\QthreeKHighERealDeltaFLoHeld}, \ensuremath{\QthreeKHighERealDeltaFHiHeld}] & [\ensuremath{\QthreeKHighERealTLoHeld}, \ensuremath{\QthreeKHighERealTHiHeld}] & \QthreeKHighERealMDDHeld & \QthreeKHighERealDecisionHeld\\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 
 \emph{Fuel and unserved energy versus forecast error.} Table~\ref{tab:fuel} and Fig.~\ref{fig:q3} give the fuel and unserved energy of every
@@ -820,7 +829,7 @@ the shielded policies. Neither shield shed load in any family cell.
 \caption{Fuel and unserved energy at $\kappa=\KappaHigh$, synthetic simulation, pooled over $d$: adjusted simulated fuel in L/day
 (unserved energy in kWh/day); generator starts per day; share of steps the $\cert$ shield edited. In-loop policies were not trained at
 $\eps_{\mathrm{real}}$. The MPC runs on \NDaysMPC{} days per stage.}\label{tab:fuel}
-\scriptsize\setlength{\tabcolsep}{3pt}
+\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
 Stage & Controller & $\eps=\DesignEpsZero$ & $\DesignEpsLow$ & $\DesignEpsMid$ & $\DesignEpsReal\kW$\\
@@ -853,17 +862,17 @@ held-out & LF & \FuelLfKHighEZeroHeld{} (\UnservedLfKHighEZeroHeld) & \FuelLfKHi
 \end{table*}
 
 
-\begin{figure*}[t]\centering
+\begin{figure*}[!t]\centering
 \includegraphics[width=\textwidth]{fig_q3_p3.pdf}\\[6pt]
 \includegraphics[width=\textwidth]{fig_q3_p4b.pdf}
 \caption{Q3 and Q4, synthetic simulation: adjusted simulated fuel (top rows) and unserved energy (bottom rows) versus $\eps$ for each
 controller, panels $\kappa=\KappaHigh$ (family, \BonfLevel\,\% intervals), $\KappaOne$ (descriptive) and \DesignKappaU{} (exploratory);
-evaluation (left) and held-out (right). The robust MPC is exploratory and runs on \NDaysMPC{} days per stage.}\label{fig:q3}
+evaluation (top) and held-out (bottom). The robust MPC is exploratory and runs on \NDaysMPC{} days per stage.}\label{fig:q3}
 \end{figure*}
 
 \emph{Why the forecast-free shield loses.} The forecast-free shield used between \FfFuelMinEval{} and \FfFuelMaxEval\Lpd{} across the
 family cells and $d$ (held-out \FfFuelMinHeld--\FfFuelMaxHeld), whatever $\eps$. With the calibrated history bounds its worst case
-exceeds the generator's capacity over the whole window, so it started the generator \FfStartsMinEval--\FfStartsMaxEval{} times per day and kept
+exceeds the generator's capacity over the whole window, so it started the generator \eqor{\FfStartsMinEval}{\FfStartsMaxEval}{\ifdim\FfStartsMinEval pt=1pt once\else\FfStartsMinEval{} times\fi}{\FfStartsMinEval--\FfStartsMaxEval{} times} per day and kept
 it on, intervening on \FfInterventionMinEval--\FfInterventionMaxEval\,\% of steps (held-out \FfInterventionMinHeld--\FfInterventionMaxHeld\,\%).
 The comparison therefore measures what forecasts are worth against a fully conservative forecast-free certificate, not against a tuned
 one; the short-window rollout of \cite{nekoei2025shielded} was not compared. At $\kappa=\KappaOne$ forecast-free certification is impossible
@@ -875,55 +884,55 @@ in this simulation, and $\Delta\mathcal F$ there is structural (Table~\ref{tab:q
 not trained at $\eps_{\mathrm{real}}$). Held-out: \FuelInloopKHighEZeroHeld, \FuelInloopKHighELowHeld{} and \FuelInloopKHighEMidHeld\Lpd.
 
 %%GEN:TAB_Q3OTHER (expanded from macro names by a script; no values typed)
-\begin{table}[t]\centering
+\begin{table*}[t]\centering
 \caption{Q3 estimators at $\kappa=\KappaOne$ (descriptive: forecast-free certification is impossible, the comparator is the always-on fallback), synthetic simulation (L/day), evaluation (E) and held-out (H): saving $S$ with lower
 \ConfLevel\,\% bound; $\Delta\mathcal F=\mathcal F_{\cert}-\mathcal F_{\mathrm{ff}}$ with \ConfLevel\,\% bootstrap and paired-$t$ intervals;
 minimum detectable difference; reading.}\label{tab:q3other}
-\scriptsize\setlength{\tabcolsep}{2pt}
+\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}rlrrrrl@{}}
 \toprule
-$\eps$ & & $S$ [lo] & $\Delta\mathcal F$ [bootstrap] & paired $t$ & MDD & Dec.\\
+$\eps$ & & $S$ [lo] & $\Delta\mathcal F$ [bootstrap] & paired $t$ & MDD & Reading\\
 \midrule
-\DesignEpsZero & E & \QthreeKOneEZeroSavingEval{} [\QthreeKOneEZeroSavingLoEval] & \QthreeKOneEZeroDeltaFEval{} [\QthreeKOneEZeroDeltaFLoEval, \QthreeKOneEZeroDeltaFHiEval] & [\QthreeKOneEZeroTLoEval, \QthreeKOneEZeroTHiEval] & \QthreeKOneEZeroMDDEval & \QthreeKOneEZeroDecisionEval\\
- & H & \QthreeKOneEZeroSavingHeld{} [\QthreeKOneEZeroSavingLoHeld] & \QthreeKOneEZeroDeltaFHeld{} [\QthreeKOneEZeroDeltaFLoHeld, \QthreeKOneEZeroDeltaFHiHeld] & [\QthreeKOneEZeroTLoHeld, \QthreeKOneEZeroTHiHeld] & \QthreeKOneEZeroMDDHeld & \QthreeKOneEZeroDecisionHeld\\
-\DesignEpsLow & E & \QthreeKOneELowSavingEval{} [\QthreeKOneELowSavingLoEval] & \QthreeKOneELowDeltaFEval{} [\QthreeKOneELowDeltaFLoEval, \QthreeKOneELowDeltaFHiEval] & [\QthreeKOneELowTLoEval, \QthreeKOneELowTHiEval] & \QthreeKOneELowMDDEval & \QthreeKOneELowDecisionEval\\
- & H & \QthreeKOneELowSavingHeld{} [\QthreeKOneELowSavingLoHeld] & \QthreeKOneELowDeltaFHeld{} [\QthreeKOneELowDeltaFLoHeld, \QthreeKOneELowDeltaFHiHeld] & [\QthreeKOneELowTLoHeld, \QthreeKOneELowTHiHeld] & \QthreeKOneELowMDDHeld & \QthreeKOneELowDecisionHeld\\
-\DesignEpsMid & E & \QthreeKOneEMidSavingEval{} [\QthreeKOneEMidSavingLoEval] & \QthreeKOneEMidDeltaFEval{} [\QthreeKOneEMidDeltaFLoEval, \QthreeKOneEMidDeltaFHiEval] & [\QthreeKOneEMidTLoEval, \QthreeKOneEMidTHiEval] & \QthreeKOneEMidMDDEval & \QthreeKOneEMidDecisionEval\\
- & H & \QthreeKOneEMidSavingHeld{} [\QthreeKOneEMidSavingLoHeld] & \QthreeKOneEMidDeltaFHeld{} [\QthreeKOneEMidDeltaFLoHeld, \QthreeKOneEMidDeltaFHiHeld] & [\QthreeKOneEMidTLoHeld, \QthreeKOneEMidTHiHeld] & \QthreeKOneEMidMDDHeld & \QthreeKOneEMidDecisionHeld\\
-\DesignEpsReal & E & \QthreeKOneERealSavingEval{} [\QthreeKOneERealSavingLoEval] & \QthreeKOneERealDeltaFEval{} [\QthreeKOneERealDeltaFLoEval, \QthreeKOneERealDeltaFHiEval] & [\QthreeKOneERealTLoEval, \QthreeKOneERealTHiEval] & \QthreeKOneERealMDDEval & \QthreeKOneERealDecisionEval\\
- & H & \QthreeKOneERealSavingHeld{} [\QthreeKOneERealSavingLoHeld] & \QthreeKOneERealDeltaFHeld{} [\QthreeKOneERealDeltaFLoHeld, \QthreeKOneERealDeltaFHiHeld] & [\QthreeKOneERealTLoHeld, \QthreeKOneERealTHiHeld] & \QthreeKOneERealMDDHeld & \QthreeKOneERealDecisionHeld\\
+\DesignEpsZero & E & \ensuremath{\QthreeKOneEZeroSavingEval}{} [\ensuremath{\QthreeKOneEZeroSavingLoEval}] & \ensuremath{\QthreeKOneEZeroDeltaFEval}{} [\ensuremath{\QthreeKOneEZeroDeltaFLoEval}, \ensuremath{\QthreeKOneEZeroDeltaFHiEval}] & [\ensuremath{\QthreeKOneEZeroTLoEval}, \ensuremath{\QthreeKOneEZeroTHiEval}] & \QthreeKOneEZeroMDDEval & \QthreeKOneEZeroDecisionEval\\
+ & H & \ensuremath{\QthreeKOneEZeroSavingHeld}{} [\ensuremath{\QthreeKOneEZeroSavingLoHeld}] & \ensuremath{\QthreeKOneEZeroDeltaFHeld}{} [\ensuremath{\QthreeKOneEZeroDeltaFLoHeld}, \ensuremath{\QthreeKOneEZeroDeltaFHiHeld}] & [\ensuremath{\QthreeKOneEZeroTLoHeld}, \ensuremath{\QthreeKOneEZeroTHiHeld}] & \QthreeKOneEZeroMDDHeld & \QthreeKOneEZeroDecisionHeld\\
+\DesignEpsLow & E & \ensuremath{\QthreeKOneELowSavingEval}{} [\ensuremath{\QthreeKOneELowSavingLoEval}] & \ensuremath{\QthreeKOneELowDeltaFEval}{} [\ensuremath{\QthreeKOneELowDeltaFLoEval}, \ensuremath{\QthreeKOneELowDeltaFHiEval}] & [\ensuremath{\QthreeKOneELowTLoEval}, \ensuremath{\QthreeKOneELowTHiEval}] & \QthreeKOneELowMDDEval & \QthreeKOneELowDecisionEval\\
+ & H & \ensuremath{\QthreeKOneELowSavingHeld}{} [\ensuremath{\QthreeKOneELowSavingLoHeld}] & \ensuremath{\QthreeKOneELowDeltaFHeld}{} [\ensuremath{\QthreeKOneELowDeltaFLoHeld}, \ensuremath{\QthreeKOneELowDeltaFHiHeld}] & [\ensuremath{\QthreeKOneELowTLoHeld}, \ensuremath{\QthreeKOneELowTHiHeld}] & \QthreeKOneELowMDDHeld & \QthreeKOneELowDecisionHeld\\
+\DesignEpsMid & E & \ensuremath{\QthreeKOneEMidSavingEval}{} [\ensuremath{\QthreeKOneEMidSavingLoEval}] & \ensuremath{\QthreeKOneEMidDeltaFEval}{} [\ensuremath{\QthreeKOneEMidDeltaFLoEval}, \ensuremath{\QthreeKOneEMidDeltaFHiEval}] & [\ensuremath{\QthreeKOneEMidTLoEval}, \ensuremath{\QthreeKOneEMidTHiEval}] & \QthreeKOneEMidMDDEval & \QthreeKOneEMidDecisionEval\\
+ & H & \ensuremath{\QthreeKOneEMidSavingHeld}{} [\ensuremath{\QthreeKOneEMidSavingLoHeld}] & \ensuremath{\QthreeKOneEMidDeltaFHeld}{} [\ensuremath{\QthreeKOneEMidDeltaFLoHeld}, \ensuremath{\QthreeKOneEMidDeltaFHiHeld}] & [\ensuremath{\QthreeKOneEMidTLoHeld}, \ensuremath{\QthreeKOneEMidTHiHeld}] & \QthreeKOneEMidMDDHeld & \QthreeKOneEMidDecisionHeld\\
+\DesignEpsReal & E & \ensuremath{\QthreeKOneERealSavingEval}{} [\ensuremath{\QthreeKOneERealSavingLoEval}] & \ensuremath{\QthreeKOneERealDeltaFEval}{} [\ensuremath{\QthreeKOneERealDeltaFLoEval}, \ensuremath{\QthreeKOneERealDeltaFHiEval}] & [\ensuremath{\QthreeKOneERealTLoEval}, \ensuremath{\QthreeKOneERealTHiEval}] & \QthreeKOneERealMDDEval & \QthreeKOneERealDecisionEval\\
+ & H & \ensuremath{\QthreeKOneERealSavingHeld}{} [\ensuremath{\QthreeKOneERealSavingLoHeld}] & \ensuremath{\QthreeKOneERealDeltaFHeld}{} [\ensuremath{\QthreeKOneERealDeltaFLoHeld}, \ensuremath{\QthreeKOneERealDeltaFHiHeld}] & [\ensuremath{\QthreeKOneERealTLoHeld}, \ensuremath{\QthreeKOneERealTHiHeld}] & \QthreeKOneERealMDDHeld & \QthreeKOneERealDecisionHeld\\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
-\begin{table}[t]\centering
+\begin{table*}[t]\centering
 \caption{Q3 estimators at $\kappa=\DesignKappaU$ (exploratory, Q4), synthetic simulation (L/day), evaluation (E) and held-out (H): saving $S$ with lower
 \ConfLevel\,\% bound; $\Delta\mathcal F=\mathcal F_{\cert}-\mathcal F_{\mathrm{ff}}$ with \ConfLevel\,\% bootstrap and paired-$t$ intervals;
 minimum detectable difference; reading.}\label{tab:q3half}
-\scriptsize\setlength{\tabcolsep}{2pt}
+\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}rlrrrrl@{}}
 \toprule
-$\eps$ & & $S$ [lo] & $\Delta\mathcal F$ [bootstrap] & paired $t$ & MDD & Dec.\\
+$\eps$ & & $S$ [lo] & $\Delta\mathcal F$ [bootstrap] & paired $t$ & MDD & Reading\\
 \midrule
-\DesignEpsZero & E & \QthreeKHalfEZeroSavingEval{} [\QthreeKHalfEZeroSavingLoEval] & \QthreeKHalfEZeroDeltaFEval{} [\QthreeKHalfEZeroDeltaFLoEval, \QthreeKHalfEZeroDeltaFHiEval] & [\QthreeKHalfEZeroTLoEval, \QthreeKHalfEZeroTHiEval] & \QthreeKHalfEZeroMDDEval & \QthreeKHalfEZeroDecisionEval\\
- & H & \QthreeKHalfEZeroSavingHeld{} [\QthreeKHalfEZeroSavingLoHeld] & \QthreeKHalfEZeroDeltaFHeld{} [\QthreeKHalfEZeroDeltaFLoHeld, \QthreeKHalfEZeroDeltaFHiHeld] & [\QthreeKHalfEZeroTLoHeld, \QthreeKHalfEZeroTHiHeld] & \QthreeKHalfEZeroMDDHeld & \QthreeKHalfEZeroDecisionHeld\\
-\DesignEpsLow & E & \QthreeKHalfELowSavingEval{} [\QthreeKHalfELowSavingLoEval] & \QthreeKHalfELowDeltaFEval{} [\QthreeKHalfELowDeltaFLoEval, \QthreeKHalfELowDeltaFHiEval] & [\QthreeKHalfELowTLoEval, \QthreeKHalfELowTHiEval] & \QthreeKHalfELowMDDEval & \QthreeKHalfELowDecisionEval\\
- & H & \QthreeKHalfELowSavingHeld{} [\QthreeKHalfELowSavingLoHeld] & \QthreeKHalfELowDeltaFHeld{} [\QthreeKHalfELowDeltaFLoHeld, \QthreeKHalfELowDeltaFHiHeld] & [\QthreeKHalfELowTLoHeld, \QthreeKHalfELowTHiHeld] & \QthreeKHalfELowMDDHeld & \QthreeKHalfELowDecisionHeld\\
-\DesignEpsMid & E & \QthreeKHalfEMidSavingEval{} [\QthreeKHalfEMidSavingLoEval] & \QthreeKHalfEMidDeltaFEval{} [\QthreeKHalfEMidDeltaFLoEval, \QthreeKHalfEMidDeltaFHiEval] & [\QthreeKHalfEMidTLoEval, \QthreeKHalfEMidTHiEval] & \QthreeKHalfEMidMDDEval & \QthreeKHalfEMidDecisionEval\\
- & H & \QthreeKHalfEMidSavingHeld{} [\QthreeKHalfEMidSavingLoHeld] & \QthreeKHalfEMidDeltaFHeld{} [\QthreeKHalfEMidDeltaFLoHeld, \QthreeKHalfEMidDeltaFHiHeld] & [\QthreeKHalfEMidTLoHeld, \QthreeKHalfEMidTHiHeld] & \QthreeKHalfEMidMDDHeld & \QthreeKHalfEMidDecisionHeld\\
-\DesignEpsReal & E & \QthreeKHalfERealSavingEval{} [\QthreeKHalfERealSavingLoEval] & \QthreeKHalfERealDeltaFEval{} [\QthreeKHalfERealDeltaFLoEval, \QthreeKHalfERealDeltaFHiEval] & [\QthreeKHalfERealTLoEval, \QthreeKHalfERealTHiEval] & \QthreeKHalfERealMDDEval & \QthreeKHalfERealDecisionEval\\
- & H & \QthreeKHalfERealSavingHeld{} [\QthreeKHalfERealSavingLoHeld] & \QthreeKHalfERealDeltaFHeld{} [\QthreeKHalfERealDeltaFLoHeld, \QthreeKHalfERealDeltaFHiHeld] & [\QthreeKHalfERealTLoHeld, \QthreeKHalfERealTHiHeld] & \QthreeKHalfERealMDDHeld & \QthreeKHalfERealDecisionHeld\\
+\DesignEpsZero & E & \ensuremath{\QthreeKHalfEZeroSavingEval}{} [\ensuremath{\QthreeKHalfEZeroSavingLoEval}] & \ensuremath{\QthreeKHalfEZeroDeltaFEval}{} [\ensuremath{\QthreeKHalfEZeroDeltaFLoEval}, \ensuremath{\QthreeKHalfEZeroDeltaFHiEval}] & [\ensuremath{\QthreeKHalfEZeroTLoEval}, \ensuremath{\QthreeKHalfEZeroTHiEval}] & \QthreeKHalfEZeroMDDEval & \QthreeKHalfEZeroDecisionEval\\
+ & H & \ensuremath{\QthreeKHalfEZeroSavingHeld}{} [\ensuremath{\QthreeKHalfEZeroSavingLoHeld}] & \ensuremath{\QthreeKHalfEZeroDeltaFHeld}{} [\ensuremath{\QthreeKHalfEZeroDeltaFLoHeld}, \ensuremath{\QthreeKHalfEZeroDeltaFHiHeld}] & [\ensuremath{\QthreeKHalfEZeroTLoHeld}, \ensuremath{\QthreeKHalfEZeroTHiHeld}] & \QthreeKHalfEZeroMDDHeld & \QthreeKHalfEZeroDecisionHeld\\
+\DesignEpsLow & E & \ensuremath{\QthreeKHalfELowSavingEval}{} [\ensuremath{\QthreeKHalfELowSavingLoEval}] & \ensuremath{\QthreeKHalfELowDeltaFEval}{} [\ensuremath{\QthreeKHalfELowDeltaFLoEval}, \ensuremath{\QthreeKHalfELowDeltaFHiEval}] & [\ensuremath{\QthreeKHalfELowTLoEval}, \ensuremath{\QthreeKHalfELowTHiEval}] & \QthreeKHalfELowMDDEval & \QthreeKHalfELowDecisionEval\\
+ & H & \ensuremath{\QthreeKHalfELowSavingHeld}{} [\ensuremath{\QthreeKHalfELowSavingLoHeld}] & \ensuremath{\QthreeKHalfELowDeltaFHeld}{} [\ensuremath{\QthreeKHalfELowDeltaFLoHeld}, \ensuremath{\QthreeKHalfELowDeltaFHiHeld}] & [\ensuremath{\QthreeKHalfELowTLoHeld}, \ensuremath{\QthreeKHalfELowTHiHeld}] & \QthreeKHalfELowMDDHeld & \QthreeKHalfELowDecisionHeld\\
+\DesignEpsMid & E & \ensuremath{\QthreeKHalfEMidSavingEval}{} [\ensuremath{\QthreeKHalfEMidSavingLoEval}] & \ensuremath{\QthreeKHalfEMidDeltaFEval}{} [\ensuremath{\QthreeKHalfEMidDeltaFLoEval}, \ensuremath{\QthreeKHalfEMidDeltaFHiEval}] & [\ensuremath{\QthreeKHalfEMidTLoEval}, \ensuremath{\QthreeKHalfEMidTHiEval}] & \QthreeKHalfEMidMDDEval & \QthreeKHalfEMidDecisionEval\\
+ & H & \ensuremath{\QthreeKHalfEMidSavingHeld}{} [\ensuremath{\QthreeKHalfEMidSavingLoHeld}] & \ensuremath{\QthreeKHalfEMidDeltaFHeld}{} [\ensuremath{\QthreeKHalfEMidDeltaFLoHeld}, \ensuremath{\QthreeKHalfEMidDeltaFHiHeld}] & [\ensuremath{\QthreeKHalfEMidTLoHeld}, \ensuremath{\QthreeKHalfEMidTHiHeld}] & \QthreeKHalfEMidMDDHeld & \QthreeKHalfEMidDecisionHeld\\
+\DesignEpsReal & E & \ensuremath{\QthreeKHalfERealSavingEval}{} [\ensuremath{\QthreeKHalfERealSavingLoEval}] & \ensuremath{\QthreeKHalfERealDeltaFEval}{} [\ensuremath{\QthreeKHalfERealDeltaFLoEval}, \ensuremath{\QthreeKHalfERealDeltaFHiEval}] & [\ensuremath{\QthreeKHalfERealTLoEval}, \ensuremath{\QthreeKHalfERealTHiEval}] & \QthreeKHalfERealMDDEval & \QthreeKHalfERealDecisionEval\\
+ & H & \ensuremath{\QthreeKHalfERealSavingHeld}{} [\ensuremath{\QthreeKHalfERealSavingLoHeld}] & \ensuremath{\QthreeKHalfERealDeltaFHeld}{} [\ensuremath{\QthreeKHalfERealDeltaFLoHeld}, \ensuremath{\QthreeKHalfERealDeltaFHiHeld}] & [\ensuremath{\QthreeKHalfERealTLoHeld}, \ensuremath{\QthreeKHalfERealTHiHeld}] & \QthreeKHalfERealMDDHeld & \QthreeKHalfERealDecisionHeld\\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 
 \subsection{Q4 (exploratory): an undersized generator}
 In an exploratory analysis at $\kappa=\DesignKappaU$, where the generator cannot carry the evening peak and the reserve must last for hours,
 the pre-registered fraction of steps on which $\Rs$ was infeasible was not logged by the scored jobs and is therefore not reported. The
-unshielded policies again saved no fuel ($S$ from \QthreeKHalfEZeroSavingEval{} to \QthreeKHalfERealSavingEval\Lpd), so the pre-stated
+unshielded policies again saved no fuel ($S$ from \ensuremath{\QthreeKHalfEZeroSavingEval}{} to \ensuremath{\QthreeKHalfERealSavingEval}\Lpd), so the pre-stated
 comparison of give-back across $\kappa$ is undefined. $\Delta\mathcal F$ against the always-on fallback ranged from
-\QthreeKHalfEZeroDeltaFEval{} to \QthreeKHalfERealDeltaFEval\Lpd{} (Table~\ref{tab:q3half}); the right panels of Fig.~\ref{fig:q3} show
+\ensuremath{\QthreeKHalfEZeroDeltaFEval}{} to \ensuremath{\QthreeKHalfERealDeltaFEval}\Lpd{} (Table~\ref{tab:q3half}); the right panels of Fig.~\ref{fig:q3} show
 that LF sheds substantial load at every $\eps$ in this regime while the shielded controllers do not.
 
 \subsection{Q5 (descriptive): dependence on the policy}
@@ -932,14 +941,14 @@ contrast with the forecast-free shield varies strongly between policies.} Table~
 between-policy SD of each policy's mean daily litre contrast from a two-way policy\,$\times$\,day method-of-moments decomposition, with
 \ConfLevel\,\% bootstrap intervals over policies and days, the day SD, and the policy SD as a share of mean LF fuel; Fig.~\ref{fig:q5}
 plots them. With \NSeeds{} policies per cell the percentile bootstrap of an SD is biased low; a chi-square sensitivity interval (not
-pre-registered; \texttt{analysis/out/q5\_*.csv}) has upper limits well above the bootstrap ones, so the intervals are indicative only. Why
+pre-registered; \path{analysis/out/q5_*.csv}) has upper limits well above the bootstrap ones, so the intervals are indicative only. Why
 policies differ is not tested.
 
 %%GEN:TAB_Q5 (expanded from macro names by a script; no values typed)
 \begin{table*}[t]\centering
 \caption{Q5, $\kappa=\KappaHigh$, synthetic simulation (L/day): between-policy SD of per-policy mean daily litre contrasts [\ConfLevel\,\%
 bootstrap interval], day SD, and policy SD as a share of mean LF fuel, per $\eps$ and $d$; evaluation (E) and held-out (H).}\label{tab:q5}
-\scriptsize\setlength{\tabcolsep}{3pt}
+\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}rrl|rrr|rrr@{}}
 \toprule
 & & & \multicolumn{3}{c|}{$\cert$ minus unshielded} & \multicolumn{3}{c}{$\cert$ minus forecast-free}\\
@@ -966,12 +975,12 @@ $\eps$ & $d$ & & policy SD [interval] & day SD & share & policy SD [interval] & 
 \end{table*}
 
 
-\begin{figure*}[t]\centering
+\begin{figure*}[!t]\centering
 \includegraphics[width=\textwidth]{fig_q5_p3.pdf}\\[6pt]
 \includegraphics[width=\textwidth]{fig_q5_p4b.pdf}
 \caption{Q5, synthetic simulation: between-policy SD (with \ConfLevel\,\% bootstrap intervals) and day SD of the litre contrasts
-$\cert$ minus unshielded (a) and $\cert$ minus forecast-free (b), per $\eps$ and $d$ at $\kappa=\KappaHigh$; evaluation (left) and held-out
-(right).}\label{fig:q5}
+$\cert$ minus unshielded (a) and $\cert$ minus forecast-free (b), per $\eps$ and $d$ at $\kappa=\KappaHigh$; evaluation (top) and held-out
+(bottom).}\label{fig:q5}
 \end{figure*}
 
 \subsection{Robust MPC (exploratory)}
@@ -1034,7 +1043,7 @@ bounds. The certificate's price grows with forecast error: nearly free with good
 a naive forecaster.
 
 \section*{Data and Code Availability}
-Code (MIT) and synthetic data (CC BY 4.0) are at \url{https://github.com/CAN-Aidoo/minigrid-shield}; \texttt{make all} regenerates every
+Code (MIT) and synthetic data (CC BY 4.0) are at\\\url{https://github.com/CAN-Aidoo/minigrid-shield}; \texttt{make all} regenerates every
 number in this paper. The archival DOI will be added at release.
 
 \section*{Acknowledgment}
@@ -1045,8 +1054,8 @@ responsibility for the content of the manuscript.
 
 \appendices
 \section{Full parameter list}\label{app:params}
-\begin{table}[h]\centering
-\scriptsize
+\begin{center}
+\footnotesize
 \begin{tabular}{@{}p{0.45\columnwidth}p{0.5\columnwidth}@{}}
 \toprule
 Parameter & Value\\
@@ -1080,31 +1089,32 @@ Bonferroni level; other intervals & \BonfLevel\,\%; \ConfLevel\,\%\\
 Bootstrap replicates & \NBoot\\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{center}
 
 \section{Job counts}\label{app:jobs}
-The frozen job table (\texttt{experiments/plan\_jobs.csv}) lists \JobsTrainPrimary{} primary training jobs (unshielded PPO, every cell and
+The frozen job table (\path{experiments/plan_jobs.csv}) lists \JobsTrainPrimary{} primary training jobs (unshielded PPO, every cell and
 seed), \JobsTrainSecondary{} in-loop training jobs, and \JobsEvalStage{} evaluation jobs per stage: unshielded and post-hoc shielded policies,
 forecast-free post-hoc shields at $\kappa=\KappaHigh$, in-loop policies, random inner policies, LF, $F$, the robust MPC and the Q2 replays,
 plus the stress cells and the timing benchmark at the evaluation stage; \JobsTotal{} jobs in all. Primary training jobs ran first in a fixed
 permuted order, then secondary jobs, then evaluation.
 
 \section{Deviation texts}\label{app:dev}
-The full texts, with the author's approvals quoted verbatim, are in \texttt{PROTOCOL.md}; Table~\ref{tab:dev} summarises them. The
-statistician's confirmations are in \texttt{analysis/POWER.md}. The analysis corrections made after the evaluation-stage results were visible
+The full texts, with the author's approvals quoted verbatim, are in \path{PROTOCOL.md}; Table~\ref{tab:dev} summarises them. The
+statistician's confirmations are in \path{analysis/POWER.md}. The analysis corrections made after the evaluation-stage results were visible
 are disclosed in the same section and changed no decision rule.
 
 \section{Reproducibility checklist}\label{app:repro}
+{\raggedright
 \begin{itemize}
-\item Protocol frozen before scored runs: \texttt{PROTOCOL.md} at commit \texttt{\PreregCommit}; gate records in \texttt{.lab/}.
+\item Protocol frozen before scored runs: \path{PROTOCOL.md} at commit \texttt{\PreregCommit}; gate records in \path{.lab/}.
 \item Held-out days generated once, after the evaluation-stage gate; seeds refused by the code before then.
-\item Software versions pinned in \texttt{experiments/requirements.txt}; provenance manifests per job.
-\item Validation checks: \texttt{results/validation.json}.
-\item Every number: \texttt{paper/numbers.tex}, generated by \texttt{analysis/analyse.py}; \texttt{make all} regenerates it.
-\item Figures: \texttt{analysis/figures.py}, reading only analysis outputs (the teaser simulates one development day).
-\item Proofs and checks: \texttt{theory/proof.md}, \texttt{theory/check\_proof.py}, independent review \texttt{theory/REVIEW.md}.
-\item Citation verification: \texttt{audit/CITATIONS.md}.
-\end{itemize}
+\item Software versions pinned in \path{experiments/requirements.txt}; provenance manifests per job.
+\item Validation checks: \path{results/validation.json}.
+\item Every number: \path{paper/numbers.tex}, generated by \path{analysis/analyse.py}; \texttt{make all} regenerates it.
+\item Figures: \path{analysis/figures.py}, reading only analysis outputs (the teaser simulates one development day).
+\item Proofs and checks: \path{theory/proof.md}, \path{theory/check_proof.py}, independent review \path{theory/REVIEW.md}.
+\item Citation verification: \path{audit/CITATIONS.md}.
+\end{itemize}\par}
 
 \bibliographystyle{IEEEtran}
 \bibliography{../refs}
