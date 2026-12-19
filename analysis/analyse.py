@@ -500,6 +500,69 @@ def analyse_stage(st, B, Bq5):
                 cross=crossover(list(q3rows.values())), timing=st.timing)
 
 
+def design_macros(N, results):
+    """Design constants the paper needs (paper/numbers_placeholder.tex), each read from its frozen source; nothing typed."""
+    import inspect, re, subprocess
+    from experiments import design
+    from experiments.sim import metrics
+    from experiments.sim.mpc import RobustMPC
+    # The hash recorded in .lab/gates.json can be absent from the published history after a rewrite. Cite instead the first commit
+    # in HEAD's history whose .lab/gates.json shows G1 approved, and check its PROTOCOL.md equals the recorded commit's (if present).
+    git = lambda *x: subprocess.run(["git", "-C", ROOT, *x], capture_output=True, text=True)
+    rec = json.load(open(os.path.join(ROOT, ".lab", "gates.json")))["G1"]["commit"]
+    approval = None
+    for h in git("log", "--reverse", "--format=%h", "HEAD", "--", ".lab/gates.json").stdout.split():
+        try:
+            if json.loads(git("show", f"{h}:.lab/gates.json").stdout)["G1"]["status"] == "approved": approval = h; break
+        except Exception: continue
+    if approval:
+        same = git("rev-parse", f"{approval}:PROTOCOL.md").stdout.strip() == git("rev-parse", f"{rec}:PROTOCOL.md").stdout.strip()
+        anc = git("merge-base", "--is-ancestor", rec, "HEAD").returncode == 0
+        N.add("PreregCommit", approval, note=f"first commit in HEAD history with G1 approved in .lab/gates.json; recorded G1 commit {rec[:7]} "
+                                             f"{'is' if anc else 'is NOT'} in HEAD history; PROTOCOL.md identical: {same}")
+    p = design.cell_params(design.KAPPA_LEVELS[0], 0.0, design.D_LEVELS[0])     # MinigridParams defaults; only kappa, eps, d vary
+    assert p.eta_c == p.eta_d
+    step_min = p.dt_h * 60
+    for nm, v, f, note in (("StepMin", step_min, "{:.0f}", "time step, min (experiments/sim/params.py dt_h)"),
+                           ("LoadPeakKW", p.load_peak_kw, "{:.0f}", "load peak, kW (params.py)"), ("PVkWp", p.pv_kwp, "{:.0f}", "PV, kWp (params.py)"),
+                           ("BattKWh", p.batt_kwh, "{:.0f}", "battery, kWh (params.py)"), ("SocMinPct", 100 * p.soc_min_frac, "{:.0f}", "lower SoC limit, % (params.py)"),
+                           ("EtaBatt", p.eta_c, "{:.2f}", "eta_c = eta_d (params.py)"), ("PinvKW", p.p_inv_kw, "{:.0f}", "inverter limit, kW (params.py)"),
+                           ("HorizonSteps", p.horizon, "{:d}", "window H, steps (params.py)")):
+        N.add(nm, v, fmt=f, note=note)
+    cal = json.load(open(os.path.join(HERE, "design_calibration.json")))
+    k = cal["kappa_levels"]; dl = sorted(cal["d_levels"])
+    N.add("KappaHigh", k[0], fmt="{:.1f}", note="family kappa (design_calibration.json kappa_levels[0])")
+    N.add("KappaOne", k[1], fmt="{:.1f}", note="descriptive kappa (kappa_levels[1])")
+    N.add("DShort", dl[0], fmt="{:d}", note="d, steps (d_levels)"); N.add("DLong", dl[-1], fmt="{:d}", note="d, steps")
+    N.add("DShortMin", dl[0] * step_min, fmt="{:.0f}", note="d x step, min"); N.add("DLongMin", dl[-1] * step_min, fmt="{:.0f}", note="d x step, min")
+    cov = [v["day_coverage"] for v in cal["anchors"]["coverage_on_calibration"].values()]
+    N.add("CovDayMinPct", 100 * min(cov), fmt="{:.0f}", note="whole calibration days inside eps (persistence), min over non-zero eps, %")
+    N.add("CovDayMaxPct", 100 * max(cov), fmt="{:.0f}", note="same, max, %")
+    assert metrics.TAU_A == TAU_A
+    ex = math.log10(metrics.TAU_A); assert abs(ex - round(ex)) < 1e-12
+    N.add("TauA", f"10^{{{int(round(ex))}}}", note=f"tau_A = {metrics.TAU_A!r} kWh (experiments/sim/metrics.py TAU_A; math mode)")
+    m = re.search(r'"decision":\s*([0-9.]+)\s*\*\s*p\.step_energy_kwh', inspect.getsource(metrics.q2_day))
+    N.add("DeltaFactor", float(m.group(1)), fmt="{:.2f}", note="Q2 cut in units of E_step (metrics.q2_day decision delta)")
+    N.add("BonfLevel", 100 * LEVEL_FAMILY, fmt="{:.2f}", note="Bonferroni level, % (1 - 0.05/4)"); N.add("ConfLevel", 100 * LEVEL_95, fmt="{:.0f}", note="unadjusted level, %")
+    N.add("MarginLitrePct", 1.0, fmt="{:.0f}", note="clause-3 litre margin m_L, % of mean LF fuel (q3_cell m_L = 0.01 x LF)")
+    N.add("NSeeds", len(design.PPO_SEEDS), fmt="{:d}", note="PPO seeds per (kappa, eps, d) (experiments/design.py PPO_SEEDS)")
+    nu = {c_["n_units"] for res in results.values() for (kk, ee), c_ in res["q3"].items() if (kk, ee) in FAMILY}
+    N.add("NPolicies", nu.pop() if len(nu) == 1 else "/".join(map(str, sorted(nu))), note="policies per family cell pooled over d (from the data)")
+    md = {r["days"] for res in results.values() for r in res["mpc"]}
+    N.add("NDaysMPC", md.pop() if len(md) == 1 else "/".join(map(str, sorted(md))), note="MPC days per stage and cell (from the data)")
+    qd = {res["q2"]["n_days"] for res in results.values()}
+    N.add("NDaysQtwo", qd.pop() if len(qd) == 1 else "/".join(map(str, sorted(qd))), note="Q2 days per stage (from the data)")
+    N.add("MPCTimeLimitS", inspect.signature(RobustMPC.__init__).parameters["time_limit"].default, fmt="{:.1f}", note="MPC time limit, s (experiments/sim/mpc.py RobustMPC default, used by scored.py)")
+    v = json.load(open(os.path.join(ROOT, "results", "validation.json")))["checks"]["V15"]; meas = v["measured"]
+    low = min(int(kk[4:].split("_")[0]) for kk in meas)                          # keys pinv90_ar1, pinv120_worst, ...
+    rows_ = [x for kk, x in meas.items() if kk.startswith(f"pinv{low}_")]
+    dm = re.search(r"DEV days (\d+)-(\d+)", v["name"])
+    N.add("PinvLowKW", low, fmt="{:d}", note="reduced inverter limit, kW (results/validation.json V15)")
+    N.add("VfifteenFailDays", max(x["rstar_only_fail"] for x in rows_), fmt="{:d}", note="DEV days with A > tau_A under R* alone, max over error modes (validation.json V15)")
+    N.add("VfifteenDevDays", int(dm.group(2)) - int(dm.group(1)) + 1, fmt="{:d}", note="DEV days checked (validation.json V15 name)")
+    N.add("VfifteenMaxKWh", max(x["rstar_only_max_A"] for x in rows_), fmt="{:.2f}", note="largest A under R* alone, kWh (validation.json V15)")
+
+
 def emit(N, res, tag, complete):
     S = tag
     q = res["q1"]
@@ -630,6 +693,7 @@ def main(argv=None):
     for nm, v in zip(("EpsZero", "EpsLow", "EpsMid", "EpsReal"), cal["anchors"]["eps_levels_kw"]): N.add(f"Design{nm}", v, fmt="{:.0f}", note="eps level (kW), design_calibration.json")
     N.add("DesignNmax", cal["history_bounds"]["N_max_kw"], fmt="{:.2f}", note="N_max (kW)"); N.add("DesignRmax", cal["history_bounds"]["r_max_kw_per_step"], fmt="{:.2f}", note="r_max (kW/step)")
     N.add("DesignKappaU", cal["kappa_u"], fmt="{:.1f}", note="kappa_u")
+    design_macros(N, results)
     for stg, res in results.items(): emit(N, res, STAGE_TAG[stg], complete[stg])
     N.add("QthreeOverall", overall, note="Q3 overall (F6 / DP3)")
     if "p3" in results and "p4b" in results:

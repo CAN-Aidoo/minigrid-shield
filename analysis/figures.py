@@ -160,11 +160,14 @@ def fig_q5(rows, d, stage):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("--out-csv", default=os.path.join(HERE, "out")); ap.add_argument("--fig-dir", default=None)
-    ap.add_argument("--stage", default="p3"); ap.add_argument("--no-teaser", action="store_true")
-    a = ap.parse_args(argv); fd = a.fig_dir or os.path.join(a.out_csv, "fig"); o = lambda n: os.path.join(a.out_csv, f"{n}_{a.stage}.csv")
+    ap.add_argument("--stage", default="all", help="p3, p4b or all (every stage whose CSVs exist)"); ap.add_argument("--no-teaser", action="store_true")
+    a = ap.parse_args(argv); fd = a.fig_dir or os.path.join(a.out_csv, "fig")
+    stages = [x for x in ("p3", "p4b") if os.path.exists(os.path.join(a.out_csv, f"q1_{x}.csv"))] if a.stage == "all" else [a.stage]
     made = [] if a.no_teaser else [teaser(fd)]
-    made += [fig_q1(rd(o("q1")), fd, a.stage), fig_q2(rd(o("q2")), fd, a.stage), fig_q3(rd(o("fuel_curves")), fd, a.stage), fig_q3g(rd(o("g_curves")), rd(o("mpc_class")), fd, a.stage),
-             fig_q5(rd(o("q5")), fd, a.stage)]
+    for st in stages:
+        o = lambda n: os.path.join(a.out_csv, f"{n}_{st}.csv")
+        made += [fig_q1(rd(o("q1")), fd, st), fig_q2(rd(o("q2")), fd, st), fig_q3(rd(o("fuel_curves")), fd, st),
+                 fig_q3g(rd(o("g_curves")), rd(o("mpc_class")), fd, st), fig_q5(rd(o("q5")), fd, st)]
     print("figures:", [os.path.relpath(m, ROOT) for m in made if m]); return 0
 
 

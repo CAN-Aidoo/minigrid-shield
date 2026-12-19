@@ -49,6 +49,9 @@ def test_planted_effects_and_decisions():
     lines = [l for l in tex.splitlines() if l.startswith("\\newcommand")]
     assert lines and all("% src=analysis/analyse.py" in l for l in lines)
     assert "np.float64" not in tex
+    for m in ("PreregCommit}{", "TauA}{10^{-6}}", "StepMin}{5}", "BattKWh}{400}", "PinvKW}{120}", "DeltaFactor}{1.05}", "BonfLevel}{98.75}",
+              "NSeeds}{8}", "NPolicies}{16}", "NDaysMPC}{5}", "NDaysQtwo}{20}", "MPCTimeLimitS}{1.0}", "PinvLowKW}{90}", "VfifteenDevDays}{20}"):
+        assert "\\" + m in tex, m
     md = open(os.path.join(out, "RESULTS.md")).read(); assert "simulation only" in md
 
 
@@ -119,6 +122,9 @@ def test_two_stage_path_when_g2_approved(monkeypatch=None):
     finally:
         A.g2_approved = orig
     tex = open(os.path.join(out, "numbers.tex")).read()
+    import figures as F
+    F.main(["--out-csv", out, "--no-teaser"])
+    assert {"fig_q3_p3.pdf", "fig_q3_p4b.pdf", "fig_q5_p4b.pdf"} <= set(os.listdir(os.path.join(out, "fig")))
     assert "\\QthreeKHighERealDecisionHeld}{refuted}" in tex and "\\QthreeOverall}{refuted}" in tex and "StagesAgreeQthree}{yes}" in tex
 
 
