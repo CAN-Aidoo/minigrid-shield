@@ -7,9 +7,10 @@ Let the generator be off at $t=0$, let $x_t$ be the true net load of a one-day e
 $\nu_t=\pos{x_t-P_g\mathbb{1}[t\ge d]-P_{\mathrm{inv}}}$, a lower bound on any such controller's unserved power at step $t$.
 \begin{proposition}[Soundness]\label{prop:sound}
 Assume (i) $x_t\le u_t$ at every step, with one fixed bound sequence $u$; (ii) the window covers the episode, $H\ge T$;
-(iii) the recursion for $\Rs$ never clips at $s_{\max}$ at any step. Then for any inner policy the $\cert$-shielded controller
+(iii) for every step $t$ of the episode, the recursion for $\Rs(u_{t:t+H}, d)$ does not clip at $s_{\max}$. Then, with the
+candidate ladder of Sec.~\ref{sec:C}, whose last candidate is exactly $F$, for any inner policy the $\cert$-shielded controller
 coincides with $F$ until the shield first admits a candidate, and afterwards its unserved power at every step is at most
-$\nu_t$. Hence $A=0$ up to the implementation's tolerances (below $\TauA\kWh$ per day).
+$\nu_t$ plus a numerical tolerance ($2\times10^{-9}$ kW in our implementation). Hence $A=0$ up to the implementation's tolerances (below $\TauA\kWh$ per day).
 \end{proposition}
 \begin{proposition}[Minimality]\label{prop:min}
 Under $x=u$ and a feasible window, starting $F$ from $\Rs-\delta$, $0<\delta\le\Rs-s_{\min}$, adds at least $\eta_d\delta$ of
@@ -28,5 +29,10 @@ leaves at least $\delta$ of stored energy, $\eta_d\delta$ delivered, unserved. T
 including cases where removing the bound, the full-day window or $\mathcal{C}$ breaks the claim, are in
 \texttt{theory/proof.md}.
 \end{IEEEproof}
+\emph{Implementation note.} Our code de-duplicates candidates after rounding to nine decimals, so an inner action within
+$5\times10^{-10}$ of $F$ can stand in for $F$ on a forced step. This is outside Proposition~\ref{prop:sound} and can add
+shortfall of order $10^{-9}$ of the plant's power. It cannot arise from the PPO policies' single-precision actions, and $A=0$
+on every certified shielded episode at both stages (\QoneCertEpisodesEval{} and \QoneCertEpisodesHeld{} episodes, plus
+\QoneMpcCertEpisodesEval{} and \QoneMpcCertEpisodesHeld{} MPC episodes).
 Neither $s_0\ge\Rs_0$ nor $\mathcal{C}$ at $t=0$ is needed. The result concerns the discrete-time simulation model only; it
-excludes windows shorter than the episode, re-issued forecasts and errors outside $\eps$, and minimality is with respect to $F$.
+excludes windows shorter than the episode, re-issued forecasts and errors outside $\eps$, and minimality is with respect to $F$; the result is about the algorithm as specified, and Q1 checks the implementation.

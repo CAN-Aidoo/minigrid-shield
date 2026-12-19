@@ -68,7 +68,7 @@
   "max_step_excess_kW": 0.0,
   "max_A_kWh": 0.0,
   "eps_cells": 71,
-  "wall_s": 28.2
+  "wall_s": 35.6
  },
  "T2_corollary_soc0_below_R0_still_A_zero": {
   "status": "PASS",
@@ -132,7 +132,7 @@
  "_meta": {
   "seeds": "development only: 0-199, 210-299",
   "quick": false,
-  "wall_s": 103.6,
+  "wall_s": 128.8,
   "rng_seed": 20261215,
   "tol_kW": 1e-09,
   "tau_A_kWh": 1e-06

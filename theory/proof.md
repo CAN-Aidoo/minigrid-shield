@@ -7,19 +7,22 @@ must be re-checked (`python3 -I theory/check_proof.py`).
 Check script: `theory/check_proof.py` (development seeds 0-199, 210-299 only); output `theory/check_proof_out.json`.
 No scored result (`results/scored/`) was opened.
 
-**Status: complete with stated assumptions (A1-A6), self-checked numerically; no independent re-derivation yet; no SymPy check
-(the argument is a piecewise-linear case analysis, checked numerically instead).**
+**Status: complete with stated assumptions (A1-A7), self-checked numerically and independently re-derived
+(`theory/REVIEW.md`, 2026-12-19: one error of scope, G1, found and fixed in this text); no SymPy check (the argument is a
+piecewise-linear case analysis, checked numerically instead).**
 
 ## 0. Summary of what holds
 
-- **Theorem 1 (general form, any window H, any episode length).** Under A1-A5, for any inner policy, the (R*, C)-shielded
+- **Theorem 1 (general form, any window H, any episode length).** Under A1-A5 and A7, for any inner policy, the (R*, C)-shielded
   controller (i) coincides with the fallback-from-t=0 (F0) until the shield first admits a candidate, (ii) at every admitted step
   has unserved power at most nu_t = [x_t - P_g 1(t >= d) - P_inv]^+ (the least any controller starting with the generator off can
   have), and (iii) at every forced-fallback step within H-1 steps of the last admitted step has unserved at most nu_t. Excess
   unserved energy can occur only on forced-fallback steps more than H-1 steps after the last admitted step ("stale" steps).
 - **Theorem 2 (the scored setting: one-day episode, H = T = 288).** No step can be stale, so on every episode satisfying
-  A1 and A5, A = max(0, U^C - U^F) <= T (2e-9 kW dt + 1e-9 eta_d kWh) ~ 3.2e-7 kWh < tau_A = 1e-6 kWh. Every Q1-certified
-  episode satisfies A1 and A5, so **Q1 cannot fail on a certified episode for any (R*, C)-shielded controller, as the code stands.**
+  A1, A5 and A7, A = max(0, U^C - U^F) <= T (2e-9 kW dt + 1e-9 eta_d kWh) ~ 3.2e-7 kWh < tau_A = 1e-6 kWh. Every Q1-certified
+  episode satisfies A1 and A5. **For the shield as specified (exact F as last candidate), Q1 cannot fail on a certified episode.
+  The code's 9-decimal candidate de-duplication can substitute a near-F action (A7, theory/REVIEW.md G1); this did not occur in
+  any scored episode with an effect: A = 0 on all certified shielded episodes.**
   Conditions (iii) soc0 >= R*_0 and (iv) "C satisfiable at t = 0" of the certified-episode definition are **not needed**.
 - **Proposition 2 (minimality, Q2).** If the window's recursion is feasible and 0 < delta <= R* - soc_min, the fallback started
   from R* - delta under the worst admissible sequence x = u has at least eta_d delta more unserved energy than from R*. R* is the
@@ -62,6 +65,14 @@ is *admitted* iff (R) its next state under x = u_t has s' >= R*(u[t+1 .. t+H-1],
   (which checks t in [0, T)).
 - **A6 (window covers the episode).** H >= T. Scored setting: H = `horizon` = 288 = T (`n_days=1` in `run_episode`). Used only in
   Theorem 2.
+- **A7 (no near-F proposal; implementation tolerance, `theory/REVIEW.md` G1).** Every inner proposal with cmd on either equals F
+  exactly in (g_frac, bcap), or differs from 1 by more than 5e-10 in g_frac or in bcap. Reason: `shield_action` de-duplicates
+  candidates on `(on > 0.5, round(gf, 9), round(bc, 9))` (`reserve.py:129-131`), so a proposal within 5e-10 of F shares F's key,
+  F itself is never tried, and on a forced step that near-F action is applied instead of F (A4's "last candidate is F" then fails).
+  Under A7, A4 holds as stated. Without A7 the independent checker built a certified counterexample at 100x plant scale (kappa 0.5,
+  d 6, dev seed 28): A = 4.04e-6 kWh > tau_A (REVIEW.md section 2). Scored controllers cannot meaningfully reach the band
+  (REVIEW.md section 4: float32 PPO actions are 1 exactly or <= 1 - 2.98e-8; MPC bcap = 1 exactly). Code fix for future versions:
+  always evaluate the exact `FALLBACK_ACTION` last, de-duplicating on exact tuples.
 
 ## 3. Lemmas
 
@@ -102,7 +113,9 @@ total unserved energy at least eta_d delta larger than F from r_0.
 draws c_k (D_k > 0) and C_need = sum of |c_k| (D_k <= 0); W_need - C_need = r_0 - s_min. Started from s = r_0 - delta, the actual
 credits are <= C_need (ceiling and P_inv only cut charging) and s_{j*} >= s_min, so the actual draws W_act = s - s_{j*} + credits
 <= s - s_min + C_need. The stored-energy shortfall W_need - W_act >= W_need - C_need - (s - s_min) = delta, i.e. at least
-eta_d delta of delivered energy is not served beyond [D_k - P_inv]^+ on [0, j*). From r_0 the excess is zero (Lemma 2). QED.
+eta_d delta of delivered energy is not served beyond [D_k - P_inv]^+ on [0, j*). From r_0 the excess is zero (Lemma 2). Steps
+after j* only add: from R* the unserved power equals the power floor [D_k - P_inv]^+ at every step (Lemma 2), and from any start it
+is at least that floor (plant step), so the total difference is at least the difference on [0, j*). QED.
 Consequences: R* is the least initial energy at which F under the worst admissible sequence has no energy-limited shortfall
 (necessity w.r.t. F); any Q2 cut delta > tau_A/eta_d = 1.05e-6 kWh breaks every testable state (q2_day's `testable` = feasible and
 R* - 1.05 E_step >= s_min). Prediction: Q2 survivors 0 at both stages, and the descriptive "largest non-breaking cut" is at most
@@ -132,13 +145,15 @@ So A5 makes every next-state reserve the shield evaluates at t in [0, T-1) feasi
 Let Adm be the set of admitted steps, t* = min Adm (t* = T if empty), and for t > t* let t0(t) = max{tau in Adm : tau < t}.
 Call a forced step t > t* *stale* if t > t0(t) + H - 1.
 
-**Theorem 1.** Assume A1-A5. For any inner policy (RL, random, MPC proposal, anything):
-(a) for t < t*, the controller's state and un_t equal those of F0;
+**Theorem 1.** Assume A1-A5 and A7. For any inner policy (RL, random, MPC proposal, anything):
+(a) for t < t*, the controller's state and un_t equal those of F0 (under A7);
 (b) for t in Adm, un_t <= nu_t + 2e-9 kW;
-(c) for forced, non-stale t > t*, un_t <= nu_t + 1e-9 kW + e_t, with sum of e_t over each maximal forced run <= eta_d 1e-9 kWh.
+(c) for forced, non-stale t > t*, un_t <= nu_t + 1e-9 kW + e_t (e_t in kW), with sum of e_t dt over each maximal forced run
+<= eta_d 1e-9 kWh.
 Hence U^C - U^{F0} <= sum over stale steps of (un_t - nu_t) dt + T (2e-9 kW dt + 1e-9 eta_d kWh).
 
-*Proof.* (a) Both start from (soc0, off, 0) and apply F at every step before t*; Phi is deterministic.
+*Proof.* (a) Both start from (soc0, off, 0) and apply F at every step before t* (A7 makes the forced action exactly F); Phi is
+deterministic.
 (b) Let b be admitted at t, with output g_b and battery cap cap_b = min(bcap P_inv, avail) <= P_inv. Then g_b <= g^F(z_t): b's
 generator is available at t only under the same condition as F's ((o and q = 0) or (not o, cmd on, d = 0)) and then g_b <= P_g;
 otherwise g_b = 0. Let U0 = [u_t - g^F(z_t) - P_inv]^+. If U0 = 0, the admission test gives un_b(u_t) <= 1e-9 and Lemma 0 (A1)
@@ -150,7 +165,7 @@ again nu_t + 1e-9. Note (b) uses neither the reserve nor A5: the reserve matters
 (c) Let t0 = t0(t). At t0 an admitted b gave, under x = u_{t0}, next energy >= R*(u[t0+1 .. t0+H-1], rho(z_{t0+1})) - 1e-9; the
 true next energy is at least that (Lemma 0, A1) and the generator state is the same. That window is feasible (Lemma 6, A5; if
 t0 + 1 = T there is nothing to prove). From t0+1 to t the controller applies F, so its trajectory is F from z_{t0+1}, and t lies in
-the window because t is not stale. Lemma 2 (delta = 1e-9) gives un_t <= [x_t - g^F_t - P_inv]^+ + e_t with the stated sum. If
+the window because t is not stale. Lemma 2 (delta = 1e-9 kWh) gives un_t <= [x_t - g^F_t - P_inv]^+ + e_t with sum e_t dt <= eta_d 1e-9 kWh. If
 g^F_t = P_g then t >= d and this is nu_t. If g^F_t = 0, t is in K_t's range, so t < d (bound = nu_t) or
 u_t <= P_inv + 1e-9 (so x_t <= P_inv + 1e-9 and the term is <= 1e-9). 
 Sum: U^C = sum_{t<t*} un^{F0}_t dt + sum_{t>=t*} un_t dt and, by Lemma 5 applied to F0,
@@ -161,19 +176,25 @@ A > tau_A had excess on stale steps, none without.)
 
 ## 5. Theorem 2 (the scored setting) and corollaries
 
-**Theorem 2.** Assume A1-A6 (one-day episode, H = T = 288 as in every scored cell). Then no step is stale
+**Theorem 2.** Assume A1-A7 (one-day episode, H = T = 288 as in every scored cell). Then no step is stale
 (t0 + H - 1 >= T - 1), and for any inner policy A <= 288 (2e-9/12 + 0.95e-9) kWh < 3.2e-7 kWh < tau_A = 1e-6 kWh. Moreover
 un_t <= nu_t + 2e-9 kW at every step t >= t*, and the controller equals F0 before t*.
 
-**Corollary 2a (Q1).** Every Q1-certified episode ((i)-(iv) of `certified_episode`) satisfies A1 and A5, so no (R*, C)-shielded
-controller (post-hoc RL, in-loop RL, random, robust MPC with the R* safety net: all call `shield_action` with C on and
-H = `horizon`) can produce a certified episode with A > tau_A, as the code stands at the hashes above.
+**Corollary 2a (Q1).** Every Q1-certified episode ((i)-(iv) of `certified_episode`) satisfies A1 and A5, so under A7 no
+(R*, C)-shielded controller (post-hoc RL, in-loop RL, random, robust MPC with the R* safety net: all call `shield_action` with C
+on and H = `horizon`) can produce a certified episode with A > tau_A, at the hashes above. Without A7 the statement fails by a
+tolerance-sized margin (REVIEW.md G1); in the scored runs A = 0 exactly on every certified shielded episode at both stages
+(REVIEW.md section 4). Stress-cell rows carry `certified=True` with `eps_check=False` (condition (i) not checked; REVIEW.md G5);
+they are analysed separately from Q1 (`analysis/analyse.py` skips them in `q1`), and the corollary holds only with that
+separation.
 **Corollary 2b.** Conditions (iii) and (iv) are not needed: the same bound holds on every one-day episode with (i) and (ii). With
 (iv), t* = 0 (the fallback candidate is admitted at t = 0, so some candidate is). (Check T2: 445 episodes started strictly below
 R*_0, 1,978 forced steps, A = 0 on all; before t* the controller matched F0 step by step.)
 
 **Tolerance accounting.** The only slack is the code's: 1e-9 kW in the admission test, 1e-9 kWh in s' >= R* - 1e-9, 1e-9 kW in
-`commitment_ok`; floating-point error measured at about 1e-12 kW. Total < 3.2e-7 kWh per one-day episode. (For T beyond about
+`commitment_ok`; floating-point error measured at about 1e-12 kW. A1 slack (REVIEW.md G2): certified (i) admits |e| <= eps +
+1e-12 kW (`metrics.py`), so only x <= u + 1e-12 kW holds (the `worst` mode adds rounding of order 1e-14 kW); this adds at most
+T dt 1e-12 / eta_d ~ 2.5e-11 kWh per day. Total < 3.2e-7 kWh per one-day episode. (For T beyond about
 900 steps the arithmetic bound would pass tau_A; irrelevant here.)
 
 ## 6. Gaps, stated plainly
@@ -200,8 +221,8 @@ R*_0, 1,978 forced steps, A = 0 on all; before t* the controller matched F0 step
    shortfall is unavoidable and allowed. Nothing here bears on fuel, Q3, the forecast-free shield or MPC optimality.
 9. **Necessity is with respect to F only** (Proposition 2). Whether some other controller could avoid shortfall from below R* is
    not proved (we expect not, as F maximises supply at every step; V16 checks U^F <= U^C empirically).
-10. **Process gaps.** No independent re-derivation (the theory-lead definition requires one for a headline proposition; this run
-    had no Agent tool). No SymPy check: the steps are case analyses of piecewise-linear maps and were checked numerically,
+10. **Process gaps.** Independent re-derivation: theory/REVIEW.md (2026-12-19), one error of scope (G1) found and fixed in the
+    text. No SymPy check: the steps are case analyses of piecewise-linear maps and were checked numerically,
     including expected-failure cases.
 
 ## 7. Check results (`python3 -I theory/check_proof.py`, 104 s, development seeds only; `theory/check_proof_out.json`)
@@ -229,15 +250,20 @@ R*_0, 1,978 forced steps, A = 0 on all; before t* the controller matched F0 step
 
 - Justified, with the scope words: **"Proposition 1 (soundness in the simulation model)"** stating Theorem 2's hypotheses
   (true net load at or below the fixed forecast bound at every step; a one-day window covering the episode; R* feasible at every
-  step) and conclusion (after its first admitted action the shielded controller's unserved power at each step is at most
-  nu_t, and before it the controller is the fallback; so A = 0 up to numerical tolerance), and **"Proposition 2 (minimality)"**
+  step; the candidate ladder ending in exactly F) and conclusion (after its first admitted action the shielded controller's
+  unserved power at each step is at most nu_t plus a numerical tolerance, and before it the controller is the fallback; so A = 0
+  up to numerical tolerance), the implementation note on the rounding (A7), and **"Proposition 2 (minimality with respect to the
+  fallback)"**
   with a proof sketch and a pointer to `theory/proof.md`. Text: `theory/proof.tex`.
 - Charter condition 6 allows "proved" once a written proof in `theory/` is checked by the theory-lead or an outside reader before
-  G3. This proof is written and checked by the theory-lead (numerically, with expected-failure cases). Recommended before G3: one
-  independent re-derivation (derivation-checker or the outside reader), because it becomes a headline contribution.
+  G3. This proof is written and checked by the theory-lead (numerically, with expected-failure cases) and independently
+  re-derived (`theory/REVIEW.md`, 2026-12-19), whose one scope error (G1) is fixed here; condition 6 is met for these two
+  propositions, within their hypotheses.
 - Still forbidden: "guaranteed"/"provably safe" about real minigrids or about anything outside the stated hypotheses; any
-  soundness claim for windows shorter than the episode, re-issued forecasts, the forecast-free shield or MPC optimality.
-- Q1's empirical count becomes an implementation check of the proposition (it cannot fail without a bug); the paper should say
+  soundness claim for windows shorter than the episode, re-issued forecasts, the forecast-free shield or MPC optimality;
+  "minimal" without "with respect to the fallback"; "the code is proved correct" (the result is about the algorithm as specified).
+- Q1's empirical count becomes an implementation check of the proposition (for the algorithm as specified it cannot fail; the
+  code can deviate only through the A7 rounding path or a bug); the paper should say
   so rather than present Q1 as the evidence of soundness. The sentence in Sec. III-B "we have no checked proof, and Q1 tests
   soundness empirically" and the Limitations sentence "Soundness rests on a monotonicity argument and an empirical search, not a
   checked proof" become out of date (paper-writer's files).
