@@ -1,0 +1,13 @@
+kappa,eps_kw,mpc_days,G_Rstar,G_Rstar_lo,G_Rstar_hi,G_MPC,G_MPC_lo,G_MPC_hi,diff_lo,diff_hi,gap_median,gap_p90,W1_gap_ok,cls,label
+1.2,0.0,20,nan,0.804945547,inf,nan,-66.5608808199,inf,nan,nan,0.0164785127,0.8031462001,False,undefined (saving not positive),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+1.2,13.0,20,nan,2.4404508524,inf,nan,-17.352322559,inf,nan,nan,0.0377091373,0.7789174501,False,undefined (saving not positive),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+1.2,53.0,20,nan,inf,inf,nan,inf,inf,nan,nan,0.0166651178,0.5502569161,False,undefined (saving not positive),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+1.2,92.0,20,nan,inf,inf,nan,inf,inf,nan,nan,0.0014234299,0.2219634604,False,undefined (saving not positive),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+1.0,0.0,20,nan,27.0581358255,inf,nan,-4.0540366474,inf,nan,nan,0.0166904442,0.7827242051,False,undefined (saving not positive),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+1.0,13.0,20,nan,inf,inf,nan,inf,inf,nan,nan,0.0366585546,0.7046263873,False,undefined (saving not positive),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+1.0,53.0,20,nan,inf,inf,nan,inf,inf,nan,nan,0.013031151,0.4213502596,False,undefined (saving not positive),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+1.0,92.0,20,nan,247.2368617583,inf,nan,286.1284824206,inf,nan,nan,0.0006802743,0.1010228691,False,undefined (saving not positive),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+0.5,0.0,20,nan,inf,inf,nan,inf,inf,nan,nan,0.0173448297,0.3749968554,False,undefined (saving not positive),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+0.5,13.0,20,nan,inf,inf,nan,inf,inf,nan,nan,0.0106206508,0.3954325163,False,undefined (saving not positive),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+0.5,53.0,20,nan,inf,inf,nan,inf,inf,nan,nan,0.0,0.0353114245,True,undefined (saving not positive),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
+0.5,92.0,20,nan,inf,inf,nan,inf,inf,nan,nan,0.0,0.0011144499,True,undefined (saving not positive),"EXPLORATORY (DP3): time-limited MILP, reported not tested"
