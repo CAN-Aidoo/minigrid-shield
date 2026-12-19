@@ -110,7 +110,7 @@ def fig_q3(fc, d, stage):
                                    mfc=col if filled else "white", label=lab if (i == 0 and j == 0) else None)
         role = {1.2: "family, 98.75% CI", 1.0: "descriptive, 95% CI", 0.5: "exploratory, 95% CI"}[k]
         axs[0, j].set_title(f"κ = {k} ({role})", fontsize=8); axs[1, j].set_xlabel("ε (kW)"); axs[1, j].set_xticks([0, 13, 53, 92])
-    axs[0, 0].set_ylabel("fuel, adjusted (L/day)"); axs[1, 0].set_ylabel("unserved U (kWh/day)")
+    axs[0, 0].set_ylabel("fuel (L/day)"); axs[1, 0].set_ylabel("unserved U\n(kWh/day)"); fig.align_ylabels(axs[:, 0])
     fig.legend(*axs[0, 0].get_legend_handles_labels(), loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=4, fontsize=7, frameon=False)
     return save(fig, d, f"fig_q3_{stage}.pdf")
 

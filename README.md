@@ -1,3 +1,5 @@
+![Fuel and load shed versus forecast error bound, synthetic simulation (banner generated from paper/numbers.tex by figures/scripts/make_banner.py)](assets/banner.png)
+
 # A Closed-Form Reserve Certificate for Learned Minigrid Dispatch
 
 **Sound in simulation, costly at realistic forecast error.** A one-line battery-reserve check, plus a generator-commitment

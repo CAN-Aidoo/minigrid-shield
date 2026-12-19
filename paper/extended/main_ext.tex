@@ -17,7 +17,7 @@
 \newcommand{\eqor}[4]{\protected@edef\eq@a{#1}\protected@edef\eq@b{#2}\ifx\eq@a\eq@b#3\else#4\fi}
 \makeatother
 \usepackage[hidelinks]{hyperref}
-\graphicspath{{../figs/}{../../analysis/out/fig/}}
+\graphicspath{{../../analysis/out/fig/}{../figs/}}
 \input{../numbers}
 
 \newcommand{\Rs}{R^{\star}}
@@ -42,7 +42,7 @@
 Error\\{\large Extended version}}
 
 \author{Clement~Aidoo%
-\thanks{C. Aidoo is with CANLABS, Accra, Ghana (e-mail: clement.aidoo@canlabs.org; ORCID 0009-0005-6893-2677). No external
+\thanks{This work has been submitted to the IEEE for possible publication. Copyright may be transferred without notice, after which this version may no longer be accessible.\par C. Aidoo is with CANLABS, Accra, Ghana (e-mail: clement.aidoo@canlabs.org; ORCID 0009-0005-6893-2677). No external
 funding was received. This extended version accompanies a six-page letter submitted to the IEEE Control Systems Letters; it adds
 the system model, complete proofs, the full pre-registered protocol and all evaluation and held-out results.}%
 \\{\normalsize Code and data: \url{https://github.com/CAN-Aidoo/minigrid-shield}}}
@@ -863,8 +863,8 @@ held-out & LF & \FuelLfKHighEZeroHeld{} (\UnservedLfKHighEZeroHeld) & \FuelLfKHi
 
 
 \begin{figure*}[!t]\centering
-\includegraphics[width=\textwidth]{fig_q3_p3.pdf}\\[6pt]
-\includegraphics[width=\textwidth]{fig_q3_p4b.pdf}
+\includegraphics[width=0.9\textwidth]{fig_q3_p3.pdf}\\[4pt]
+\includegraphics[width=0.9\textwidth]{fig_q3_p4b.pdf}
 \caption{Q3 and Q4, synthetic simulation: adjusted simulated fuel (top rows) and unserved energy (bottom rows) versus $\eps$ for each
 controller, panels $\kappa=\KappaHigh$ (family, \BonfLevel\,\% intervals), $\KappaOne$ (descriptive) and \DesignKappaU{} (exploratory);
 evaluation (top) and held-out (bottom). The robust MPC is exploratory and runs on \NDaysMPC{} days per stage.}\label{fig:q3}
@@ -976,8 +976,8 @@ $\eps$ & $d$ & & policy SD [interval] & day SD & share & policy SD [interval] & 
 
 
 \begin{figure*}[!t]\centering
-\includegraphics[width=\textwidth]{fig_q5_p3.pdf}\\[6pt]
-\includegraphics[width=\textwidth]{fig_q5_p4b.pdf}
+\includegraphics[width=0.88\textwidth]{fig_q5_p3.pdf}\\[4pt]
+\includegraphics[width=0.88\textwidth]{fig_q5_p4b.pdf}
 \caption{Q5, synthetic simulation: between-policy SD (with \ConfLevel\,\% bootstrap intervals) and day SD of the litre contrasts
 $\cert$ minus unshielded (a) and $\cert$ minus forecast-free (b), per $\eps$ and $d$ at $\kappa=\KappaHigh$; evaluation (top) and held-out
 (bottom).}\label{fig:q5}
