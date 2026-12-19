@@ -234,7 +234,7 @@ Q1_CTLS = ("RL+Rstar_C posthoc", "RL inloop Rstar_C", "random+Rstar_C")       # 
 
 
 def q1(st):
-    per, cx, cert_days, nc = [], [], set(), []
+    per, cx, cert_days, nc = [], [], set(), []; maxA_cert = 0.0
     mpc = dict(cert=0, fail=0)
     for key in sorted(st.cells):
         for ctl in Q1_CTLS + (MPC_NAME,):
@@ -246,7 +246,7 @@ def q1(st):
                                 certified=len(cert), A_gt_tau=len(fail), noncert=len(non),
                                 noncert_A_gt_tau=sum(1 for x in non if x["A"] > TAU_A),
                                 noncert_U_mean=float(np.mean([x["U"] for x in non])) if non else float("nan")))
-                cert_days |= {x["day"] for x in cert}
+                cert_days |= {x["day"] for x in cert}; maxA_cert = max([maxA_cert] + [x["A"] for x in cert])
                 cx += [dict(kappa=key[0], eps_kw=key[1], d=key[2], controller=ctl, seed=seed, day=x["day"], mode=x["mode"], A=x["A"])
                        for x in fail]
     cd = set()
@@ -258,7 +258,7 @@ def q1(st):
     return dict(per=per, counterexamples=cx, n_certified=n_ep, n_fail=n_fail, n_days=len(cert_days), days=cert_days,
                 n_cell_days=len(cd), bound_day=zero_fail_bound(len(cert_days)), bound_episode=zero_fail_bound(n_ep),
                 bound_cell_day=zero_fail_bound(len(cd)), decision="supported" if n_fail == 0 else "refuted",
-                mpc_certified=mpc["cert"], mpc_fail=mpc["fail"])
+                mpc_certified=mpc["cert"], mpc_fail=mpc["fail"], max_A_certified=maxA_cert)
 
 
 def q2(st):
@@ -573,6 +573,7 @@ def emit(N, res, tag, complete):
     N.add(f"QoneBoundEpisode{S}", q["bound_episode"], fmt="{:.1e}", note="Q1 per-episode bound (descriptive, pseudo-replicated)")
     N.add(f"QoneBoundCellDay{S}", q["bound_cell_day"], fmt="{:.1e}", note="Q1 per-cell-day bound (descriptive)")
     N.add(f"QoneDecision{S}", q["decision"], note="Q1 decision")
+    N.add(f"QoneMaxACert{S}", q["max_A_certified"], fmt="{:g}", note="max avoidable shortfall A (kWh) over all certified R*-shielded episodes (non-MPC Q1 population)")
     N.add(f"QoneMpcCertEpisodes{S}", q["mpc_certified"], fmt="{:,}", note="exploratory: certified MPC episodes (DP3)")
     N.add(f"QoneMpcFailures{S}", q["mpc_fail"], fmt="{:,}", note="exploratory: certified MPC episodes with A > tau")
     q = res["q2"]
@@ -606,6 +607,13 @@ def emit(N, res, tag, complete):
         lab = " (exploratory controller)" if r["exploratory_controller"] else ""
         N.add(f"Fuel{b}{S}", r["fuel"], fmt="{:.0f}", note=f"mean fuel-adjusted L/day{lab}; {r['level']:.4f} CI in fuel_curves csv")
         N.add(f"Unserved{b}{S}", r["U"], fmt="{:.2f}", note=f"mean unserved energy kWh/day{lab}")
+    ff = [r for r in res["sec"] if r["controller"] == "RL+ff posthoc" and (r["kappa"], r["eps_kw"]) in FAMILY]   # G3 red team MUST-1
+    if ff:
+        for nm, key, scale, f, note in (("Intervention", "intervention_rate", 100.0, "{:.0f}", "% of steps the forecast-free shield edits the policy action"),
+                                        ("Starts", "starts", 1.0, "{:.1f}", "generator starts per day"), ("Fuel", "fuel_adj", 1.0, "{:.0f}", "fuel-adjusted L/day")):
+            v = [scale * r[key] for r in ff]
+            N.add(f"Ff{nm}Min{S}", min(v), fmt=f, note=f"RL + forecast-free post hoc, kappa 1.2 family cells, both d: min of per-(eps, d) means; {note}")
+            N.add(f"Ff{nm}Max{S}", max(v), fmt=f, note=f"same, max; {note}")
     for r in res["q5"]:
         b = f"Qfive{KTAG[r['kappa']]}{ETAG[r['eps_kw']]}{DTAG[r['d']]}{'Unsh' if r['contrast'].startswith('a') else 'Ff'}"
         N.add(f"{b}SdPolicy{S}", r["sd_policy"], fmt="{:.1f}", note=f"Q5 between-policy SD, {r['contrast']} (L/day, descriptive)")
