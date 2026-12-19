@@ -52,7 +52,6 @@ def teaser(d):
     a1.plot(h, soc, color="k", label="SoC (LF + (R*, C) shield)"); a1.plot(h, R, color=C["Rstar_posthoc"], ls="--", label="R* (forecast, ε = 53 kW)")
     a1.plot(h, Rff, color=C["ff"], ls=":", label="forecast-free reserve"); a1.axhline(p.soc_min, color=C["grey"], lw=0.5)
     a1.set_ylabel("energy (kWh)"); a1.legend(fontsize=7, frameon=False, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2)
-    fig.text(0.99, -0.04, "synthetic development day; simulation only", fontsize=7, ha="right", va="top", color=C["grey"])
     a2.plot(h, g, color="#444444"); a2.set_ylabel("generator (kW)"); a2.set_xlabel("hour of day")
     return save(fig, d, "fig_teaser.pdf")
 
@@ -98,7 +97,7 @@ def fig_q3(fc, d, stage):
     """What the frozen litre rule used: mean fuel-adjusted L/day per controller versus eps (top) and unserved energy U (bottom),
     one column per kappa. Intervals: 98.75% at the kappa 1.2 family cells, 95% elsewhere (column fuel_lo/hi, U_lo/hi)."""
     if not fc: return None
-    fig, axs = plt.subplots(2, 3, figsize=(COL * 2, 3.4), sharex=True, gridspec_kw=dict(height_ratios=[1.6, 1]))
+    fig, axs = plt.subplots(2, 3, figsize=(COL * 2, 3.4), sharex=True, gridspec_kw=dict(height_ratios=[1.6, 1], wspace=0.38))
     for j, k in enumerate((1.2, 1.0, 0.5)):
         for tag, (lab, col, ls, mk, filled) in FC_STYLE.items():
             r = sorted([x for x in fc if x["kappa"] == k and x["controller"] == tag], key=lambda x: x["eps_kw"])
@@ -113,7 +112,6 @@ def fig_q3(fc, d, stage):
         axs[0, j].set_title(f"κ = {k} ({role})", fontsize=8); axs[1, j].set_xlabel("ε (kW)"); axs[1, j].set_xticks([0, 13, 53, 92])
     axs[0, 0].set_ylabel("fuel, adjusted (L/day)"); axs[1, 0].set_ylabel("unserved U (kWh/day)")
     fig.legend(*axs[0, 0].get_legend_handles_labels(), loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=4, fontsize=7, frameon=False)
-    fig.text(0.99, -0.01, f"Q3 ({stage}): fuel and unserved energy per controller; synthetic simulation", fontsize=7, ha="right", color=C["grey"])
     return save(fig, d, f"fig_q3_{stage}.pdf")
 
 
@@ -154,7 +152,6 @@ def fig_q5(rows, d, stage):
         ax.set_xticks(x); ax.set_xticklabels([f"{q['eps_kw']:.0f}/{int(q['d'])}" for q in r], fontsize=7); ax.set_xlabel("ε (kW) / d, κ = 1.2")
         ax.set_title(title, fontsize=8)
     axs[0].set_ylabel("SD (L/day)"); axs[0].legend(fontsize=7, frameon=False)
-    fig.text(0.99, -0.02, f"Q5 policy-to-policy variation (descriptive, {stage}); synthetic simulation", fontsize=7, ha="right", color=C["grey"])
     return save(fig, d, f"fig_q5_{stage}.pdf")
 
 
