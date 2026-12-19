@@ -1,12 +1,15 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "<Title>"
+title: "A Closed-Form Reserve Certificate for Learned Minigrid Dispatch: Sound in Simulation, Costly at Realistic Forecast Error"
 authors:
-  - family-names: "<Family>"
-    given-names: "<Given>"
+  - family-names: "Aidoo"
+    given-names: "Clement"
     affiliation: "CANLABS"
-version: "0.1.0"
-date-released: "YYYY-MM-DD"
+    orcid: "https://orcid.org/0009-0005-6893-2677"
+    email: "clement.aidoo@canlabs.org"
+version: "1.0.0"
+date-released: "2026-12-19"
 license: MIT
-repository-code: "https://github.com/CAN-Aidoo/<repo>"
-# doi: filled by /lab-release finalise
+repository-code: "https://github.com/CAN-Aidoo/minigrid-shield"
+keywords: [microgrid, safe reinforcement learning, shielding, battery reserve, diesel generator, pre-registration]
+# doi: added when the release is archived on Zenodo
