@@ -137,7 +137,7 @@ beat load following; robust MPC was time-limited and is exploratory; the proofs 
 
 During the preparation of this work, the author used Claude (Anthropic) as a research assistant for literature search,
 experiment and analysis code, statistical analysis, drafting of proofs and text, and editing. The author chose the topic and
-approved the research question, approved the pre-registered protocol and every deviation, and takes full responsibility for
+approved the research question, approved the pre-registered protocol and every deviation, independently re-derived the propositions and verified the citations (`paper/AUTHOR_CHECKS.md`), and takes full responsibility for
 the content.
 
 ## 9. Cite and licence
