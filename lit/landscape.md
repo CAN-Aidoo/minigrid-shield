@@ -64,7 +64,7 @@ Caution for the claim (INFERENCE): "never violating those limits" is satisfied b
 **Added 2026-12-08 (charter condition 3), two near neighbours of the revised question (reserve certificate on a learned dispatcher):**
 - `looney2026readiness` (AMBER): owns "necessary-and-sufficient-style battery-energy reserve under bounded PV and load error, with an infeasible regime and a measured cost premium". Delta to state in the paper: closed form with no solver, a learned policy, generator start delay and an undersized generator, sub-hourly steps, and fuel give-back versus a rule dispatcher and a forecast-free rollout shield.
 - `hussain2018proactive` (AMBER): the n-interval SoC cut is the published special case of R* (see Closest works 8). Claim R* as generalisation and reuse. Re-run of G0 is not triggered because R* does not reduce to Eq. (13) in general.
-- Textbook status of the reserve: `parasolpy2026sequentpeak` and `ren2023storage` show the largest-cumulative-deficit storage rule is standard; the paper must not present the sum itself as new.
+- Textbook status of the reserve: `klemes1979storage` (Water Resources Research, peer-reviewed; sequent peak as an inverted Rippl mass-curve method) is the primary source for the largest-cumulative-deficit rule; `parasolpy2026sequentpeak` and `ren2023storage` are secondary (documentation page, news item) and should not be the cited basis; the paper must not present the sum itself as new.
 
 Ranked list:
 1. `nekoei2025shielded`: as above.
@@ -91,6 +91,8 @@ No source in the opened set already answers the question as asked, so I raised n
 Implication (INFERENCE): the only open solar and load series I confirmed reachable and usable offline are the pymgrid TMY3 files (LGPL) and the data inside the Nair repo (licence unclear). A Ghana-specific irradiance series would have to be downloaded by the author, or synthesised from a documented clear-sky model plus noise, and labelled as such.
 
 ## Not reached
+
+- Added 2026-12-19: `klemes1979storage`, `raffin2021stable`, `huangfu2018parallelizing` and `holmgren2018pvlib` were read through fetch-tool excerpts or abstract pages, not full text. The pvlib JOSS page gave no summary sentence, so its quote is the opening fragment of the Summary from the JOSS PDF. The HiGHS row cites the article the HiGHS README asks users to cite; the article abstract does not mention HiGHS by name. Thomas and Burden / Fiering sequent-peak originals were not opened. `schulman2017proximal` was read in full via alphaXiv.
 
 - Added 2026-12-08: the paper behind `ren2023storage` (ScienceDirect pii S2352152X23011325, journal not named on the news page) was not opened; only the Oxford news item was. `barley1995optimal` and `parasolpy2026sequentpeak` were read through a fetch tool (summary or stored copy), not as full text; the Barley quote is a fragment. Khodaei resiliency-oriented scheduling and OSTI 1857724 (BESS as operating reserve) were seen only as summaries and are not in sources.csv.
 
