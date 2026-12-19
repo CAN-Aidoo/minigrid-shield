@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE); sys.path.insert(0, ROOT)
 from labnum import Numbers
 
+_BOOT = [10000]                        # bootstrap replicates of the current run (set in main)
 TAU_A = 1e-6                          # kWh, PROTOCOL section 2 (= experiments.sim.metrics.TAU_A)
 BOOT_SEED = 20261208                  # PROTOCOL 3 / 5.3
 LEVEL_FAMILY = 1 - 0.05 / 4           # 98.75%, DP3 sizing / G1 D3
@@ -495,8 +496,17 @@ def analyse_stage(st, B, Bq5):
             c["rule"], c["decision"] = "", "descriptive" if (k, e) in K10_DESCRIPTIVE else "exploratory (Q4)"
             c["role"] = "descriptive (kappa 1.0, 95%)" if (k, e) in K10_DESCRIPTIVE else "exploratory Q4 (95%)"; q3rows[(k, e)] = c
     g, cls = g_curves(st, B)
+    gaps, cb, cc = [], 0, 0                                            # extended paper: stage totals (all R*C controllers, all modes)
+    for key in st.cells:
+        for ctl in Q1_CTLS + (MPC_NAME,):
+            for job in st.get(key, ctl).values():
+                for x in job["episodes"]:
+                    cb += int(x["c_blocked"]); cc += int(x["cannot_certify"])
+                    if ctl == MPC_NAME: gaps += [v for v in x.get("mpc_gaps", []) if v == v]
+    totals = dict(c_blocked=cb, cannot_certify=cc, mpc_gap_median=float(np.median(gaps)) if gaps else float("nan"),
+                  mpc_gap_p90=float(np.percentile(gaps, 90)) if gaps else float("nan"), mpc_decisions=len(gaps))
     sec, mpc = secondary(st, B)
-    return dict(q1=q1(st), q2=q2(st), q3=q3rows, q5=q5(st, Bq5), stress=stress(st), g=g, cls=cls, sec=sec, mpc=mpc, fc=fuel_curves(st, B),
+    return dict(totals=totals, q1=q1(st), q2=q2(st), q3=q3rows, q5=q5(st, Bq5), stress=stress(st), g=g, cls=cls, sec=sec, mpc=mpc, fc=fuel_curves(st, B),
                 cross=crossover(list(q3rows.values())), timing=st.timing)
 
 
@@ -553,6 +563,71 @@ def design_macros(N, results):
     qd = {res["q2"]["n_days"] for res in results.values()}
     N.add("NDaysQtwo", qd.pop() if len(qd) == 1 else "/".join(map(str, sorted(qd))), note="Q2 days per stage (from the data)")
     N.add("MPCTimeLimitS", inspect.signature(RobustMPC.__init__).parameters["time_limit"].default, fmt="{:.1f}", note="MPC time limit, s (experiments/sim/mpc.py RobustMPC default, used by scored.py)")
+    import ast
+    from experiments.sim.controllers import LoadFollowing
+    N.add("SocMaxPct", 100 * p.soc_max_frac, fmt="{:.0f}", note="upper SoC limit, % (params.py soc_max_frac)")
+    N.add("PVPR", p.pv_pr, fmt="{:.2f}", note="PV performance ratio (params.py pv_pr)")
+    N.add("GenMinLoadPct", 100 * p.gen_min_frac, fmt="{:.0f}", note="generator minimum load, % of P_g (params.py gen_min_frac)")
+    N.add("FuelSlope", p.fuel_a, fmt="{:.2f}", note="fuel slope a, L/kWh (params.py fuel_a)")
+    N.add("FuelNoLoad", p.fuel_b_frac, fmt="{:.2f}", note="no-load fuel, L/h per kW rated (params.py fuel_b_frac)")
+    N.add("FuelAdjRate", p.fuel_a / p.eta_c, fmt="{:.3f}", note="terminal-energy adjustment a/eta_c, L/kWh (metrics.adjusted_fuel)")
+    N.add("VoLLLperKWh", p.voll_l_per_kwh, fmt="{:.0f}", note="reward value of lost load, L/kWh (params.py voll_l_per_kwh)")
+    N.add("TerminalValue", p.terminal_value_l_per_kwh, fmt="{:.2f}", note="reward terminal value of stored energy, L/kWh (params.py)")
+    a0, a1 = (int(x) for x in cal["calibration_seeds"].split("-"))
+    N.add("NDaysCalib", a1 - a0 + 1, fmt="{:d}", note="calibration days (design_calibration.json calibration_seeds)")
+    import power as _pw
+    qm = re.findall(r"math\.ceil\(np\.quantile\([AN], ([0-9.]+)\)\)", inspect.getsource(_pw.eps_anchors)); assert len(set(qm)) == 1
+    N.add("CalibQuantilePct", 100 * float(qm[0]), fmt="{:.0f}", note="quantile for eps_low/eps_real, % (analysis/power.py eps_anchors)")
+    N.add("CovStepRealPct", 100 * cal["anchors"]["coverage_on_calibration"]["eps_real"]["step_coverage"], fmt="{:.1f}", note="calibration steps inside eps_real, % (design_calibration.json)")
+    N.add("MarginPP", 100 * MARGIN, fmt="{:.0f}", note="clause-3 ratio margin, pp (PROTOCOL D2)")
+    N.add("NBoot", _BOOT[0], fmt="{:,}", note="bootstrap replicates used in this run (two-way bootstrap)")
+    N.add("NRandomSeeds", len(design.RANDOM_SEEDS), fmt="{:d}", note="random inner policies (design.RANDOM_SEEDS)")
+    call = next(n for n in ast.walk(ast.parse(open(os.path.join(ROOT, "experiments", "train.py")).read()))
+                if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "PPO")
+    def _lit(v):                                                     # literal, or dict(...) call with literal keywords
+        if isinstance(v, ast.Call) and getattr(v.func, "id", "") == "dict": return {q.arg: ast.literal_eval(q.value) for q in v.keywords}
+        return ast.literal_eval(v)
+    kw = {k_.arg: _lit(k_.value) for k_ in call.keywords if k_.arg in ("n_steps", "batch_size", "n_epochs", "learning_rate", "gamma", "gae_lambda", "policy_kwargs")}
+    plan = list(csv.DictReader(open(os.path.join(ROOT, "experiments", "plan_jobs.csv"))))
+    steps = lambda ph: {int(r["steps"]) for r in plan if r["phase"] == ph}
+    sp, ss = steps("train_primary"), steps("train_secondary"); assert len(sp) == 1 and len(ss) == 1
+    N.add("PPOStepsM", sp.pop() / 1e6, fmt="{:.1f}", note="PPO training steps, millions (experiments/plan_jobs.csv train_primary)")
+    N.add("PPOStepsInloopM", ss.pop() / 1e6, fmt="{:.1f}", note="in-loop PPO steps, millions (plan_jobs.csv train_secondary, cut 3)")
+    N.add("PPONSteps", kw["n_steps"], fmt="{:d}", note="PPO n_steps (experiments/train.py)"); N.add("PPOBatch", kw["batch_size"], fmt="{:d}", note="PPO batch_size (train.py)")
+    N.add("PPOEpochs", kw["n_epochs"], fmt="{:d}", note="PPO n_epochs (train.py)")
+    ex_ = math.floor(math.log10(kw["learning_rate"])); man = kw["learning_rate"] / 10 ** ex_
+    N.add("PPOLR", f"{man:g}\\times10^{{{ex_}}}", note=f"PPO learning_rate {kw['learning_rate']!r} (train.py; math mode)")
+    N.add("PPOGamma", kw["gamma"], fmt="{:.3f}", note="PPO gamma (train.py)"); N.add("PPOGAE", kw["gae_lambda"], fmt="{:.2f}", note="PPO gae_lambda (train.py)")
+    arch = kw["policy_kwargs"]["net_arch"]; assert len(set(arch)) == 1
+    N.add("PPOHidden", arch[0], fmt="{:d}", note=f"PPO MLP hidden width, {len(arch)} layers (train.py net_arch)")
+    N.add("NSeedsInloop", len({r["seed"] for r in plan if r["phase"] == "train_secondary"}), fmt="{:d}", note="in-loop seeds per cell (plan_jobs.csv)")
+    lf = inspect.signature(LoadFollowing.__init__).parameters
+    N.add("LFMarginPct", 100 * lf["margin_frac"].default, fmt="{:.0f}", note="LF energy margin, % of battery (controllers.LoadFollowing default)")
+    N.add("LFMinRun", lf["min_run"].default, fmt="{:d}", note="LF minimum run, steps (LoadFollowing default)")
+    mp = inspect.signature(RobustMPC.__init__).parameters
+    N.add("MPCHorizonSteps", mp["N"].default, fmt="{:d}", note="MPC horizon, steps (RobustMPC default)")
+    N.add("MPCGapPct", 100 * mp["gap"].default, fmt="{:.1f}", note="MPC target relative MIP gap, % (RobustMPC default)")
+    N.add("MPCGapRuleMedPct", 100 * GAP_MED_MAX, fmt="{:.0f}", note="W1 gap rule: median, % (PROTOCOL Deviations W1)")
+    N.add("MPCGapRuleNinetyPct", 100 * GAP_P90_MAX, fmt="{:.0f}", note="W1 gap rule: p90, %")
+    njobs = {ph: sum(1 for r in plan if r["phase"] == ph) for ph in ("train_primary", "train_secondary", "eval_P3", "eval_P4b_LOCKED_until_G2")}
+    N.add("JobsTrainPrimary", njobs["train_primary"], fmt="{:d}", note="primary training jobs (plan_jobs.csv)")
+    N.add("JobsTrainSecondary", njobs["train_secondary"], fmt="{:d}", note="in-loop training jobs (plan_jobs.csv)")
+    N.add("JobsEvalStage", njobs["eval_P3"], fmt="{:d}", note=f"evaluation jobs, P3 (incl. stress and timing); held-out stage {njobs['eval_P4b_LOCKED_until_G2']}")
+    N.add("JobsEvalHeld", njobs["eval_P4b_LOCKED_until_G2"], fmt="{:d}", note="held-out evaluation jobs (plan_jobs.csv)")
+    N.add("JobsTotal", sum(njobs.values()), fmt="{:,}", note="all scored jobs in plan_jobs.csv")
+    cap = re.search(r"hard cap ([0-9.]+) days wall", open(os.path.join(ROOT, "PROTOCOL.md")).read())
+    N.add("ComputeCapDays", float(cap.group(1)), fmt="{:g}", note="compute cap, days wall (PROTOCOL.md section 8)")
+    sec_, n_t, n_un = 0.0, 0, 0
+    for r in plan:
+        if r["controller"] == "timing benchmark" or r["phase"] not in njobs: continue
+        dd = os.path.join(ROOT, "results", "scored_heldout" if r["phase"].startswith("eval_P4b") else "scored")
+        f = os.path.join(dd, jname(r) + ".json")
+        if not os.path.exists(f): n_un += 1; continue
+        j = json.load(open(f)); w = j.get("wall_s", (j.get("train") or {}).get("train_wall_s"))
+        if w is None: n_un += 1; continue
+        sec_ += float(w); n_t += 1
+    N.add("ComputeDaysUsed", sec_ / 2.0 / 86400, fmt="{:.2f}", note=f"LOWER BOUND: sum of per-job wall seconds (train_wall_s, wall_s) of {n_t} jobs / 2 workers / 86400; "
+                                                                  f"{n_un} jobs without a timing field (Q2, stress) and earlier sessions of resumed jobs not counted")
     v = json.load(open(os.path.join(ROOT, "results", "validation.json")))["checks"]["V15"]; meas = v["measured"]
     low = min(int(kk[4:].split("_")[0]) for kk in meas)                          # keys pinv90_ar1, pinv120_worst, ...
     rows_ = [x for kk, x in meas.items() if kk.startswith(f"pinv{low}_")]
@@ -594,10 +669,11 @@ def emit(N, res, tag, complete):
         N.add(f"{b}DeltaFLo{S}", c["dF_lo"], fmt="{:.1f}", note="lower"); N.add(f"{b}DeltaFHi{S}", c["dF_hi"], fmt="{:.1f}", note="upper")
         N.add(f"{b}Saving{S}", c["S"], fmt="{:.1f}", note="S = F_LF - F_RL (L/day)"); N.add(f"{b}SavingLo{S}", c["S_lo"], fmt="{:.1f}", note="S lower bound (switch)")
         N.add(f"{b}GRstar{S}", fmtnum(c["G_Rstar"]), note="G_R* (95%)"); N.add(f"{b}Gff{S}", fmtnum(c["G_ff"]), note="G_ff (95%; = fallback F at kappa <= 1.0)")
+        lv = f"{100 * c['level']:.2f}%"
+        N.add(f"{b}TLo{S}", c["t_lo"], fmt="{:.1f}", note=f"paired t-interval lower bound, {lv} ({c['role']})")
+        N.add(f"{b}THi{S}", c["t_hi"], fmt="{:.1f}", note=f"paired t-interval upper bound, {lv}")
+        N.add(f"{b}MDD{S}", c["MDD_L"], fmt="{:.1f}", note=f"minimum detectable litre difference, power 0.80, {lv}")
         if c["role"].startswith("confirmatory"):
-            N.add(f"{b}TLo{S}", c["t_lo"], fmt="{:.1f}", note="paired t-interval lower bound, 98.75% (clause-3 guard)")
-            N.add(f"{b}THi{S}", c["t_hi"], fmt="{:.1f}", note="paired t-interval upper bound, 98.75%")
-            N.add(f"{b}MDD{S}", c["MDD_L"], fmt="{:.1f}", note="minimum detectable litre difference, power 0.80, 98.75% (DP3 sizing)")
             N.add(f"{b}Rule{S}", c["rule"], note="ratio or litre rule (F2 switch)")
         N.add(f"{b}Decision{S}", c["decision"], note="Q3 decision / role")
     ftag = {"LF": "Lf", "RL": "Rl", "Rstar_posthoc": "Rstar", "ff_posthoc": "Ff", "ff_equals_F": "Fallback", "inloop_Rstar": "Inloop", "MPC": "Mpc"}
@@ -607,6 +683,23 @@ def emit(N, res, tag, complete):
         lab = " (exploratory controller)" if r["exploratory_controller"] else ""
         N.add(f"Fuel{b}{S}", r["fuel"], fmt="{:.0f}", note=f"mean fuel-adjusted L/day{lab}; {r['level']:.4f} CI in fuel_curves csv")
         N.add(f"Unserved{b}{S}", r["U"], fmt="{:.2f}", note=f"mean unserved energy kWh/day{lab}")
+    t = res["totals"]
+    N.add(f"MpcGapMedPct{S}", 100 * t["mpc_gap_median"], fmt="{:.1f}", note=f"exploratory MPC: median relative MIP gap over all {t['mpc_decisions']} logged decisions, %")
+    N.add(f"MpcGapNinetyPct{S}", 100 * t["mpc_gap_p90"], fmt="{:.0f}", note="exploratory MPC: p90 relative MIP gap, %")
+    N.add(f"CBlockedTotal{S}", t["c_blocked"], fmt="{:,}", note="steps where C (not R*) blocked an action, all (R*, C) controllers incl. MPC, all error modes; stress cell excluded")
+    N.add(f"CannotCertifyTotal{S}", t["cannot_certify"], fmt="{:,}", note="forced steps where the fallback could not certify, same population")
+    sec = {}
+    for r in res["sec"]:
+        if r["kappa"] == 1.2: sec.setdefault((r["controller"], r["eps_kw"]), []).append(r)
+    for tag, ctl in (("Lf", "LF"), ("Rl", "RL"), ("Rstar", "RL+Rstar_C posthoc"), ("Ff", "RL+ff posthoc")):
+        for e in (0.0, 13.0, 53.0, 92.0):
+            rr = sec.get((ctl, e), [])
+            if not rr: continue
+            w = np.array([x["episodes"] for x in rr], float)                    # pooled over d (weighted by episodes)
+            N.add(f"Starts{tag}KHigh{ETAG[e]}{S}", float(np.dot(w, [x["starts"] for x in rr]) / w.sum()), fmt="{:.1f}", note=f"generator starts per day, {ctl}, pooled over d")
+            if tag == "Rstar":
+                N.add(f"InterventionRstarKHigh{ETAG[e]}{S}", float(100 * np.dot(w, [x["intervention_rate"] for x in rr]) / w.sum()), fmt="{:.1f}",
+                      note="share of steps the (R*, C) shield edited the policy action, %, pooled over d")
     ff = [r for r in res["sec"] if r["controller"] == "RL+ff posthoc" and (r["kappa"], r["eps_kw"]) in FAMILY]   # G3 red team MUST-1
     if ff:
         for nm, key, scale, f, note in (("Intervention", "intervention_rate", 100.0, "{:.0f}", "% of steps the forecast-free shield edits the policy action"),
@@ -669,7 +762,7 @@ def main(argv=None):
     ap.add_argument("--results-md", default=os.path.join(HERE, "RESULTS.md"))
     ap.add_argument("--boot", type=int, default=10000); ap.add_argument("--boot-q5", type=int, default=2000)
     ap.add_argument("--allow-incomplete", action="store_true")
-    a = ap.parse_args(argv)
+    a = ap.parse_args(argv); _BOOT[0] = a.boot
     if a.stage == "p4b" and not g2_approved():
         print("analyse.py: REFUSED - held-out (P4b) analysis requires G2 approved in .lab/gates.json", file=sys.stderr); return 3
     plan = list(csv.DictReader(open(a.plan)))
