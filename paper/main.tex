@@ -217,8 +217,8 @@ for all $t$.
 \begin{prf}
 $K_0$ holds since $\rho(z_0)=d$. If $F$ is applied at $t$, $\rho(z_{t+1})=\max(\rho(z_t)-1,0)$ and the range shrinks. If an
 admitted $b$ is applied, \eqref{eq:C} with $m=\rho(z_{t+1})$ and $\rho_0=\rho(z_t)$ rejects $b$ whenever some $1\le j\le m$ with
-$j\ge\rho(z_t)$ has $u_{t+j}>P_{\mathrm{inv}}+\tau_0$, because $P_g>0$ makes the right side of~\eqref{eq:C} smaller. So every $k$
-in the new range with $u_k>P_{\mathrm{inv}}+\tau_0$ lies below $t+\rho(z_t)$, where $K_t$ applies.
+$j\ge\rho(z_t)$ has $u_{t+j}>P_{\mathrm{inv}}+\tau_0$, because $P_g>\tau_0$ makes the right side of~\eqref{eq:C} smaller. So every $k$
+in the new range with $u_k>P_{\mathrm{inv}}+\tau_0$ lies in $[t,t+\rho(z_t))$, so $K_t$ forces $k<d$, outside the new range; hence $K_{t+1}$ holds.
 \end{prf}
 Two further facts are immediate. Any controller started with the generator off has $\mathrm{un}_t\ge\nu_t$, since its generator
 is unavailable before $d$ and the battery delivers at most $P_{\mathrm{inv}}$. The recursion is monotone in its terminal value and
@@ -228,11 +228,13 @@ in each $c_k$, and $c_k$ is non-increasing as $\rho$ falls, so by (iii) every ne
 Let $t^\star$ be the first admitted step. (a) Before $t^\star$ every step is forced, and since the last candidate is exactly $F$, the
 controller and the reference fallback $F_0$ follow the same trajectory. (b) At an admitted step with candidate $b$, $b$'s
 generator output is at most $g^F(z_t)$ and its battery output at most $P_{\mathrm{inv}}$. If
-$\pos{u_t-g^F(z_t)-P_{\mathrm{inv}}}=0$, the test and Lemma~\ref{lem:plant} give $\mathrm{un}_t\le\tau_0$. Otherwise the battery
-delivers an amount independent of $x$, so $\mathrm{un}_t\le\pos{x_t-g^F(z_t)-P_{\mathrm{inv}}}+\tau_0$. If $g^F(z_t)=P_g$ then
+$\pos{u_t-g^F(z_t)-P_{\mathrm{inv}}}=0$, the test and Lemma~\ref{lem:plant} give $\mathrm{un}_t\le\tau_0$. Otherwise $u_t-g_b>P_{\mathrm{inv}}$, so under $x_t=u_t$ the battery delivers its full power cap $\bar p_b$, which does not
+depend on $x$, and the test gives $g_b+\bar p_b\ge g^F(z_t)+P_{\mathrm{inv}}-\tau_0$; hence
+$\mathrm{un}_t=\pos{x_t-g_b-\bar p_b}\le\pos{x_t-g^F(z_t)-P_{\mathrm{inv}}}+\tau_0$. If $g^F(z_t)=P_g$ then
 $t\ge d$ and this is $\nu_t+\tau_0$; if $g^F(z_t)=0$, $t$ lies in the range of $K_t$, so $t<d$ (bound $\nu_t+\tau_0$) or
 $u_t\le P_{\mathrm{inv}}+\tau_0$ (bound $2\tau_0$). (c) At a forced step $t>t^\star$, let $t_0$ be the last admitted step. Its
-test certified $s_{t_0+1}\ge\Rs-\tau_0$ on a feasible window that, by (ii), reaches the end of the episode, and the controller
+test certified $s_{t_0+1}\ge\Rs-\tau_0$ under $x_{t_0}=u_{t_0}$, hence also under the true $x_{t_0}$ (Lemma~\ref{lem:plant} and (i)),
+on a feasible window that, by (ii), reaches the end of the episode, and the controller
 applies $F$ from $t_0+1$. Lemma~\ref{lem:F} with $\delta=\tau_0$ bounds $\mathrm{un}_t$ by $\pos{x_t-g^F_t-P_{\mathrm{inv}}}$ plus an
 excess of total energy at most $\eta_d\tau_0$ per forced run, and Lemma~\ref{lem:C} turns the bracket into $\nu_t$ or at most
 $\tau_0$ as in (b). Summing over $t\ge t^\star$ and using $\mathrm{un}^{F_0}_t\ge\nu_t$ gives
@@ -424,8 +426,8 @@ regenerates every number. The archival DOI will be added at release.
 
 \section*{Acknowledgment}
 During the preparation of this work, the author used Claude (Anthropic) as a research assistant for literature search,
-experiment and analysis code, statistical analysis, drafting of proofs and text, and editing. The author defined the research
-question, approved the pre-registered protocol and every deviation, reviewed the results, proofs and citations, and takes full
+experiment and analysis code, statistical analysis, drafting of proofs and text, and editing. The author chose the topic and approved the
+research question, approved the pre-registered protocol and every deviation, reviewed the results, proofs and citations, and takes full
 responsibility for the content of the manuscript. Text in all sections was drafted with the assistance of this
 system \cite{anthropic2026claude}.
 

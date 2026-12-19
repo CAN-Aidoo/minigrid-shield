@@ -153,3 +153,38 @@ The Q1 result therefore stands. Q1 is an empirical check of the implementation, 
    - "minimal" without "with respect to the fallback";
    - "the code is proved correct".
 10. Q1 stays as an implementation check of Proposition 1 (as `proof.md` §8 says), not as the evidence of soundness.
+
+## Addendum 2026-12-19: check of the in-paper proofs (`paper/main.tex` Sec. III-C, commit 653909f)
+Same checker. I compared every step against sections 1-2 above and against the code at the hashed commit. No new numeric runs:
+each step is the one re-derived above.
+
+| Paper item | Status | Note |
+|---|---|---|
+| Notation and admission test (tau_0 margins, exact-F ladder) | checked | Matches `reserve.py:126-142`, given the exact-F ladder (A7). The 1e-9 margins equal tau_0. |
+| Prop. 1 statement: hypotheses (i)-(iii), "exactly F", "unserved power at most nu_t plus a numerical tolerance" | checked | Matches REVIEW.md section 5, items 1-2. |
+| Bound A <= T(2 dt + eta_d) tau_0 < tau_A | checked | Admitted steps give at most 2 tau_0 dt each. Forced steps give at most tau_0 dt each plus eta_d tau_0 per forced run, and there are at most T runs. At tau_0 = 1e-9: 288 (2/12 + 0.95) 1e-9 = 3.2e-7 kWh < 1e-6 kWh. |
+| Lemma 1 (plant) | checked | The last inequality is an equality in the discharge branch. In the charge branch the left side is 0 and the right side is >= 0 by the 1-Lipschitz property; the paper's proof does not say this (P4, optional). |
+| Lemma 2 (fallback sufficiency) | checked | Same as section 1 above. |
+| Lemma 3 (invariant of C) | checked; wording P3 | Rejection needs P_g > tau_0, not just P_g > 0: when u_{t+j} - P_inv - P_g > 0, `commitment_ok` rejects iff P_g > tau_0. The last sentence stops one step short of the conclusion. |
+| Feasibility of next-state windows from (iii) | checked | Monotone in terminal value and c_k, and c_k is monotone in rho. This also covers the shorter H-1 window. |
+| Prop. 1 proof (a) | checked | Valid under the exact-F ladder (A7). |
+| Prop. 1 proof (b) | **error in a justification (P1)** | "Otherwise the battery delivers an amount independent of x" is false: under the true x the battery delivers min(x - g_b, cap_b), which depends on x. What is independent of x is the battery's power cap cap_b. The conclusion is correct. |
+| Prop. 1 proof (c) | checked; gap P2 | The step from the worst case to the truth (s_{t0+1} under the true x_{t0} is at least its value under u_{t0}, by Lemma 1 and (i)) is used but not stated. |
+| Prop. 2 proof | checked | Correct; matches section 1. The letter C for credits clashes with the condition C (P5, optional). |
+| Scope paragraph and implementation note | checked | Matches REVIEW.md G1 and section 5. "Can exceed tau_A" and the 100x counterexample are stated. Max A on certified shielded episodes is 0 at both stages (`QoneMaxACert*` = 0). |
+
+Required (P1). In the proof of Proposition 1 (b), replace
+"Otherwise the battery delivers an amount independent of $x$, so $\mathrm{un}_t\le\pos{x_t-g^F(z_t)-P_{\mathrm{inv}}}+\tau_0$."
+with
+"Otherwise $u_t-g_b>P_{\mathrm{inv}}$, so under $x_t=u_t$ the battery delivers its full power cap $\bar p_b$, which does not depend on $x$, and the test gives $g_b+\bar p_b\ge g^F(z_t)+P_{\mathrm{inv}}-\tau_0$; hence $\mathrm{un}_t=\pos{x_t-g_b-\bar p_b}\le\pos{x_t-g^F(z_t)-P_{\mathrm{inv}}}+\tau_0$."
+
+Recommended:
+- P2: in (c), replace "Its test certified $s_{t_0+1}\ge\Rs-\tau_0$" with "Its test certified $s_{t_0+1}\ge\Rs-\tau_0$ under $x_{t_0}=u_{t_0}$, hence also under the true $x_{t_0}$ (Lemma~\ref{lem:plant} and (i)),".
+- P3: in Lemma 3's proof, replace "because $P_g>0$ makes" with "because $P_g>\tau_0$ makes". Replace "lies below $t+\rho(z_t)$, where $K_t$ applies." with "lies in $[t,t+\rho(z_t))$, so $K_t$ forces $k<d$, outside the new range; hence $K_{t+1}$ holds."
+
+Optional:
+- P4: in Lemma 1's proof, add "; in the charge branch $\mathrm{un}=0$ on both sides".
+- P5: in Prop. 2's proof, rename the credits from $C$ to $Q$.
+
+**Verdict on the in-paper proofs:** correct as mathematics for the algorithm as specified. Once P1 is fixed, they are complete
+proofs fit for the paper; P2 and P3 make them airtight.
