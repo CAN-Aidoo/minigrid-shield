@@ -37,3 +37,5 @@ pushed
 01:59:54 eval_P4b_LOCKED_until_G2 28 1665_eval_P4b_LOCKED_until_G2_RLinloopRstar_C_k1.0_e53.0_d6_s15 evaluated
 01:59:56 eval_P4b_LOCKED_until_G2 29 1666_eval_P4b_LOCKED_until_G2_Q2tightness_k0.5_e13.0_d2_s q2
 02:01:41 eval_P4b_LOCKED_until_G2 30 1667_eval_P4b_LOCKED_until_G2_RLpRstar_Cposthoc_k0.5_e53.0_d2_s15 evaluated
+pushed
+02:04:09 eval_P4b_LOCKED_until_G2 31 1668_eval_P4b_LOCKED_until_G2_RLpffposthoc_k1.2_e0.0_d2_s12 evaluated
