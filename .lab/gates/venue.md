@@ -72,3 +72,39 @@ If G2 slips past 2027-02-09, still on plan (rolling venue); do not cut a gate to
 
 ## Changelog
 - 2026-12-08 venue-strategist: first version.
+
+## Re-screen 2026-12-19 (venue-strategist, against paper/main.pdf: 6 pages, IEEEtran journal, letterpaper)
+Route: WebFetch returned stored copies. ieeecss.org/node/31307 stamp 2026-12-18 14:56 UTC; ieee-cssletters.dei.unipd.it/Page_authors.php?p=1 no stamp (it still lists 2024 CDC dates, so it is partly stale); ieee-pes.org/publications/pes-letters page "last modified 2026-11-19". No page was opened as a live render today; re-check at G4.
+
+### L-CSS rules (SOURCED, two pages agree unless noted)
+- Length: six pages incl. figures and references, two-column, 10 pt, US Letter; strict even with CDC/ACC option; "exceed 6 pages in length in the two-column format, will not be considered."
+- Abstract: first page, no more than 200 words; first page also carries title, affiliations, contact, funding footnotes.
+- Template (submission): `\documentclass[letterpaper, 10 pt, conference]{ieeeconf}`, no changes beyond normal parameters; headers, footers and page numbers removed or PaperPlaza margin check may fail. Final version: IEEEtran journal style or IEEEcolor.
+- Submission system: IEEE CSS Letters site (PaperPlaza); PDF only; must print on US Letter and A4; cover message allowed, no extra files.
+- Proofs: "the proofs of the main paper results should appear in the paper." External material only on a public archive (arXiv/TechRxiv), not a personal webpage, and only for minor results or extended proof of lengthy non-fundamental steps.
+- Prescreen: removal on readership interest, clarity, novelty, significance; "Prescreening decisions are final."
+- OA/APC: optional, chosen after acceptance, no effect on decision. APC differs between pages: USD 2,495 (Page_authors, undated) vs USD 2,645 (ieeecss.org/node/31307, 2026-12-18). Use 2,645 as the newer. Non-OA route: no APC stated. Low-income waiver wording earlier seen on node/196 (Ghana eligibility UNVERIFIED).
+- AI: "shall be disclosed in the acknowledgements section of any paper submitted"; sections containing AI-generated text must cite the AI system used.
+- Preprints: allowed (arXiv or similar). Add IEEE copyright notice on acceptance; on publication replace with citation/DOI or accepted version. Specific naming of engrXiv/TechRxiv: not on page ("similar server"), so engrXiv is UNVERIFIED as named; arXiv/TechRxiv named for external material.
+- ORCID: required for all authors at initial submission.
+- Timeline: first decision within 8 weeks; revision within 25 days; final within 5 months; camera-ready 2 weeks.
+- Joint CDC/ACC option (node/31307): opens 8 Jan 2027, deadline 17 Mar 2027 23:59 US West Coast; submit only to L-CSS; same or near-same paper to both is double submission, both rejected. Requires conference presentation (travel): not recommended.
+- Ranking: not opened (UNVERIFIED).
+
+### PES Letters (backup)
+3 pages at submission (3.5 at revision), over-limit "will not be reviewed"; USD 250 for a 4th page; ScholarOne, PDF upload; no deadlines; IEEE format via PES Authors Kit; AI and OA not mentioned on page (UNVERIFIED); rejected papers resubmit after 3 months, only if substantially revised, second rejection final. Scope favours applications and case studies. A 3-page cut of this paper would have to drop the proofs, so it is a weak backup for this content.
+
+### Violations by the current paper (paper/main.tex)
+1. Template: uses `[letterpaper,journal]{IEEEtran}`; submission needs `[letterpaper, 10 pt, conference]{ieeeconf}` (page mandate; confirm class availability on PaperPlaza). MUST fix; page count must be re-checked after the switch (stays within 6).
+2. Proofs: abstract and Sec. proof present "proof sketches"; full proofs and counterexamples live in repository `theory/` on GitHub. Page requires main-result proofs in the paper; GitHub is not an allowed external host (only arXiv/TechRxiv). MUST fix: full proofs of the two propositions in the 6 pages, or posted extended proof on arXiv/TechRxiv for lengthy non-fundamental steps only. Also open AMBER 2026-12-19: Theorem 2 wording "for any inner policy, as the code stands" false by tolerance; fix before G3.
+3. AI disclosure: acknowledgment exists (compliant placement) but affected sections do not cite the AI system and refs.bib has no entry for it. MUST fix: add a citation per the page. (Wording of the statement is the author's/director's decision; the coordinator note about a standing author statement came from an unverified channel and I did not apply it.)
+4. Abstract length: could not measure reliably (macros expand to numbers; PDF extraction polluted by figure text). Source is about 190 words, borderline vs 200. CHECK with a rendered count.
+5. Hardcoded header/footer: IEEEtran journal prints running headers/page numbers; ieeeconf version must have none.
+6. Preprint: if posted to engrXiv, name engrXiv is not on L-CSS page; add the IEEE "submitted for possible publication" notice on first page of the preprint.
+7. Not violations, checked: 6 pages; letter size; ORCID in `\thanks` (also required in the submission system for every author); contact email and funding statement present; code link under authors; no extra files needed.
+8. Content risks open elsewhere, not venue rules: G3 red team (.lab/gates/G3_redteam.md) 7 MUST fixes; prescreen judges novelty and the paper itself states R* is a straightforward generalisation of Hussain Eq. 13 and sequent-peak, so the prescreen fit risk is real.
+
+### Plan of record after re-screen
+Confirmed: IEEE Control Systems Letters, rolling, no deadline; APC only if OA chosen (USD 2,645 on newest page). Backup: PES Letters, weakened (3-page cut without proofs); better backup if L-CSS prescreen-rejects: IEEE Transactions on Smart Grid or an engrXiv-only preprint plus a later workshop (UNVERIFIED dates). Next dated item: CDC/ACC joint window 8 Jan to 17 Mar 2027 (not recommended).
+
+- 2026-12-19 venue-strategist: re-screen appended.
