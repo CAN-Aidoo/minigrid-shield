@@ -303,9 +303,9 @@ $s_{\max}$ and the day is flagged infeasible. On a feasible window \eqref{eq:rec
 (Lemma~\ref{lem:prefix}). Both forms are $O(H)$ and have no fitted parameter.
 
 \emph{Relation to the $n$-interval cut.} Take no generator credit ($P_g\mathbf{1}[\cdot]\equiv0$), no forecast error ($\eps=0$),
-unit efficiencies, a window of $n$ steps and a non-negative per-step deficit, as for the net critical load of
+unit efficiencies, a window covering the steps $t,\dots,t+n$ summed in \cite[Eq.~(13)]{hussain2018proactive}, and a per-step deficit that is non-negative and no larger than $P_{\mathrm{inv}}$, as for the net critical load of
 \cite[Eq.~(12)]{hussain2018proactive}. Then every $c_k\ge0$, the partial sums in \eqref{eq:rstar} are non-decreasing, the maximum is
-attained by the full sum, and $\Rs=s_{\min}+\sum_{k<n}\hat n_k\Delta t$, which is the cut of \cite[Eq.~(13)]{hussain2018proactive}
+attained by the full sum, and $\Rs=s_{\min}+\sum_{k\le n}\hat n_k\Delta t$, which is the cut of \cite[Eq.~(13)]{hussain2018proactive}
 expressed in energy. With a generator credited after its delay, $D_k$ turns negative once the generator is available and the
 maximum over partial sums is what binds; with $\eps>0$ the worst case enters the reserve. A validation check reproduces the special
 case numerically on generated instances.

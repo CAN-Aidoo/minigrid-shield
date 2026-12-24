@@ -140,7 +140,7 @@ $c_k=\min(D_k,P_{\mathrm{inv}})\Delta t/\eta_d$ if $D_k>0$, else $c_k=-\min(-D_k
 \end{equation}
 computed with the battery ceiling by $r_H=s_{\min}$, $r_k=\min\!\big(s_{\max},\max(s_{\min},r_{k+1}+c_k)\big)$, $\Rs=r_0$; the two
 forms agree when the ceiling never binds (\emph{feasible} window), and both are $O(H)$ with no fitted parameter. With no generator
-credit, no forecast error, unit efficiencies, an $n$-step window and a non-negative net critical load \cite[Eq.~(12)]{hussain2018proactive},
+credit, no forecast error, unit efficiencies, a window over the $n{+}1$ steps that \cite[Eq.~(13)]{hussain2018proactive} sums, and a net critical load \cite[Eq.~(12)]{hussain2018proactive} that is non-negative and within $P_{\mathrm{inv}}$,
 \eqref{eq:rstar} reduces to the cut \cite[Eq.~(13)]{hussain2018proactive}.
 
 $\Rs$ caps each step's draw at $P_{\mathrm{inv}}$, so it is an energy reserve only: when net load exceeds the inverter limit before

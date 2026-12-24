@@ -95,7 +95,7 @@ def test_hussain_eq13_special_case(seed):
     n = int(rng.integers(3, 40))
     p = MinigridParams(kappa=0.0, d_steps=n, eps_frac=0.0, eta_c=1.0, eta_d=1.0, p_inv_kw=1e9, batt_kwh=1e6)
     nl = rng.uniform(0.0, 100.0, n + 3)                               # NL >= 0 as in Eq. (12)
-    hussain = p.soc_min + p.dt_h * nl[:n].sum()                       # Eq. (13) in energy units: SoC_min + sum_{tau=t}^{t+n-1} NL
+    hussain = p.soc_min + p.dt_h * nl[:n].sum()                       # Eq. (13) in energy units over an H-term window (Eq. 13 as printed sums t..t+n, i.e. n+1 terms; set H to the term count)
     R, _ = reserve_required(p, nl, rem=n, H=n)
     assert abs(R - hussain) < 1e-6 * max(1.0, hussain) and abs(reserve_prefix(p, nl, n, H=n) - hussain) < 1e-6 * max(1.0, hussain)
 
