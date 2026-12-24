@@ -7,7 +7,7 @@ condition, stops a learned dispatcher for an off-grid solar-battery-diesel minig
 generator on would have prevented. Its fuel price is small when forecasts are good and large when they are naive.
 
 Clement Aidoo, CANLABS (Accra, Ghana) · ORCID [0009-0005-6893-2677](https://orcid.org/0009-0005-6893-2677) ·
-Validation level: **synthetic simulation only** (no real minigrid data or hardware) · Archive: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25422336.svg)](https://doi.org/10.5281/zenodo.25422336)
+Validation level: **synthetic simulation only** (no real minigrid data or hardware) · Preprint: [doi:10.31224/9162](https://doi.org/10.31224/9162) (engrXiv, not peer reviewed) · Archive: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25422336.svg)](https://doi.org/10.5281/zenodo.25422336)
 
 | | |
 |---|---|
@@ -143,6 +143,10 @@ approved the research question, approved the pre-registered protocol and every d
 the content.
 
 ## 9. Cite and licence
+
+Paper (extended preprint): Aidoo, C. (2026). *A Closed-Form Reserve Certificate for Learned Minigrid Dispatch: Sound in Simulation,
+Costly at Realistic Forecast Error* (extended version). engrXiv. https://doi.org/10.31224/9162 (not peer reviewed; a letter version is submitted to IEEE
+Control Systems Letters).
 
 Code and data, version 1.0.0: Aidoo, C. (2026). *A Closed-Form Reserve Certificate for Learned Minigrid Dispatch: Sound in
 Simulation, Costly at Realistic Forecast Error: code and data* (1.0.0). Zenodo. https://doi.org/10.5281/zenodo.25422336

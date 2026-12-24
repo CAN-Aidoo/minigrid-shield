@@ -17,3 +17,19 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.25422336"
     description: "Zenodo archive of version 1.0.0 (code and data)"
+  - type: doi
+    value: "10.31224/9162"
+    description: "Extended-version preprint on engrXiv (not peer reviewed)"
+preferred-citation:
+  type: article
+  title: "A Closed-Form Reserve Certificate for Learned Minigrid Dispatch: Sound in Simulation, Costly at Realistic Forecast Error"
+  authors:
+    - family-names: Aidoo
+      given-names: Clement
+      orcid: "https://orcid.org/0009-0005-6893-2677"
+      affiliation: CANLABS
+  doi: "10.31224/9162"
+  publisher:
+    name: engrXiv
+  year: 2026
+  notes: "Extended-version preprint; not peer reviewed"
